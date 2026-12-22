@@ -1,3 +1,4 @@
+import {floorMap} from './floorMap.js';
 import {resident,view,walkPath,turn,smooth} from './inhabit.js';
 import {cabin,stairwell,levelName} from './circulation.js';
 import {gymPlan} from './gym.js';
@@ -279,6 +280,7 @@ export function visits({canvas,renderer,software,world,scene,camera,horizon,play
  $('saveThis').onclick=()=>{const a={b:q.b,floor:q.floor,unit:q.unit};leave();book().choose(a)};
  $('planZoom').onclick=()=>panel.classList.toggle('expanded');
  function drawMap(cv,large){
+  if(q.unit&&q.b.cluster&&!q.gym)return floorMap(cv,q,p);
   const g=cv.getContext('2d'),W=cv.width,H=cv.height,k=Math.min((W-30)/q.w,(H-34)/(q.d+(q.unit?1.44:0)));
   g.resetTransform();g.fillStyle='#12221fea';g.fillRect(0,0,W,H);g.translate(W/2,H/2-(q.unit?.68*k:0));g.scale(k,k);
   const rect=(x,z,w,d,c)=>{g.fillStyle=c;g.fillRect(x-w/2,z-d/2,w,d)};

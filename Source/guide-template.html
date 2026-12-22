@@ -20,7 +20,7 @@ section{min-height:0;min-width:0;position:relative;background:#10382f;overflow:h
 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
 nav{position:absolute;top:18px;right:18px;display:flex;gap:5px}nav button{border:none;background:#f7f5ed;min-width:41px;font-weight:600}
 footer{position:absolute;bottom:14px;left:18px;right:18px;display:flex;flex-wrap:wrap;gap:8px 16px;pointer-events:none;font-size:12px;color:white}
-footer span{background:#10382fdf;padding:4px}i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+footer a{pointer-events:auto;color:inherit}footer span{background:#10382fdf;padding:4px}i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
 #status{font-size:13px;color:#8c4226;margin:6px 0}#refs a{margin-right:10px}aside>a{font-size:14px}
 @media(max-width:760px){main{grid-template-columns:1fr;grid-template-rows:49dvh 1fr}aside{padding:18px 20px}section{grid-row:1}h1{font-size:29px}footer{gap:1px;font-size:10px;bottom:4px;left:4px;right:2px}nav{top:7px;right:7px}nav button{font-size:13px;padding:7px;min-width:32px}}
 </style>
@@ -43,7 +43,7 @@ footer span{background:#10382fdf;padding:4px}i{display:inline-block;width:10px;h
 <section>
 <canvas aria-label="Game plan. Use block search for keyboard navigation."></canvas>
 <nav><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="reset">Full plan</button></nav>
-<footer><span><i style="background:#ffcb7f"></i>Sourced letter</span><span><i style="background:#8bb0a0"></i>Unknown letter</span><span><i style="background:white"></i>Selected</span></footer>
+<footer><span><i style="background:#ffcb7f"></i>Sourced letter</span><span><i style="background:#8bb0a0"></i>Unknown letter</span><span><i style="background:white"></i>Selected</span><span>Roads © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL</span></footer>
 </section>
 </main>
 <script>

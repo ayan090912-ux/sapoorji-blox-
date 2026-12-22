@@ -116,8 +116,9 @@ export function plan(b,floor,unit=0){
    // opens onto a wide balcony through a full-height sliding-door opening.
    const passage=1.0,bedDepth=h-passage;
    wall(-a,0,.16,d);wall(a,0,.16,d,color);
-   door(-a,0,-2,'Landing','back',unit);
-   start={x:-a+1.8,z:0,yaw:-Math.PI/2};
+   const inset=bhk===3;
+   door(inset?a:-a,0,inset?2:-2,'Landing','back',unit);
+   start={x:(inset?1:-1)*(a-1.8),z:0,yaw:(inset?1:-1)*Math.PI/2};
    function opening(l,r,z,mid,width=1.32){
     wall((l+mid-width/2)/2,z,mid-width/2-l,.12);
     wall((r+mid+width/2)/2,z,r-mid-width/2,.12);
@@ -133,6 +134,55 @@ export function plan(b,floor,unit=0){
     part(x,.45,z,W,.9,.14,'#ded6c8','paint',true);
     part(x,CEIL-.46,z,W,.92,.14,'#f7f3ed')
    }
+   if(inset){
+    // Spriha example, rotated into game axes. Service rooms on one side,
+    // three bedrooms opposite, recessed verandah off the dining area.
+    for(const x of [-5.55,-3.4,0])wall(x,-h+bedDepth/2,.12,bedDepth);
+    for(const [l,r] of [[-a,-5.55],[-5.55,-3.4],[-3.4,0],[0,a]]){
+     const m=(l+r)/2;
+     if(r<=-3.4){
+      wall(m,-h,r-l,.14);
+      part(m,2.45,-h+.08,1.1,.49,.05,'#9db2ba','glass');
+      opening(l,r,-1,m,1.13);
+      const id=l===-a?1:2;
+      room('Bath '+id,m,-3.35,r-l,bedDepth,m,-2);
+      prop('bath',m,-h+.62,.68,.88,Math.PI);
+      target('bath','Freshen up',m,-h+1.56,0,id);
+     }else{
+      windowBay(m,-h,r-l-.8);
+      for(const x of [l+.2,r-.2])wall(x,-h,.4,.14)
+     }
+    }
+    opening(-3.4,0,-1,-1.22,1.48);
+    room('Kitchen',-1.7,-3.35,3.4,bedDepth,-1.22,-2);
+    prop('kitchen',-1.7,-h+.49,2.84,.78);
+    target('kitchen','Make chai',-1.7,-h+1.5);
+    room('Hall',4.91,-3.35,5.58,bedDepth,4.5,-1.8);
+    prop('sofa',a-.65,-3.15,.96,2.59,-Math.PI/2);
+    target('sofa','Sit on sofa',a-1.85,-3.15,Math.PI/2);
+    room('Dining',1.06,-3.35,2.12,bedDepth,1.12,-1.65);
+    prop('table',1.24,-3.63,1.15,1.85);
+    target('desk','Dining table',2.35,-3.63,-Math.PI/2);
+    for(const x of [-3.35,.6,3.35])wall(x,h-bedDepth/2,.12,bedDepth);
+    for(const [l,r,id] of [[-a,-3.35,1],[-3.35,.6,3],[3.35,a,2]]){
+     const m=(l+r)/2;
+     opening(l,r,1,l+1.28);
+     windowBay(m,h,r-l-.9);
+     for(const x of [l+.225,r-.225])wall(x,h,.45,.14);
+     room('Bedroom '+id,m,3.35,r-l,bedDepth,l+1.28,2.14,Math.PI);
+     prop('bed',r-1.2,h-1.41,1.82,2.14,Math.PI);
+     target('bed','Sleep in bed',r-1.45,h-3.05,0,id);
+     const study=id===3;
+     prop(study?'desk':'wardrobe',l+.59,h-.82,.72,.67);
+     target(study?'desk':'wardrobe',study?'Sit & work':'Change outfit',l+.86,h-1.82,Math.PI,id);
+    }
+    opening(.6,3.35,2.52,1.975,2.22);
+    room('Balcony',1.975,4.11,2.75,3.18,1.975,3.74,Math.PI);
+    part(1.975,.23,h,2.75,.46,.14,'#d1bc9e','paint',true);
+    for(let i=0;i<12;i++)part(.72+i*.23,.75,h,.042,.68,.043,'#515451');
+    part(1.975,1.1,h,2.75,.08,.12,'#544e46');
+    areas.push({name:'Passage',x:0,z:0,w,d:2});
+   }else{
    const count=bhk===1?2:bhk||2,span=w/count;
    for(let j=0;j<count;j++){
     const l=-a+j*span,r=l+span,mid=(l+r)/2;
@@ -173,8 +223,7 @@ export function plan(b,floor,unit=0){
    if(bathrooms===2)wall(right+(a-right)/2,h-bedDepth/2,.1,bedDepth);
    for(let j=0;j<bathrooms;j++){
     const bspan=(a-right)/bathrooms,x=right+bspan*(j+.5);
-    top(x,passage,bspan,.12);
-    for(const k of [-1,1])wall(x+k*(bspan/2-.06),passage,.12,.12);
+    opening(x-bspan/2,x+bspan/2,passage,x,1.09);
     room(bathrooms>1?'Bath '+(j+1):'Bath',x,h-bedDepth/2,bspan,bedDepth,x,passage+.9,Math.PI);
     prop('bath',x,h-.58,.68,.88);
     target('bath','Freshen up',x,h-1.45,0,j+1);
@@ -203,10 +252,11 @@ export function plan(b,floor,unit=0){
    room('Balcony',center,h+.9,3.4,1.76,center,h+.85,Math.PI);
    if(bhk>1)for(const side of [-1,1])part(a-.086,1.91,h-1.4+side*.32,.031,.48,.48,'#778887','glass');
    areas.push({name:'Passage',x:0,z:0,w,d:2.0})
+   }
   }
  }
  const clear=(x,z)=>{
-  if(Math.abs(x)>a-.35||z< -h+.35||z>h-(unit?-1.55:.35))return false;
+  if(Math.abs(x)>a-.35||z< -h+.35||z>h-(unit&&bhk!==3?-1.55:.35))return false;
   if(unit&&z>h-.25&&Math.abs(x-targets.find(t=>t.kind==='room'&&t.name==='Balcony').x)>1.12)return false;
   return !solids.some(q=>Math.abs(x-q.x)<q.w/2+.217&&Math.abs(z-q.z)<q.d/2+.217)
  };

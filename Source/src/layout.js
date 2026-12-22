@@ -2,7 +2,7 @@ import {samples,south,north,station} from './pond.js';
 // Generalized footprint runs read from the developer's 2019 master plan.
 // Screen axes follow the published plan, not true north. Units are game units.
 export const bounds={minX:20,maxX:1340,minZ:24,maxZ:1070},spawn={x:711,z:557.1};
-export const outline=[[40,40],[235,45],[370,190],[462,226],[610,123],[698,179],[840,139],[955,217],[1035,84],[1150,222],[1295,232],[1295,394],[1340,394],[1230,1070],[1020,1050],[955,883],[600,897],[560,802],[218,800],[95,737],[95,393],[179,349],[196,260],[150,160],[40,146]];
+export const outline=[[40,40],[195,40],[260,56],[370,178],[450,193],[526,192],[600,118],[656,121],[693,152],[747,146],[862,138],[890,183],[950,193],[1002,91],[1063,89],[1106,167],[1150,210],[1295,232],[1295,394],[1340,394],[1254,1070],[1019,1055],[936,902],[600,897],[557,821],[225,812],[91,754],[88,394],[159,353],[189,265],[136,163],[40,146]];
 import {residences} from './residences.js';
 export const buildings=residences(),paths=[],garden=[],trails=[];
 export const kinds=['Spandan','Sparsh','Spriha','Recreation','Market'];
@@ -14,19 +14,12 @@ function row(t,x,z,X,Z=z,d=t?22:14){
 row(3,683,322,737,322,19);row(4,1148,478,1195,527,38);row(4,1209,542,1266,596,38);
 export const lake=[[576,596],[635,600],[685,599],[711,594],[741,599],[789,598],[822,595]];
 export const boulevard=[[90,420],[1332,420]];
-export const roads=[boulevard,[[182,444],[196,525],[232,596],[330,644],[429,683],[546,716],[680,730],[793,725],[918,701],[1018,659],[1126,602],[1200,642],[1285,650]],[[918,701],[952,800],[1000,860],[1100,909],[1250,927]],[[1324,420],[1240,1050]],[[1106,424],[1111,526],[1132,556],[1133,580],[1126,602]],[[1202,421],[1308,548]],[[709,396],[709,545]],[[710,343],[710,400]],[[156,54],[156,161.5],[284,161.5],[284,296],[280,302],[280,389]],[[389,400],[389,300],[1138,300]],[[668,165],[668,297]],[[756,171],[756,300]],[[241,450],[241,494],[224,502],[224,548],[242,548]],[[865,206],[865,300]],[[972,212],[972,296]],[[103,446],[103,725]],[[1278,660],[1222,1042]]];
-// Approximate links (G, GE and GS in SHUKHOBRISHTI-RESEARCH.md).
-// Keep the central pedestrian spine open. These are game centre lines.
-export const minor=[
- [[241,494],[709,494],[1108,494]],
- [[241,548],[694,548]],[[734,548],[1112,548]],
- [[426,494],[426,548]],[[865,494],[865,548]],
- [[58,93.5],[156,93.5],[267,93.5],[290,93.5],[290,139],[305,139],[306,161.5],[284,161.5]],
- [[56,116.5],[156,116.5],[290,116.5]],
- [[202,207],[284,207],[389,207]],
- [[212,252.5],[284,252.5],[389,252.5]],
- [[936,754],[961.5,756],[1019.5,731],[1036,727],[1096,699],[1111.5,686.5],[1167.5,659.5],[1186,634.5]]
-];
+// Draw, route and drive on the same network. See ROAD-NOTES.md for sources.
+import network from './streets.json' with {type:'json'};
+export const roads=[boulevard,...network.arteries];
+export const minor=network.lanes;
+export const junctions=[103,169,182,241,280,389,709,1106,1142,1202,1280,1324];
+export const crossings=[182,389,709,1106,1202,1324];
 export const island={x:1126,z:602};
 export const walk=[ [248,494],[688,494],[734,494],[1096,494] ];
 export const loop=[[242,549],[467,548],[708,548],[931,548],[1111,548],[1128,592],[1015,656],[911,696],[783,716],[654,721],[526,706],[406,673],[300,629],[242,590],[242,549]];
@@ -49,7 +42,7 @@ export const stops=[
  {name:'Market snacks',x:1131,z:519,front:1,kind:'shop',paint:'#167c70'},
  {name:'West tea room',x:454,z:539,front:1,kind:'shop',paint:'#39617d'},
  {name:'East juice bar',x:934,z:539,front:1,kind:'shop',paint:'#cf832c'},
- {name:'Cake counter',x:758,z:737,front:-1,kind:'shop',paint:'#9d3852'},
+ {name:'Cake counter',x:768,z:735,front:-1,kind:'shop',paint:'#9d3852'},
  {name:'Smoking area',x:1152,z:576,front:1,kind:'smoking'}
 ];
 export const rides=[
@@ -88,5 +81,12 @@ for(const [name,x,z,angle=0] of [
  ['SP Sukhobrishti Main Rd',546,716,.18],['SP Sukhobrishti Ln',1018,659,-.45],
  ['A Block Ln',1070,711,-.43],['B Block Ln',1100,909,.19],['M 86–87',647,498]
 ])pin(name,x,z,{kind:'street',angle,yaw:name.startsWith('M ')?Math.PI:Math.PI/2-angle});
+export const venues=[
+ {name:'Petal Pairs',garden:'Rose Court',x:422,z:258,slug:'pairs',paint:'#a53c58',icon:'🌺'},
+ {name:'Lily Echo',garden:'Lotus Grove',x:955,z:274,slug:'echo',paint:'#14665e',icon:'🪷'},
+ {name:'Firefly Dash',garden:'Lantern Garden',x:1140,z:892,slug:'dash',paint:'#65458c',icon:'✨'},
+ {name:'Sun Tiles',garden:'Marigold Square',x:341,z:798,slug:'sun',paint:'#a9511c',icon:'☀️'}
+];
+for(const v of venues)pin(v.name,v.x,v.z,{...v,kind:'game',yaw:0});
 export const demoResidents=[['Maya',704,540,'#ff8658'],['Kai',719,533,'#40abed'],['Noor',705.4,573,'#bd6bea']].map(([name,x,z,color],i)=>({name:name+' · demo',x,z,color,angle:i-1,dialog:'Turn on Garden trail in the menu to find six gold stars along the island bridge.'}));
 export const outfitColors=["#3b7fca","#ed8269","#7a9b68","#bc8ced","#d4b15e","#3b434c"];

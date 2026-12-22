@@ -1,4 +1,4 @@
-import {minor,island,landmarks,stops,roads,footways,walk,outline,rides} from './layout.js';
+import {venues,minor,island,landmarks,stops,roads,footways,walk,outline,rides} from './layout.js';
 import {isWater,atBuilding,atApproach} from './garden.js';
 import {south,north,courts,station,pavement} from './pond.js';
 
@@ -20,6 +20,8 @@ function inside(x,z){
  return ok
 }
 export function clearLot(x,z,r){
+ if(venues.some(p=>Math.hypot(x-p.x,z-p.z+4)<r+13))return false;
+ if(x>1122-r&&x<1197+r&&z>450-r&&z<466+r)return false;
  if(atApproach(x,z,r)||!inside(x,z)||distanceToLine(x,z,[...outline,outline[0]])<r+1||atBuilding(x,z,r+.5)||isWater(x,z)||pavement(x,z))return false;
  if(x>395-r&&x<1144+r&&Math.abs(z-342)<17+r)return false;
  if((Math.abs(x-706)<168+r&&z>573-r&&z<625+r)||(Math.abs(x-711)<25+r&&z>533-r&&z<638+r))return false;
@@ -155,7 +157,7 @@ export function grounds({borders,software,box,ball,part,cyl,tree,shadow,rand,blo
   }
  }
  for(let z of [537,558,584,607,620,663,703,495,454])for(let x=235;x<1110;x+=14)garden(x,z,3.3+rand()*3.3);
- for(let i=0;i<8100&&pockets.length<360;i++)garden(105+rand()*1168,49+rand()*992,2.8+rand()*4.6);
+ for(let i=0;i<26000&&pockets.length<360;i++)garden(105+rand()*1168,49+rand()*992,2.8+rand()*4.6);
  return pockets
 }
 export function kiosks({box,cyl,part,ball,bench,block,points,lighting}){

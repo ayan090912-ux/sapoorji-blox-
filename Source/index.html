@@ -252,9 +252,14 @@
     <label>Flat on floor<select id="unit"></select></label>
    </div>
    <div class="brass"><canvas id="district" width="256" height="208" aria-label="Selected building in township"></canvas><div><strong id="addressCode"></strong><span id="buildingType"></span><small id="matchKind"></small></div></div>
-   <div id="addressNote" role="status"></div>
+   <details id="flatPreview"><summary>Preview floor plan</summary>
+    <canvas width="840" height="620" id="homePlan" aria-label="Selected flat layout"></canvas>
+    <small id="homePlanNote"></small>
+   </details>
+   <div id="addressNote"  role="status"></div>
    <button id="saveHome" type="button">Save flat &amp; start here</button>
    <div class="address-row" id="homeActions" hidden><button id="walkHome" type="button">Walk home</button><button type="button" id="visitHome">Go to entrance</button></div>
+   <small>Roads © <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">OpenStreetMap contributors</a> · ODbL</small>
    <small>Optional game address. Low and Tower have no confirmed letter. Saved by nickname in this browser. Anyone using this profile can see it. No residency check.</small>
   </div>
  </div>
@@ -313,7 +318,8 @@
  <div class="atlas-body">
   <div class="mapframe">
    <canvas id="bigmap" width="1440" height="1100"></canvas>
-   <div class="map-compass" aria-hidden="true">↖ N</div>
+   <div class="map-credit">Roads © <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">OpenStreetMap contributors</a> · ODbL</div>
+   <div class="map-compass"  aria-hidden="true">↖ N</div>
    <aside class="map-controls">
     <button id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
     <button id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button>
@@ -334,7 +340,8 @@
    </div>
    <div class="map-filters" id="mapFilters" role="tablist" aria-label="Waypoint filters">
     <button type="button" class="active" data-filter="all">All</button>
-    <button type="button" data-filter="places">Places</button>
+    <button type="button" data-filter="games">Games</button>
+    <button type="button" data-filter="places" >Places</button>
     <button type="button" data-filter="shops">Shops</button>
     <button type="button" data-filter="rides">Rides</button>
     <button type="button" data-filter="blocks">Blocks</button>
@@ -373,14 +380,24 @@
 <!-- Battle Arena Login Modal & PUBG/BGMI Combat HUD -->
 <dialog id="gameList" class="city-dialog">
  <form method="dialog"><button aria-label="Close games">×</button></form>
- <small>NEW TOWN</small><h2>Street games</h2>
+ <small>SHUKHOBRISHTI</small><h2>Games</h2>
+ <section><div class="garden-heading"><h3>Garden passport</h3><span id="trailCount"></span></div>
+ <p>Follow a route on foot or by bike. At the garden arch, press E or tap Play to earn a stamp.</p>
+ <div id="gardenRoutes"></div>
+ <div id="clubRoutes" aria-label="Club directions"></div></section>
  <section><h3>Boulevard Sprint</h3><p>Race through 9 gates. Each miss costs 3 seconds. Steer with A / D, accelerate with W, brake or reverse with S. Space pulls the handbrake.</p>
  <div><select id="vehiclePick" aria-label="Race vehicle"><option value="hatchback">GT hatch</option><option value="car">Sedan</option><option value="suv">SUV</option><option value="pickup">Pickup</option><option value="truck">Truck</option><option value="van">Van</option></select><button id="runRace">Start race</button></div></section>
  <section><h3>Fetch at Garden Walk</h3><p>Time five throws. Tap Throw or Space when the marker hits the green band. Land in the ring for up to 100 points.</p>
  <div><select id="petPick" aria-label="Play fetch with"><option value="1">Bruno · Dog</option><option value="2">Milo · Cat</option></select><button id="runFetch">Play fetch</button></div></section>
  <section><h3>Battle Arena</h3><p>Team up or play solo in six neighbourhood zones.</p><button id="playArena">Choose loadout</button></section>
 </dialog>
-<dialog id="trialResult" class="city-dialog"><small>RESULT</small><h2 id="resultName"></h2><p id="resultStats"></p>
+<dialog id="gardenGame" class="city-dialog" aria-labelledby="gardenTitle">
+ <form method="dialog"><button aria-label="Leave game">×</button></form>
+ <small id="gardenLabel"></small><h2 id="gardenTitle"></h2>
+ <p id="gardenRules"></p><output id="gardenStatus" aria-live="polite"></output>
+ <div id="gardenGrid"></div><div id="gardenActions"></div>
+</dialog>
+<dialog id="trialResult"  class="city-dialog"><small>RESULT</small><h2 id="resultName"></h2><p id="resultStats"></p>
  <form method="dialog"><button id="retryTrial" type="button">Play again</button><button>Free roam</button></form>
 </dialog>
 <section id="arenaLogin" hidden aria-label="Battle Arena Login">

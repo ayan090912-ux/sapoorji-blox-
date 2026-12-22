@@ -7,8 +7,9 @@ export function crossStreets({courtEdges=[],software,borders=[],box,part,cyl,bal
   const angle=-Math.atan2(dz,dx),w=j>4?4.45:5.35;
   const at=(offset,y,width,h,c,cut=0)=>box((x+X)/2-offset*dz/len,y,(z+Z)/2+offset*dx/len,len-cut,h,width,c,angle);
   at(0,.084,w+1.04,.065,'#d0c4ac',-.43);
-  at(0,.102+.001*j,w,.044,'#637485',-.6);
-  if(dz===0&&dx>0&&j<=2)courtEdges.push([x,X,z,w/2,.124+.001*j]);
+  if(i>1)cyl(x,.1,z,w,.045,w,'#637485');
+  at(0,.102+.00015*(j%31),w,.044,'#637485',-.6);
+  if(dz===0&&dx>0&&j<=2)courtEdges.push([x,X,z,w/2,.124+.00015*j]);
   if(len>13)for(const k of [-1,1]){
    if(software||dz!==0||j>2)at(k*(w/2+.12),.119,.23,.101,'#b4b1a1',6.6);
    for(let s=5;s<len-5;s+=7.9){

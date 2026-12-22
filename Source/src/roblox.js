@@ -189,6 +189,13 @@ export const sfx = {
       g.gain.setValueAtTime(0.11, t);
       g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
       osc.start(t); osc.stop(t + 0.43);
+    } else if (/^lily[0-3]$/.test(type)) {
+      osc.type = 'sine';
+      osc.frequency.value = [392, 494, 587, 784][Number(type[4])];
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.exponentialRampToValueAtTime(0.1, t + 0.018);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.43);
+      osc.start(t); osc.stop(t + 0.44);
     } else if (type === 'click') {
       osc.type = 'sine';
       osc.frequency.setValueAtTime(560, t);

@@ -4,6 +4,23 @@
 
 Start with a look, enter a display name, and choose **Enter New Town**. Open **Games** in the top bar to play.
 
+## Explore the township
+
+Open **Games → Garden passport** and pick a route. Walk or ride to the arch, park with **E** if needed, then press **E** or tap **Play**. Finish each challenge for a stamp. You can also find Ludo Club, Hide & Seek Club and Battle Arena through **Map → Games**.
+
+| Garden | Game | Goal |
+| --- | --- | --- |
+| Rose Court in the northwest | Petal Pairs | Match six pairs of flowers in as few turns as possible. |
+| Lotus Grove in the northeast | Lily Echo | Repeat five sequences of lights and musical notes. |
+| Lantern Garden in the southeast | Firefly Dash | Catch at least ten fireflies in 20 seconds. |
+| Marigold Square in the southwest | Sun Tiles | Light all nine tiles. Each tap also switches the tiles immediately above, below and beside it. |
+
+Choose **My flat → Preview floor plan** to see the selected game layout. Inside a flat, **Plan** shows the same rooms and your position.
+
+The street layout uses [the Shukhobrishti master plan](https://www.shukhobrishti.com/plans) and road data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL. Current roads and actual apartments may differ. The four game gardens are fictional. See the [map sources and limits](ROAD-NOTES.md).
+
+## Street games
+
 | Game | How to play |
 | --- | --- |
 | Boulevard Sprint | Pick one of six vehicles. Clear nine gates in under 100 seconds. Each miss adds three seconds. Use W to accelerate, A and D to steer, S to brake or reverse and Space for the handbrake. Touch players can use the movement stick. E parks the vehicle and ends a run. |

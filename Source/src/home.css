@@ -78,3 +78,7 @@
  #balcony{display:grid;grid-template-columns:1fr auto auto;width:max-content;max-width:94vw}
  #balcony #returnGround{grid-column:span 2}
 }
+#flatPreview{border-radius:11px;border:1px solid #ffffff28;padding:10px;color:#e8efe9;font-size:14px}
+#flatPreview summary{cursor:pointer;font-weight:650}
+#homePlan{display:block;width:100%;height:auto;border-radius:7px;margin:10px 0}
+#addressBook a{color:inherit}

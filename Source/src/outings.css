@@ -1,0 +1,43 @@
+#atlas .map-filters{grid-template-columns:repeat(6,minmax(0,1fr))}
+#atlas .map-credit{position:absolute;bottom:8px;right:10px;background:#101418e6;border-radius:5px;color:#cfdbd5;font:11px/1.4 system-ui;padding:3px 6px;pointer-events:auto;z-index:3}
+#atlas .map-credit a{color:inherit;text-decoration:underline}
+#gameList{width:min(510px,94vw)}
+#gameList .garden-heading{align-items:center;justify-content:space-between}
+#trailCount{font-size:13px;color:#afe4be;font-weight:650}
+#gardenRoutes{display:grid;gap:7px}
+#gardenRoutes button{display:grid;grid-template-columns:44px 1fr auto;grid-template-rows:1fr 1fr;align-items:center;column-gap:12px;background:#ffffff0c;color:white;text-align:left;padding:10px;border:1px solid #ffffff14}
+#gardenRoutes i{background:var(--garden);border-radius:50%;grid-row:1/3;display:grid;place-items:center;font-size:21px;font-style:normal;height:43px}
+#gardenRoutes b{font-size:16px;letter-spacing:-.025em}
+#gardenRoutes span{color:#c3c9d6;font-weight:500;font-size:12px}
+#gardenRoutes strong{grid-area:1/3/3/4;color:#ffd6ad;font-size:13px}
+#clubRoutes{flex-wrap:wrap;margin-top:12px;gap:5px}
+#clubRoutes button,#gardenActions button+button{background:#ffffff14;color:#ffdcbe}
+#clubRoutes button{padding:9px 7px;font-size:12px;white-space:nowrap;flex:auto}
+#gardenRoutes button:hover,#clubRoutes button:hover{background:#ffffff20}
+#gardenGame{width:min(448px,94vw);background:radial-gradient(ellipse at right top,#31504b,transparent 80%),#14212a}
+#gardenGame form{float:right}
+#gardenGame form button{background:#ffffff19;color:white}
+#gardenStatus{font-variant-numeric:tabular-nums;color:#c1efd7;font-weight:700;font-size:15px;display:block;text-align:center}
+#gardenGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}
+#gardenGrid.echo{grid-template-columns:1fr 1fr;max-width:min(290px,48dvh);margin-inline:auto}
+#gardenGrid.sun,#gardenGrid.dash{grid-template-columns:repeat(3,1fr);max-width:min(348px,51dvh);margin-inline:auto}
+#gardenGrid button{aspect-ratio:1;user-select:none;touch-action:manipulation;background:#33534e;color:#9fceb1;border:1px solid #ffffff1c;border-bottom:4px solid #122625;box-shadow:inset 0 1px 0 #ffffff14;font-size:clamp(21px,6vw,32px);padding:0;font-weight:800}
+#gardenGrid.echo button{border-radius:55% 55% 16% 55%;background:#397364;color:#e3fff2}
+#gardenGrid.echo button:nth-child(2){border-radius:55% 55% 55% 16%;background:#49698c}
+#gardenGrid.echo button:nth-child(3){border-radius:55% 16% 55% 55%;background:#895262}
+#gardenGrid.echo button:nth-child(4){border-radius:16% 55% 55%;background:#98653b}
+#gardenGrid button.lit,#gardenGrid.echo button.lit{background:#ffe8aa;color:#213833;box-shadow:0 0 24px #ffd08b69}
+#gardenGrid.dash button.lit{background:#674790;border-color:#f7c488;box-shadow:inset 0 0 22px #ebb25788}
+#gardenGrid.sun button{color:#c2cfe1;background:#36405c;font-size:35px}
+#gardenGrid.sun button.lit{color:#a84310;background:#ffcf65;border-bottom-color:#bf723c}
+#gardenActions button:disabled{opacity:.45}
+#gardenGrid button.matched{background:#cde9c6;border-color:#93c994}
+#gardenGrid span{grid-column:1/-1;text-align:center;font-size:38px;line-height:82px;background:#36604f;border:2px dashed #9edcaf;color:white;border-radius:50%;width:86px;margin:auto}
+#gardenActions{margin-top:10px}
+@media(max-width:920px){
+ #gameList,#gardenGame{padding:18px}
+ #atlas .map-credit{bottom:auto;top:8px;left:50%;right:auto;transform:translateX(-50%);white-space:nowrap;font-size:clamp(8px,2.5vw,10px)}
+ #gardenRoutes button{column-gap:8px;padding:8px}
+ #gardenRoutes span{font-size:11px}
+ #gardenRoutes strong{font-size:12px}
+}

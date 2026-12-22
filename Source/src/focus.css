@@ -379,7 +379,9 @@ button{touch-action:manipulation}
 @media(max-width:760px){
  #atlas.atlas-pro{height:92dvh;padding:12px}
  .atlas-zoom-pill{display:none}
- .atlas-body{grid-template-columns:1fr;grid-template-rows:1fr 1.15fr}
+ .atlas-body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1.35fr)}
+ #atlas .mapframe,#atlas .atlas-side{min-width:0;min-height:0}
+ #atlas .atlas-side{gap:6px;padding:9px}
  #atlas .legend{gap:8px;font-size:10px;padding:5px 10px}
  .map-filters{gap:2px}
  .map-filters button{font-size:10px;padding:5px 2px}

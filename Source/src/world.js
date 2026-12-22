@@ -1,3 +1,4 @@
+import {playGardens} from './playGardens.js';
 import {parkCars} from './motor.js';
 import {turf} from './turf.js';
 import {streetEdges} from './edges.js';
@@ -16,7 +17,7 @@ import {buildArenaExterior} from './arena.js';
 import {buildClubsExterior} from './clubs.js';
 import {surface} from './surface.js';
 import * as THREE from 'three';
-import { buildings, landmarks, bounds, roads, footways, lake, outline, boulevard } from './layout.js';
+import { buildings, landmarks, bounds, roads, footways, lake, outline, boulevard, crossings, junctions } from './layout.js';
 import {landscape,atBuilding,atApproach,isWater} from './garden.js';
 import {lamps} from './lights.js';
 const rng=(seed)=>()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
@@ -55,8 +56,16 @@ export function createWorld(scene,software=false,coarse=false){
   function line(path,w,y,c){path.slice(1).forEach((b,i)=>segment(path[i],b,w,y,c))}
   box(680,-.24,540,1900,.45,1550,'#86ac60');
   for(const r of roads){line(r,r===boulevard?51:12,.016,'#e4d8b9');line(r,r===boulevard?39:8,.042,'#637485')}
-  line(boulevard,8,.069,'#83a74e');
-  for(let x=104;x<1310;x+=13){if(Math.abs(x-709)>7&&Math.abs(x-1110)>7)tree(x,420,1.08+.33*Math.sin(x));for(let z of [408,432])box(x,.08,z,6,.02,.26,'#fff6cd')}
+  let start=90;
+  for(const x of crossings){
+   if(x-6>start)box((start+x-6)/2,.069,420,x-6-start,.04,8,'#83a74e');
+   start=x+6;
+  }
+  const clearJunction=(x,r)=>!junctions.some(k=>Math.abs(x-k)<r);
+  for(let x=104;x<1310;x+=13){
+   if(clearJunction(x,8))tree(x,420,1.08+.33*Math.sin(x));
+   if(clearJunction(x,7))for(const z of [408,432])box(x,.08,z,6,.02,.26,'#fff6cd')
+  }
   for(const r of footways)if(r!==footways[2]&&r!==footways[1]&&r!==footways[6])line(r,6,.08,'#d6bc93');
   line(footways[1].slice(0,2),5,.08,'#d6bc93');
   line(footways[1].slice(-3),5,.08,'#d6bc93');
@@ -72,12 +81,10 @@ export function createWorld(scene,software=false,coarse=false){
   // Shaded drives in the low-rise courts. Open the approach to each lobby.
   for(const z of [299.5,324.5,347,369.5,184.5,229.5,275]){
    const left=z>304?198:211,right=384,L=right-left;
-   box(left+L/2,.071,z,L,.066,5.42,'#c0ae90');
-   box(left+L/2,.092,z,L,.058,4.88,'#637485');
-   courtEdges.push([left,right,z,2.44,.121]);
+   courtEdges.push([left,right,z,2.225,.125]);
    for(const side of [-1,1])for(let x=left+4;x<right;x+=1.32){
     const Z=z+side*3.18;
-    if(atApproach(x,Z,.09)||atBuilding(x,Z,.41))continue;
+    if(Math.abs(x-280)<6||Math.abs(x-284)<6||atApproach(x,Z,.09)||atBuilding(x,Z,.41))continue;
     courtHedges.push({x,z:Z,y:.65,w:1.51});
     if(!software)continue;
     box(x,.37,Z,1.35,.64,.798,'#536131');
@@ -85,7 +92,7 @@ export function createWorld(scene,software=false,coarse=false){
    }
    for(let x=left+5;x<right;x+=17){
     const Z=z+(Math.sin(x)<0?-1:1)*(3.45+.46*Math.sin(x*1.3+z*.34));
-    if(!atApproach(x,Z,.24))tree(x,Z,1.12+.22*Math.sin(x*.76+z))
+    if(Math.abs(x-282)>8&&!atApproach(x,Z,.24))tree(x,Z,1.12+.22*Math.sin(x*.76+z))
    }
   }
   for(const [x,z] of lake){cyl(x,.105,z,54,.09,24,'#398e9c');obstacles.push({x,z,w:52,d:22,ellipse:true,water:true})}
@@ -98,11 +105,12 @@ export function createWorld(scene,software=false,coarse=false){
   buildMarketComplex(scene,tools);
   buildArenaExterior(scene,tools);
   buildClubsExterior(scene,tools);
+  playGardens(scene,tools);
   const pockets=grounds(tools);
   const signs=entrances();
   avenue(tools,signs);
   // Continuous planting on both outer verges and staggered colour on the median.
-  const junctions=[103,182,241,389,709,865,972,1110,1202,1278,1324];
+
   for(let x=119;x<1318;x+=8.6){
    if(junctions.some(k=>Math.abs(x-k)<7.5))continue;
    for(let z of [393.9,446.35]){
@@ -125,18 +133,20 @@ export function createWorld(scene,software=false,coarse=false){
     for(let j of [-2.7,0,2.7])ball(x+j,.76,z,3.61,.83,1.54,j?'#90a738':'#993d41')
    }
   }
-  for(const x of [178,393,704,864,1116,1230]){
+  for(const x of [193,378,698,1095,1213,1312]){
     for(let i=-6;i<=6;i++)for(let z of [408,432])box(x,.087,z+i*1.17,5.6,.015,.54,'#f5eed8')
   }
   for(let x=120;x<=1315;x+=23){
    for(let z of [400,440]){
     // Alternating painted township kerb blocks along the main boulevard
-    for(let k=-2;k<=2;k++)box(x+k*4.58,.112,z,4.54,.17,.40,k%2===0?'#e6e1d5':'#34393d');
-    box(x,.24,z,.48,.09,.46,'#f5ecce');
-    // Subtle interlocking sidewalk apron backing behind kerbs
     const swZ=z===400?397.4:442.6;
-    box(x,.072,swZ,22.9,.09,4.7,'#cec6b6');
-    for(let k=-5;k<=5;k++)box(x+k*2.05,.12,swZ,.06,.01,4.6,'#9e9688'); // crisp paver joint seams
+    for(let k=-2;k<=2;k++){
+     const u=x+k*4.58;
+     if(!clearJunction(u,6.35))continue;
+     box(u,.112,z,4.54,.17,.40,k%2===0?'#e6e1d5':'#34393d');
+     box(u,.072,swZ,4.58,.09,4.7,'#cec6b6');
+     for(const offset of [-1.14,1.14])box(u+offset,.12,swZ,.06,.01,4.6,'#9e9688');
+    }
    }
    for(let z of [405,435])box(x,.08,z,4,.017,.18,'#e9e4cc');
    for(let z of [401,439]){
@@ -145,7 +155,7 @@ export function createWorld(scene,software=false,coarse=false){
    }
   }
   // Pedestrian safety bollards flanking boulevard crossings & C-Gate Market approach
-  for(const x of [178,393,704,864,1116,1230]){
+  for(const x of [193,378,698,1095,1213,1312]){
    for(const z of [399.2,440.8]){
     cyl(x-3.4,.42,z,.20,.78,.20,'#2e3538');cyl(x-3.4,.70,z,.22,.09,.22,'#f2c55c');
     cyl(x+3.4,.42,z,.20,.78,.20,'#2e3538');cyl(x+3.4,.70,z,.22,.09,.22,'#f2c55c');
@@ -180,9 +190,9 @@ export function createWorld(scene,software=false,coarse=false){
   for(let z of [190,286]){for(let x of [705,715])box(x,1.6,z,.25,3.2,.25,'#fffdef');box(710,3.2,z,10,.25,.25,'#fffdef')}
   for(let i=0;i<5;i++)cyl(1000,.15+i*.13,819,32-i*5,.2,30-i*5,i%2?'#dfa373':'#fff2cd');
   for(let i=0;i<2;i++)box(1124+i*34,.08,854,29,.15,35,i?'#70c3cb':'#e5a168');
-  for(let x=280;x<1140;x+=65)car(x,398,['#ee8553','#59b1bf','#ffffeb'][Math.floor(rand()*3)]);
+  for(let x=280;x<1140;x+=65)if(clearJunction(x,7))car(x,398,['#ee8553','#59b1bf','#ffffeb'][Math.floor(rand()*3)]);
 
-  for(const l of landmarks)if(!['ride','street'].includes(l.kind))points.push({...l,type:l.kind==='shop'?'shop':'place',description:l.kind==='smoking'?'Designated outdoor seating by the market. Gardens are smoke-free.':'Open Friends to invite someone here, or choose another destination on the map.'});
+  for(const l of landmarks)if(!['ride','street','game'].includes(l.kind))points.push({...l,type:l.kind==='shop'?'shop':'place',description:l.kind==='smoking'?'Designated outdoor seating by the market. Gardens are smoke-free.':'Open Friends to invite someone here, or choose another destination on the map.'});
   const materials=new Map(),tint=new THREE.Color();
   for(const b of batches.values()){
     const key=b.color+'|'+b.geo.type+'|'+b.rough+'|'+b.glazing;

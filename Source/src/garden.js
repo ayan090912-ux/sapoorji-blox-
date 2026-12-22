@@ -1,4 +1,4 @@
-import {buildings,roads,footways,walk,lake} from './layout.js';
+import {buildings,minor,roads,footways,walk,lake} from './layout.js';
 
 // Positions follow the existing plan, with landscaping authored from resident
 // descriptions. Keep these editable independently of the apartment footprints.
@@ -43,7 +43,7 @@ export function streets(install,occupied){
    for(let j=0;j<n;j++)for(let side of sides){
     const f=(j+(side>0?.3:.73))/n,u=x+dx*f-dz/len*side*offset,v=z+dz*f+dx/len*side*offset;
     if(atApproach(u,v,.45)||atBuilding(u,v)||isWater(u,v)||occupied(u,v)||roads.some((r,k)=>nearLine(r,u,v,k===0?20:4.35)))continue;
-    if(footways.some(r=>nearLine(r,u,v,3.06)))continue;
+    if(minor.some(r=>nearLine(r,u,v,3.1))||footways.some(r=>nearLine(r,u,v,3.06)))continue;
     if(path===footways[1]&&u>529&&u<865)continue;
     install(u,v,style,Math.atan2(dz,dx)-side*Math.PI/2);
    }

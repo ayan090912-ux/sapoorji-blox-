@@ -1,3 +1,5 @@
+import {plan} from './plans.js';
+import {floorMap} from './floorMap.js';
 import {homes,format,parseAddress,pad,describe,doorstep} from './address.js';
 import {minor,outline,roads,lake} from './layout.js';
 import {clean} from './profile.js';
@@ -50,7 +52,10 @@ export function homeBook({profile,joined,sessionId,valid,route,go,toast,clear,so
   $('forgetHome').hidden=!saved;
   $('homeActions').hidden=!joined()||!saved||format(saved)!==format(a);
   $('saveHome').textContent=joined()?'Save my flat':'Save flat & start here';
-  drawDistrict(b)
+  drawDistrict(b);
+  const q=plan(b,a.floor,a.unit);
+  floorMap($('homePlan'),q);
+  $('homePlanNote').textContent=b.family+' · '+b.bhk+' BHK · Illustrative game layout'
  }
  function fill(a){
   const b=a.b;

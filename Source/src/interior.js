@@ -44,13 +44,15 @@ export function interior(q,phase){
   const {x,z,w:W,d:D}=p;
   add(x,.016,z,W+.08,.008,D+.08,'#674e3d','shade');
   switch(p.name){
-   case 'bed':
+   case 'bed':{
+    const dir=p.r?-1:1;
     add(x,.23,z,W,.34,D,wood,'wood');soft(x,.485,z,W,.25,D,'#f2e8d7');
-    add(x,.64,z-D/2,.08+W,1.05,.088,'#684733','wood');
-    soft(x,.59,z+.34,W+.05,.161,D*.61,cloth);
-    for(let j=-1;j<=1;j+=2)soft(x+j*.344,.672,z-.563,.64,.157,.404,white);
-    for(let j=0;j<4;j++)add(x,.675,z+.67+.041*j,W,.009,.015,'#dccfb8');
+    add(x,.64,z-dir*D/2,.08+W,1.05,.088,'#684733','wood');
+    soft(x,.59,z+dir*.34,W+.05,.161,D*.61,cloth);
+    for(let j=-1;j<=1;j+=2)soft(x+j*.344,.672,z-dir*.563,.64,.157,.404,white);
+    for(let j=0;j<4;j++)add(x,.675,z+dir*(.67+.041*j),W,.009,.015,'#dccfb8');
     break;
+   }
    case 'wardrobe':
     add(x,1.058,z,W,2.116,D,wood,'wood');add(x,1,z+D/2,.03,.27,.045,steel);break;
    case 'desk':case 'table':
@@ -83,8 +85,8 @@ export function interior(q,phase){
     break
    }
    case 'bath':
-    soft(x,.342,z,.504,.424,.726,'#f5f4e9');soft(x,.96,z+.3,.513,.56,.211,'#f6f6ee');
-    soft(x,.578,z,.536,.081,.713,'#d7d7cd');add(x,1.18,z+.232,.093,.034,.108,steel);break;
+    soft(x,.342,z,.504,.424,.726,'#f5f4e9');soft(x,.96,z+(p.r?-.3:.3),.513,.56,.211,'#f6f6ee');
+    soft(x,.578,z,.536,.081,.713,'#d7d7cd');add(x,1.18,z+(p.r?-.232:.232),.093,.034,.108,steel);break;
    case 'planter':
     add(x,.227,z,W,.445,D,'#a6674c');
     for(let j=-3;j<=3;j++){
@@ -155,12 +157,14 @@ export function interior(q,phase){
   for(let i=0;i<3;i++)for(let k of [-1,1])cylinder((i-1)*w*.312,3.41,k*d*.275,.22,.045,'#fff4cd');
   const hall=q.areas.find(a=>['Hall','Showroom','Lounge'].includes(a.name));
   const X=hall.x,Z=hall.z;
+  const balcony=q.areas.find(a=>a.name==='Balcony');
+  const bx=balcony.x,bz=balcony.z-balcony.d/2;
   cylinder(X,3.15,Z,.065,.62,black);cylinder(X,2.86,Z,.34,.14,'#534139');
   for(let i=0;i<3;i++){
    const blade=new T.Mesh(new T.BoxGeometry(.18,.037,1.05),new T.MeshStandardMaterial({color:'#594130'}));
    resources.add(blade.material);resources.add(blade.geometry);scene.add(blade);objects.push(blade)
   }
-  for(const s of [-1,1])for(let j=0;j<8;j++)add(X+s*(1.18+j*.058),1.28,d/2-.102, .068,2.52,.041+.044*(j%2),j%2?'#d2b896':'#bfa17c')
+  for(const s of [-1,1])for(let j=0;j<8;j++)add(bx+s*(1.18+j*.058),1.28,bz-.102, .068,2.52,.041+.044*(j%2),j%2?'#d2b896':'#bfa17c')
   // Curated flat styling: themed area rug, framed artwork above sofa, potted indoor plant & TV
   add(X,.012,Z,Math.min(3.4,hall.w*.62),.018,Math.min(2.6,hall.d*.52),th.rug);
   add(X,.018,Z,Math.min(3.1,hall.w*.54),.014,Math.min(2.3,hall.d*.45),th.wall);
@@ -174,7 +178,7 @@ export function interior(q,phase){
    add(wx-.03,2.18,sofa.z-.22,.04,.32,.46,white);
   }
   // Potted indoor plant tucked neatly in the corner next to the balcony
-  const px=X+Math.min(1.5,hall.w*.34),pz=d/2-.48;
+  const px=bx+Math.min(1.5,balcony.w*.38),pz=bz-.48;
   cylinder(px,.26,pz,.38,.52,'#a6674c');
   cylinder(px,.78,pz,.06,.56,'#4b5d39');
   for(let k=0;k<5;k++)soft(px+.16*Math.cos(k*1.25),1.1+.1*(k%2),pz+.16*Math.sin(k*1.25),.28,.34,.22,k%2?'#3d7843':'#5b944f');
@@ -189,7 +193,7 @@ export function interior(q,phase){
    cylinder(lx,1.82,lz,.48,.34,th.lamp);
   }
   // Balcony sheer curtains flanking the sliding glass door
-  for(const s of [-1,1])add(X+s*1.28,1.35,d/2-.18,.34,2.46,.12,th.wall);
+  for(const s of [-1,1])add(bx+s*1.28,1.35,bz-.18,.34,2.46,.12,th.wall);
   // Kitchen mini-fridge & microwave accent
   const kProp=q.parts.find(o=>o.name==='kitchen');
   if(kProp){

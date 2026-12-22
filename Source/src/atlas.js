@@ -2,14 +2,16 @@ import {doorstep,describe,parseAddress,nearbyDoor} from './address.js';
 import {distance,planner} from './navigation.js';
 import {nameBlock} from './layout.js';
 import {courts} from './pond.js';
-import {minor,island,outline,roads,buildings,footways,lake,landmarks,walk} from './layout.js';
+import {crossings,minor,island,outline,roads,buildings,footways,lake,landmarks,walk} from './layout.js';
 
 export function atlas({player,remotes,toast,valid,pockets,guide}){
  const $=id=>document.getElementById(id),panel=$('atlas'),big=$('bigmap'),mini=$('minimap'),goal=$('goal');
+ let labels=[];
  let zoom=1,cx=680,cz=547,pin=null,drag=null,view,route=[],previous=null,filter='all';
  const plan=planner(valid);
 
  const categoryOf=item=>{
+  if(item.kind==='game'||['Ludo Club','Battle Arena','Hide & Seek Club','UNO Club'].includes(item.name))return {key:'games',dot:'#ffcc70'};
   if(item.gameName)return {key:'blocks',dot:['#e8d5c8','#7ab8d9','#e3a86b','#d98479','#ebe2be'][item.t]||'#d8d8d8'};
   if(item.kind==='shop'||item.kind==='smoking')return {key:'shops',dot:'#e3a86b'};
   if(item.kind==='ride')return {key:'rides',dot:'#7ab8d9'};
@@ -36,7 +38,7 @@ export function atlas({player,remotes,toast,valid,pockets,guide}){
   let remaining=distance(p,route[0]);
   for(let i=1;i<route.length;i++)remaining+=distance(route[i-1],route[i]);
   goal.textContent=pin.name+' · '+Math.round(remaining)+' units  ×';
-  if(remaining<3.1&&panel.hidden&&(!pin.building?.cluster||nearbyDoor(p)?.b===pin.building)){toast('Arrived · '+pin.name);clear();return}
+  if(remaining<(pin.kind==='game'?4.25:3.1)&&panel.hidden&&(!pin.building?.cluster||nearbyDoor(p)?.b===pin.building)){toast('Arrived · '+pin.name+(pin.kind==='game'?' · Press E or tap Play':''));clear();return}
   guide(route);
  }
 
@@ -97,6 +99,7 @@ export function atlas({player,remotes,toast,valid,pockets,guide}){
    footways.forEach(a=>line(a,4.2,'rgba(255,255,255,0.28)'));
    minor.forEach(a=>line(a,5.6,'#455058'));
   }
+  for(const u of crossings)line([[u,415],[u,425]],8,isMini?'#cbc9c2':'#2c3338');
   for(const [r,color] of [[10,'#2c3338'],[3.7,'#719047']]){
    g.beginPath();g.arc(island.x,island.z,r,0,Math.PI*2);g.fillStyle=color;g.fill()
   }
@@ -150,6 +153,7 @@ export function atlas({player,remotes,toast,valid,pockets,guide}){
    g.lineWidth=1.8/k;g.strokeStyle=ring;g.stroke();
   };
 
+  for(const l of landmarks)if(categoryOf(l).key==='games')dot(l.x,l.z,isMini?4:6,'#ffcc70','#281b23');
   for(const l of landmarks)if(l.kind==='shop')dot(l.x,l.z,cv===big?4.5:3,'#e3a86b');
 
   // Clean Apple Maps-style GPS route
@@ -181,13 +185,16 @@ export function atlas({player,remotes,toast,valid,pockets,guide}){
 
   // Frosted capsule labels on big map
   if(cv===big){
-   view={k,x,z};
-   const fs=Math.max(10,Math.min(16,20/Math.max(.9,Math.sqrt(scale))))/k;
+   view={k,x,z};labels=[];
+   // Keep labels readable even when the canvas is fitted to a phone.
+   const pxScale=Math.max(W/cv.clientWidth,H/cv.clientHeight),small=pxScale>2.35;
+   const fs=Math.max(14,pxScale*(small?10:11))/k;
    g.font='600 '+fs+'px -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif';
    g.textAlign='center';
    g.textBaseline='middle';
    for(const l of landmarks){
-    if((zoom<3.5&&([0,5,10,11,12].includes(l.id)||l.id>=13))||(zoom<7&&l.kind==='ride'))continue;
+    if(small&&zoom<3.5&&l.kind!=='game'&&l.id!==1&&l.id!==4&&pin?.name!==l.name)continue;
+    if((zoom<3.5&&l.kind!=='game'&&([0,5,10,11,12].includes(l.id)||l.id>=13))||(zoom<7&&l.kind==='ride'))continue;
     const isSel=pin&&pin.name===l.name;
     if(l.kind==='street'){
      if(zoom<5&&!isSel)continue;
@@ -196,10 +203,12 @@ export function atlas({player,remotes,toast,valid,pockets,guide}){
      g.fillStyle=isSel?'#ffbd88':'#c6d4de';g.fillText(l.name,0,0);g.restore();
      continue
     }
-    dot(l.x,l.z,isSel?6:4,isSel?'#ff6b57':'#ffffff','#101418');
+    dot(l.x,l.z,isSel?6:4,isSel?'#ff6b57':categoryOf(l).key==='games'?'#ffcc70':'#ffffff','#101418');
     const tw=g.measureText(l.name).width;
-    const px=fs*.68,py=fs*.42,ly=l.z-16/k;
+    const px=fs*.68,py=fs*.42,ly=l.z+(l.kind==='game'?1.22:-1.22)*fs;
     const rw=tw+px*2,rh=fs+py*1.3;
+    if(l.kind!=='game'&&!isSel&&labels.some(q=>Math.abs(q.l.x-l.x)<(q.rw+rw)/2&&Math.abs(q.ly-ly)<(q.rh+rh)/2))continue;
+    labels.push({l,ly,rw,rh});
     g.fillStyle=isSel?'rgba(255,255,255,0.96)':'rgba(18,22,26,0.82)';
     g.strokeStyle=isSel?'rgba(255,255,255,1)':'rgba(255,255,255,0.16)';
     g.lineWidth=1/k;
@@ -264,6 +273,7 @@ export function atlas({player,remotes,toast,valid,pockets,guide}){
  function select(p){
   clear();pin=p;$('dest').textContent=p.name;$('travel').disabled=false;
   $('pickHere').hidden=!p.building?.cluster;
+  if(p.kind==='game')$('addressDetail').textContent=p.garden+' · Play at the arch';
   if(p.kind==='street')$('addressDetail').textContent='Approximate map label · Game directions only';
   if(p.kind==='shop')$('addressDetail').textContent='Fictional shop · Game location';
   if(p.building&&!p.building.cluster)$('addressDetail').textContent='Public building · Illustrative rooms and terrace';
@@ -328,7 +338,7 @@ export function atlas({player,remotes,toast,valid,pockets,guide}){
    if(/^[a-hj-o]$/.test(q)&&l.cluster!==q.toUpperCase()&&!l.name.toLowerCase().startsWith(q+'-'))continue;
    const cat=categoryOf(l);
    if(filter!=='all'&&cat.key!==filter)continue;
-   if(q&&![l.name,l.gameName||'',l.cluster?l.family+' '+l.number+' '+l.bhk+' BHK':''].some(n=>n.toLowerCase().replace(/block|[ –-]/g,'').includes(q)))continue;
+   if(q&&![l.name,l.garden||'',l.gameName||'',l.cluster?l.family+' '+l.number+' '+l.bhk+' BHK':''].some(n=>n.toLowerCase().replace(/block|[ –-]/g,'').includes(q)))continue;
    const b=document.createElement('button');
    b.type='button';
    if(pin&&pin.name===l.name)b.classList.add('selected');
@@ -359,6 +369,8 @@ export function atlas({player,remotes,toast,valid,pockets,guide}){
   if(!drag)return;let [a,b]=drag;drag=null;
   if(Math.hypot(e.clientX-a,e.clientY-b)>6)return;
   let r=big.getBoundingClientRect(),ratio=Math.max(big.width/r.width,big.height/r.height)/view.k,x=cx+(e.clientX-r.left-r.width/2)*ratio,z=cz+(e.clientY-r.top-r.height/2)*ratio;
+  const label=labels.slice().reverse().find(({l,ly,rw,rh})=>Math.abs(l.x-x)<rw/2&&Math.abs(ly-z)<rh/2);
+  if(label)return select(label.l);
   const tower=buildings.find(b=>Math.abs((x-b.x)*Math.cos(b.a)+(z-b.z)*Math.sin(b.a))<b.w/2&&Math.abs((z-b.z)*Math.cos(b.a)-(x-b.x)*Math.sin(b.a))<b.d/2);
   if(tower)return building(tower);
   let best=landmarks.slice().sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0];
@@ -368,6 +380,11 @@ export function atlas({player,remotes,toast,valid,pockets,guide}){
   toast('Pick a spot inside the township');
  };
  render.route=b=>{cx=b.x;cz=b.z;zoom=6;building(b)};
+ render.guideTo=p=>{
+  panel.hidden=true;zoom=1;cx=680;cz=547;
+  select(p);
+  if(pin)toast('Route set · '+p.name)
+ };
  render.clear=clear;render.selected=()=>pin?.building;
  return render;
 }

@@ -515,7 +515,6 @@ html, body, #game {
   }
   /* Keep full Map modal edge-to-edge on mobile */
   #atlas.atlas-pro {
-    inset: 0 !important;
     border-radius: 0 !important;
     width: 100vw !important;
     height: 100dvh !important;

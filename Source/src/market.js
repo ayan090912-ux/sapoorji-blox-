@@ -266,6 +266,6 @@ export function buildMarketComplex(scene, { software, box, cyl, ball, block, ben
     { name: 'Mobile & Recharge', sub: 'ACCESSORIES', x: 780, color: '#384e69', kind: 'grocery', desc: 'SIM cards, cables, chargers & repairs.' },
   ];
   for (const s of mainRdShops) {
-    shopUnit({ ...s, z: 738, ry: Math.PI, w: 6.0, d: 3.4 });
+    shopUnit({ ...s, z: 735, ry: Math.PI, w: 6.0, d: 3.4 });
   }
 }

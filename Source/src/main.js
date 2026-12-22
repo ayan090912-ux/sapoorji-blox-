@@ -23,6 +23,8 @@ import './roblox.css';
 import './arena.css';
 import './clubs.css';
 import './studio.css';
+import './outings.css';
+import {outings} from './outings.js';
 import {studio} from './studio.js';
 import {createArenaController} from './arena.js';
 import {createClubsController} from './clubs.js';
@@ -139,7 +141,7 @@ const activeTouches=new Map();let pinchStart=0,pinchDist=0;
 const camPos=new THREE.Vector3(),look=new THREE.Vector3(),desired=new THREE.Vector3();
 camera.position.set(spawn.x,7,spawn.z+13);camera.lookAt(spawn.x,1.8,spawn.z-6);
 let book,visit,arena,clubs,trials;
-const isUI=()=>$('gameList').open||$('trialResult').open||arena?.active||!$('arenaLogin').hidden||!$('clubLobby').hidden||!$('unoModal').hidden||!$('ludoModal').hidden||!$('hsModal').hidden||visit?.active||book?.busy||!$('drawer').hidden||!$('chat').classList.contains('hidden')||!$('strangerChat').classList.contains('hidden')||!$('atlas').hidden||!$('people').hidden||!$('settingsPanel').classList.contains('hidden')||!$('dialog').classList.contains('hidden')||document.activeElement?.tagName==='INPUT'||document.activeElement?.tagName==='SELECT';
+const isUI=()=>$('gameList').open||$('gardenGame').open||$('trialResult').open||arena?.active||!$('arenaLogin').hidden||!$('clubLobby').hidden||!$('unoModal').hidden||!$('ludoModal').hidden||!$('hsModal').hidden||visit?.active||book?.busy||!$('drawer').hidden||!$('chat').classList.contains('hidden')||!$('strangerChat').classList.contains('hidden')||!$('atlas').hidden||!$('people').hidden||!$('settingsPanel').classList.contains('hidden')||!$('dialog').classList.contains('hidden')||document.activeElement?.tagName==='INPUT'||document.activeElement?.tagName==='SELECT';
 window.addEventListener('keydown',e=>{if(!joined||isUI()||e.metaKey||e.ctrlKey||e.altKey)return;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyW','KeyA','KeyS','KeyD','KeyE','KeyF','KeyC','ShiftLeft','ShiftRight'].includes(e.code)){e.preventDefault();keyboard.add(e.code);if(!e.repeat){if(e.code==='Space')jump();if(e.code==='KeyE')interact();if(e.code==='KeyF')wave();if(e.code==='KeyC')consume()}}});
 window.addEventListener('keyup',e=>keyboard.delete(e.code));window.addEventListener('blur',()=>{keyboard.clear();joystick.x=joystick.y=0});
 canvas.addEventListener('pointerdown',e=>{if(!joined){stageDrag=e.pointerId;stageLastX=e.clientX;stageSpinVel=0;canvas.setPointerCapture(e.pointerId);return}if(game.classList.contains('clean')){game.classList.remove('clean');return}if(isUI())return;if(document.activeElement instanceof HTMLElement)document.activeElement.blur();if(e.pointerType==='touch'){activeTouches.set(e.pointerId,{x:e.clientX,y:e.clientY});if(activeTouches.size===2){const pts=[...activeTouches.values()];pinchStart=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);pinchDist=camDistance;camPointer=null;return}}if(camPointer!==null)return;camPointer=e.pointerId;lastPointer={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)});
@@ -178,6 +180,8 @@ function findNearby(){let candidates=world.points.map(p=>({...p,d:Math.hypot(pla
  activity.walkers.forEach(w=>{if(w.root.visible)candidates.push({type:'stranger',id:w.strangerId,name:w.strangerName,color:'#ff9c5c',description:'A neighbour walking along the street.',d:Math.hypot(player.root.position.x-w.root.position.x,player.root.position.z-w.root.position.z)})});
  for(const [id,r] of remotes) if(!hiddenPlayers.has(id))candidates.push({type:'player',name:r.name,id,color:'#7bdbff',description:'A real player in this world.',d:Math.hypot(player.root.position.x-r.avatar.root.position.x,player.root.position.z-r.avatar.root.position.z)});
  const entrance=nearbyDoor(player.root.position);if(entrance)candidates.push(entrance);
+ const garden=candidates.find(p=>p.type==='game'&&p.d<4.4);
+ if(garden)return garden;
  const priority=p=>p.d-(p.type==='entrance'&&p.d<1.6?2.3:0)-(p.type==='pet'&&p.d<2.4?1.6:0)-(['shop','bench','ride'].includes(p.type)?1.24:0);
  return candidates.filter(p=>p.d<4.4&&p.type!=='place').sort((a,b)=>priority(a)-priority(b))[0]||null;}
 
@@ -335,6 +339,7 @@ $('strangerCallBtn').onclick=()=>{const s=near&&(near.type==='stranger'||near.ty
 $('scCall').onclick=()=>startStrangerCall(activeStranger);
 
 function interact(){if(trials?.mode==="fetch"){trials.toss();return}if(!joined||isUI())return;if(ride){dismount();return}if(sitting){sitting=false;return}near=findNearby();if(near?.type==='stranger'){openStrangerChat(near);return}if(near?.type==='player'){$('friendsBtn').click();return}if(!near)return;keyboard.clear();
+ if(near.type==='game'){playGarden(near);return}
  if(near.type==='arena'){$('rbxArena').click();return}
  if(near.type==='uno'){clubs.openUno();return}
  if(near.type==='ludo'){clubs.openLudo();return}
@@ -442,7 +447,7 @@ $('welcome').addEventListener('click',e=>{
 });
 let liveClock=true,phase=null;
 $('start').add(new Option('Spriha walk','walk'));
-for(const place of [...landmarks.slice(13,15),...landmarks.slice(0,2),...landmarks.slice(15),...landmarks.slice(2,13)])$('start').add(new Option(place.name,place.id));
+for(const place of [...landmarks.slice(13,15),...landmarks.slice(0,2),...landmarks.slice(15),...landmarks.slice(2,13)])if(place.kind!=='game')$('start').add(new Option(place.name,place.id));
 profileForm(profile,player,()=>{
  if(joined)return;
  book.sync();
@@ -614,7 +619,7 @@ $('chatToggle').addEventListener('click',()=>{if(!$('chat').classList.contains('
 document.addEventListener('blockchange',e=>{paintSigns(e.detail);if(software)renderer.last=-100});
 window.addEventListener('keydown',e=>{
  if(!joined||e.repeat)return;
- if(book?.busy||visit?.active||$('gameList').open||$('trialResult').open||arena?.active||e.defaultPrevented)return;
+ if(book?.busy||visit?.active||$('gameList').open||$('gardenGame').open||$('trialResult').open||arena?.active||e.defaultPrevented)return;
  if(e.key==='Escape'){
   e.preventDefault();keyboard.clear();
   if(game.classList.contains('clean'))game.classList.remove('clean');
@@ -678,7 +683,11 @@ trials=challenges({scene,player,fauna,fleet:activity.fleet,drive,go,sfx,toast,re
  dismount();keyboard.clear();camDistance=4.7;pitch=.156;
  if(overhead)$('bird').click();if(eyes)$('eyes').click();
 }});
-$('gamesBtn').onclick=()=>{keyboard.clear();$('gameList').showModal()};
+const playGarden=outings({sfx,route(p){
+ if(trials.mode)trials.cancel();
+ keyboard.clear();sitting=false;drawMap.guideTo(p)
+}});
+$('gamesBtn').onclick=()=>{keyboard.clear();$('gameList').showModal();$('gameList').scrollTop=0};
 $('playArena').onclick=()=>{$('gameList').close();$('rbxArena').click()};
 $('rbxArena').onclick=()=>{sfx.play('click');dismount();keyboard.clear();arena.openLogin()};
 if($('rbxShiftLock'))$('rbxShiftLock').onclick=toggleShiftLock;
@@ -785,7 +794,7 @@ function animate(now){if(software)requestAnimationFrame(animate);if(document.hid
  if(!joined){if(wardrobe){wardrobe.lightSet(stageMood,profile.pet,stageClose);renderer.render(wardrobe.scene,camera)}else{horizon.move(camera.position);renderer.render(scene,camera)}return}
  const p=player.root.position;trials.tick(dt,isUI());world.lighting.follow(p);world.leaves(p);cull(p);
  scene.userData.rest=!trials.mode&&curSpeed<.12&&!walking&&!camPointer&&!jumpY&&!sipStart&&now>waveUntil;
- activity.tick(p,time,dt,phase,remotes,trials.mode==='race'?ride:null);fauna.tick(p,time,dt,phase,driving);hygiene.tick(p,time,dt,phase,msg=>{if(!trials.mode&&!ride)toast(msg)});clubs.tick(dt,time);air.tick(p,time,phase);
+ activity.tick(p,time,dt,phase,remotes,trials.mode==='race'?ride:null);fauna.tick(p,time,dt,phase,driving);hygiene.tick(p,time,dt,phase,msg=>{if(!trials.mode&&!ride&&!isUI())toast(msg)});clubs.tick(dt,time);air.tick(p,time,phase);
  if(!software&&renderer.shadowMap.enabled&&Math.hypot(lastShadow.x-p.x,lastShadow.z-p.z)>20){
   lastShadow={x:p.x,z:p.z};aimSun(p);renderer.shadowMap.needsUpdate=true
  }
@@ -829,7 +838,7 @@ function animate(now){if(software)requestAnimationFrame(animate);if(document.hid
  if(collecting)trail(p);
  if(++frame%(software?1:5)===0){
    drawMap(getStrangers());near=findNearby();syncStrangerUI();
-   const action=trials.mode==='fetch'?'':ride?'Park':sitting?'Stand':near?.type==='arena'?'Battle Arena':near?.type==='uno'?'Play UNO':near?.type==='ludo'?'Play Ludo':near?.type==='hideseek'?'Hide & Seek':near?.type==='hs_tag'?'Tag!':near?.type==='entrance'?'Enter':near?.type==='bin'?(item?'Toss trash':'Dustbin'):near?.type==='pet'?(near.petRef?.follow?'Stay':'Pet'):near?.type==='shop'?'Shop':near?.type==='bench'?'Sit':near?.type==='ride'?'Ride':(near&&near.type!=='stranger'&&near.type!=='player')?'Meet':'';
+   const action=trials.mode==='fetch'?'':ride?'Park':sitting?'Stand':near?.type==='game'?'Play':near?.type==='arena'?'Battle Arena':near?.type==='uno'?'Play UNO':near?.type==='ludo'?'Play Ludo':near?.type==='hideseek'?'Hide & Seek':near?.type==='hs_tag'?'Tag!':near?.type==='entrance'?'Enter':near?.type==='bin'?(item?'Toss trash':'Dustbin'):near?.type==='pet'?(near.petRef?.follow?'Stay':'Pet'):near?.type==='shop'?'Shop':near?.type==='bench'?'Sit':near?.type==='ride'?'Ride':(near&&near.type!=='stranger'&&near.type!=='player')?'Meet':'';
    const use=$('interact');use.hidden=!action;
    if(use.getAttribute('aria-label')!==action){
     use.querySelector('small').textContent=action;use.setAttribute('aria-label',action);

@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {makeAvatar,skinTones} from './avatar.js';
 import {station,north,south} from './pond.js';
-import {rides,roads,minor,island} from './layout.js';
+import {rides,roads,minor,island,crossings} from './layout.js';
 import {isTwoWheeler,isCycleKind} from './vehicles.js';
 const cube=new T.BoxGeometry(),drum=new T.CylinderGeometry(.5,.5,1,12);
 const materials=new Map();
@@ -156,15 +156,19 @@ function vehicle(scene,kind,color){
  return g
 }
 // Riding uses the same camera-relative joystick as walking. Keep motor traffic on paving.
-const drives=[...roads.slice(1),...minor];
+const drives=[...roads.slice(1),...minor].flatMap((road,j)=>road.slice(1).map(([X,Z],i)=>{
+ const [x,z]=road[i],dx=X-x,dz=Z-z;
+ return {x,z,dx,dz,len2:dx*dx+dz*dz,lane:j>=roads.length-1};
+}));
 export function onStreet(x,z,car=false){
  if(x>94&&x<1323&&Math.abs(z-420)>(car?5:4)&&Math.abs(z-420)<(car?19:20))return true;
  const ring=Math.hypot(x-island.x,z-island.z);
  if(ring<10)return ring>(car?5.6:4.8)&&ring<(car?8.6:9.3);
- for(let road of drives)for(let i=1;i<road.length;i++){
-  const [u,v]=road[i-1],dx=road[i][0]-u,dz=road[i][1]-v,
-  t=Math.max(0,Math.min(1,((x-u)*dx+(z-v)*dz)/(dx*dx+dz*dz||1)));
-  if((u+t*dx-x)**2+(v+t*dz-z)**2<(minor.includes(road)?(car?1.65:3.5):(car?8.5:19)))return true
+ if(Math.abs(z-420)<16&&crossings.some(k=>Math.abs(x-k)<(car?2.9:4)))return true;
+ for(const {x:u,z:v,dx,dz,len2,lane} of drives){
+  if(Math.abs(x-u-dx*.5)>Math.abs(dx)*.5+5||Math.abs(z-v-dz*.5)>Math.abs(dz)*.5+5)continue;
+  const t=Math.max(0,Math.min(1,((x-u)*dx+(z-v)*dz)/len2));
+  if((u+t*dx-x)**2+(v+t*dz-z)**2<(lane?(car?1.65:3.5):(car?8.5:19)))return true
  }
  return false
 }
