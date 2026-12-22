@@ -1,0 +1,15 @@
+[
+  {
+    "id": "verge",
+    "title": "Shukhobrishti street details",
+    "file": "models/verge.glb",
+    "scene": "scenes/verge.blend",
+    "updatedAt": "2026-12-20T10:39:27Z"
+  },
+  {
+    "id": "facade",
+    "title": "Shukhobrishti facade and terrace modules",
+    "file": "models/facade.glb",
+    "scene": "scenes/facade.blend"
+  }
+]

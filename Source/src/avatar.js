@@ -1,0 +1,556 @@
+import {pavement} from './pond.js';
+import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import {atBuilding} from './garden.js';
+import {isEnclosed,isTwoWheeler} from './vehicles.js';
+import {robloxFaceTexture,makeNameplate} from './roblox.js';
+import {makeGroceryBag} from './sanitation.js';
+
+// Gender selects a starting look on this device. Only appearance crosses the network.
+export const presets={male:0,female:1,other:2};
+export const skinTones=['#f3c59f','#dc9b70','#b87552','#834a35','#563124'];
+export const styles=['Short','Ponytail','Cap','Bob','Spiky','Curls','Helmet Lv.3','Headphones','Beanie'];
+export const bodyStyles=['BGMI Tactical','Roblox R15','GTA 5 Smooth'];
+export const outfitStyles=['Hoodie','Tactical Vest','T-Shirt','Kurta','Tracksuit'];
+export const bagStyles=['None','School Bag','Lv.2 Pack','Tote Bag'];
+export const hairColors=['#241a1d','#101014','#5a3624','#8c3b28','#c9974c','#a9b0b8'];
+export const pantColors=['#202c3d','#25272b','#39473a','#8f7e63','#355175'];
+export const shoeColors=['#f5f2ea','#1f2228','#c94a3f','#e0b354','#5ca996'];
+export const eyewearStyles=['None','Glasses','Shades','Face Mask'];
+export const moods=['Smile','Cool','Happy'];
+
+// Shared rounded geometry cache (zero z-fighting, silky bevels across every avatar)
+const _rGeoCache=new Map();
+function rGeo(w,h,d,r=.06,seg=2){
+ const key=`${w}|${h}|${d}|${r}|${seg}`;
+ if(!_rGeoCache.has(key))_rGeoCache.set(key,new RoundedBoxGeometry(w,h,d,seg,r));
+ return _rGeoCache.get(key);
+}
+
+// Shared procedural AnimationClips (module-level cache so all avatars share clips).
+let sharedClips=null;
+const _q=new THREE.Quaternion(),_e=new THREE.Euler();
+const quat=(x,y,z)=>{_e.set(x,y,z,'XYZ');_q.setFromEuler(_e);return [_q.x,_q.y,_q.z,_q.w]};
+const qTrack=(name,times,angles)=>{
+ const vals=[];
+ for(const [x,y,z] of angles)vals.push(...quat(x,y,z));
+ return new THREE.QuaternionKeyframeTrack(name+'.quaternion',times,vals);
+};
+const pTrack=(name,times,positions)=>{
+ const vals=[];
+ for(const [x,y,z] of positions)vals.push(x,y,z);
+ return new THREE.VectorKeyframeTrack(name+'.position',times,vals);
+};
+
+function getClips(){
+ if(sharedClips)return sharedClips;
+ const HIP_Y=1.06;
+
+ // 1. IDLE (3.6s natural breathing, relaxed shoulders, subtle weight shift & head glance)
+ const idle=new THREE.AnimationClip('idle',3.6,[
+  pTrack('hips',[0,.9,1.8,2.7,3.6],[[0,HIP_Y,0],[0,HIP_Y+.022,0],[0,HIP_Y,0],[0,HIP_Y+.022,0],[0,HIP_Y,0]]),
+  qTrack('hips',[0,1.8,3.6],[[0,.02,.02],[0,-.02,-.02],[0,.02,.02]]),
+  qTrack('spine',[0,.9,1.8,2.7,3.6],[[.025,0,0],[-.018,.015,0],[.025,0,0],[-.018,-.015,0],[.025,0,0]]),
+  qTrack('head',[0,.9,1.8,2.7,3.6],[[.01,.05,0],[-.015,-.04,.012],[.02,-.03,0],[-.01,.045,-.012],[.01,.05,0]]),
+  qTrack('upperArmL',[0,1.8,3.6],[[.06,0,-.10],[-.05,0,-.08],[.06,0,-.10]]),
+  qTrack('forearmL',[0,1.8,3.6],[[-.16,0,0],[-.24,0,0],[-.16,0,0]]),
+  qTrack('upperArmR',[0,1.8,3.6],[[-.05,0,.10],[.06,0,.08],[-.05,0,.10]]),
+  qTrack('forearmR',[0,1.8,3.6],[[-.18,0,0],[-.26,0,0],[-.18,0,0]]),
+  qTrack('thighL',[0,3.6],[[.02,0,.01],[.02,0,.01]]),
+  qTrack('shinL',[0,3.6],[[.03,0,0],[.03,0,0]]),
+  qTrack('thighR',[0,3.6],[[-.02,0,-.01],[-.02,0,-.01]]),
+  qTrack('shinR',[0,3.6],[[.03,0,0],[.03,0,0]])
+ ]);
+
+ // 2. WALK (0.78s natural athletic stride with counter-twist, knee lift & elbow bend)
+ const wt=[0,.195,.39,.585,.78];
+ const walk=new THREE.AnimationClip('walk',.78,[
+  pTrack('hips',wt,[[0,HIP_Y-.015,0],[0,HIP_Y+.062,0],[0,HIP_Y-.015,0],[0,HIP_Y+.062,0],[0,HIP_Y-.015,0]]),
+  qTrack('hips',wt,[[.04,.10,.028],[.02,0,-.028],[.04,-.10,-.028],[.02,0,.028],[.04,.10,.028]]),
+  qTrack('spine',wt,[[.05,-.11,0],[.06,0,0],[.05,.11,0],[.06,0,0],[.05,-.11,0]]),
+  qTrack('head',wt,[[-.03,.05,0],[.02,0,0],[-.03,-.05,0],[.02,0,0],[-.03,.05,0]]),
+  qTrack('thighL',wt,[[-.62,0,0],[.04,0,0],[.58,0,0],[.18,0,0],[-.62,0,0]]),
+  qTrack('shinL',wt,[[.10,0,0],[.08,0,0],[.42,0,0],[.78,0,0],[.10,0,0]]),
+  qTrack('thighR',wt,[[.58,0,0],[.18,0,0],[-.62,0,0],[.04,0,0],[.58,0,0]]),
+  qTrack('shinR',wt,[[.42,0,0],[.78,0,0],[.10,0,0],[.08,0,0],[.42,0,0]]),
+  qTrack('upperArmL',wt,[[.52,0,-.09],[0,0,-.08],[-.56,0,-.09],[0,0,-.08],[.52,0,-.09]]),
+  qTrack('forearmL',wt,[[-.22,0,0],[-.38,0,0],[-.62,0,0],[-.38,0,0],[-.22,0,0]]),
+  qTrack('upperArmR',wt,[[-.56,0,.09],[0,0,.08],[.52,0,.09],[0,0,.08],[-.56,0,.09]]),
+  qTrack('forearmR',wt,[[-.62,0,0],[-.38,0,0],[-.22,0,0],[-.38,0,0],[-.62,0,0]])
+ ]);
+
+ // 3. RUN (0.50s punchy sprint with forward lean, full knee drive & pumping arms)
+ const rt=[0,.125,.25,.375,.50];
+ const run=new THREE.AnimationClip('run',.50,[
+  pTrack('hips',rt,[[0,HIP_Y-.06,0],[0,HIP_Y+.12,0],[0,HIP_Y-.06,0],[0,HIP_Y+.12,0],[0,HIP_Y-.06,0]]),
+  qTrack('hips',rt,[[.18,.15,.035],[.14,0,-.035],[.18,-.15,-.035],[.14,0,.035],[.18,.15,.035]]),
+  qTrack('spine',rt,[[.20,-.18,0],[.22,0,0],[.20,.18,0],[.22,0,0],[.20,-.18,0]]),
+  qTrack('head',rt,[[-.16,.06,0],[-.12,0,0],[-.16,-.06,0],[-.12,0,0],[-.16,.06,0]]),
+  qTrack('thighL',rt,[[-1.02,0,0],[.14,0,0],[.88,0,0],[.24,0,0],[-1.02,0,0]]),
+  qTrack('shinL',rt,[[.28,0,0],[.22,0,0],[.72,0,0],[1.26,0,0],[.28,0,0]]),
+  qTrack('thighR',rt,[[.88,0,0],[.24,0,0],[-1.02,0,0],[.14,0,0],[.88,0,0]]),
+  qTrack('shinR',rt,[[.72,0,0],[1.26,0,0],[.28,0,0],[.22,0,0],[.72,0,0]]),
+  qTrack('upperArmL',rt,[[.88,0,-.12],[0,0,-.10],[-.92,0,-.12],[0,0,-.10],[.88,0,-.12]]),
+  qTrack('forearmL',rt,[[-1.12,0,0],[-1.24,0,0],[-1.36,0,0],[-1.24,0,0],[-1.12,0,0]]),
+  qTrack('upperArmR',rt,[[-.92,0,.12],[0,0,.10],[.88,0,.12],[0,0,.10],[-.92,0,.12]]),
+  qTrack('forearmR',rt,[[-1.36,0,0],[-1.24,0,0],[-1.12,0,0],[-1.24,0,0],[-1.36,0,0]])
+ ]);
+
+ // 4. JUMP (expressive heroic mid-air pose)
+ const jump=new THREE.AnimationClip('jump',.8,[
+  pTrack('hips',[0,.4,.8],[[0,HIP_Y+.04,0],[0,HIP_Y+.08,0],[0,HIP_Y+.04,0]]),
+  qTrack('spine',[0,.4,.8],[[.14,0,0],[.05,0,0],[.14,0,0]]),
+  qTrack('head',[0,.8],[[-.10,0,0],[-.10,0,0]]),
+  qTrack('thighL',[0,.4,.8],[[-.58,0,0],[-.72,0,0],[-.58,0,0]]),
+  qTrack('shinL',[0,.4,.8],[[.82,0,0],[1.02,0,0],[.82,0,0]]),
+  qTrack('thighR',[0,.4,.8],[[.24,0,0],[.14,0,0],[.24,0,0]]),
+  qTrack('shinR',[0,.4,.8],[[.42,0,0],[.58,0,0],[.42,0,0]]),
+  qTrack('upperArmL',[0,.8],[[-.45,0,-.52],[-.45,0,-.52]]),
+  qTrack('forearmL',[0,.8],[[-.72,0,0],[-.72,0,0]]),
+  qTrack('upperArmR',[0,.8],[[-.45,0,.52],[-.45,0,.52]]),
+  qTrack('forearmR',[0,.8],[[-.72,0,0],[-.72,0,0]])
+ ]);
+
+ // 5. SIT (relaxed bench/sofa posture)
+ const sit=new THREE.AnimationClip('sit',2.4,[
+  pTrack('hips',[0,1.2,2.4],[[0,HIP_Y-.42,0],[0,HIP_Y-.41,0],[0,HIP_Y-.42,0]]),
+  qTrack('spine',[0,1.2,2.4],[[.04,0,0],[.01,0,0],[.04,0,0]]),
+  qTrack('head',[0,1.2,2.4],[[.02,.04,0],[0,-.04,0],[.02,.04,0]]),
+  qTrack('thighL',[0,2.4],[[-1.38,0,0],[-1.38,0,0]]),
+  qTrack('shinL',[0,2.4],[[1.36,0,0],[1.36,0,0]]),
+  qTrack('thighR',[0,2.4],[[-1.38,0,0],[-1.38,0,0]]),
+  qTrack('shinR',[0,2.4],[[1.36,0,0],[1.36,0,0]]),
+  qTrack('upperArmL',[0,2.4],[[-.35,0,-.15],[-.35,0,-.15]]),
+  qTrack('forearmL',[0,2.4],[[-.58,0,0],[-.58,0,0]]),
+  qTrack('upperArmR',[0,2.4],[[-.35,0,.15],[-.35,0,.15]]),
+  qTrack('forearmR',[0,2.4],[[-.58,0,0],[-.58,0,0]])
+ ]);
+
+ // 6. RIDE (cycle/bike riding posture)
+ const ride=new THREE.AnimationClip('ride',.72,[
+  pTrack('hips',[0,.36,.72],[[0,HIP_Y+.12,0],[0,HIP_Y+.14,0],[0,HIP_Y+.12,0]]),
+  qTrack('spine',[0,.72],[[.24,0,0],[.24,0,0]]),
+  qTrack('head',[0,.72],[[-.20,0,0],[-.20,0,0]]),
+  qTrack('thighL',[0,.36,.72],[[-1.08,0,0],[-.52,0,0],[-1.08,0,0]]),
+  qTrack('shinL',[0,.36,.72],[[1.05,0,0],[.48,0,0],[1.05,0,0]]),
+  qTrack('thighR',[0,.36,.72],[[-.52,0,0],[-1.08,0,0],[-.52,0,0]]),
+  qTrack('shinR',[0,.36,.72],[[.48,0,0],[1.05,0,0],[.48,0,0]]),
+  qTrack('upperArmL',[0,.72],[[-1.12,0,-.12],[-1.12,0,-.12]]),
+  qTrack('forearmL',[0,.72],[[-.26,0,0],[-.26,0,0]]),
+  qTrack('upperArmR',[0,.72],[[-1.12,0,.12],[-1.12,0,.12]]),
+  qTrack('forearmR',[0,.72],[[-.26,0,0],[-.26,0,0]])
+ ]);
+
+ // 7. PET (gentle crouch + patting stroke for street dogs & cats!)
+ const pet=new THREE.AnimationClip('pet',1.0,[
+  pTrack('hips',[0,.5,1.0],[[0,HIP_Y-.22,0],[0,HIP_Y-.24,0],[0,HIP_Y-.22,0]]),
+  qTrack('spine',[0,.5,1.0],[[.42,0,0],[.48,0,0],[.42,0,0]]),
+  qTrack('head',[0,.5,1.0],[[-.12,0,0],[-.18,0,0],[-.12,0,0]]),
+  qTrack('thighL',[0,1.0],[[-.52,0,0],[-.52,0,0]]),
+  qTrack('shinL',[0,1.0],[[.72,0,0],[.72,0,0]]),
+  qTrack('thighR',[0,1.0],[[-.52,0,0],[-.52,0,0]]),
+  qTrack('shinR',[0,1.0],[[.72,0,0],[.72,0,0]]),
+  qTrack('upperArmL',[0,1.0],[[-.22,0,-.15],[-.22,0,-.15]]),
+  qTrack('forearmL',[0,1.0],[[-.38,0,0],[-.38,0,0]]),
+  qTrack('upperArmR',[0,.25,.5,.75,1.0],[[-1.08,0,.08],[-1.18,0,.04],[-1.05,0,.08],[-1.18,0,.04],[-1.08,0,.08]]),
+  qTrack('forearmR',[0,.25,.5,.75,1.0],[[-.25,0,0],[-.48,0,0],[-.22,0,0],[-.48,0,0],[-.25,0,0]])
+ ]);
+
+ sharedClips={idle,walk,run,jump,sit,ride,pet};
+ return sharedClips;
+}
+
+export function makeAvatar(scene,color='#3b7fca',skin=skinTones[1],style=0){
+ const root=new THREE.Group(),body=new THREE.Group();root.add(body);scene.add(root);
+ // Clean studio-grade SmoothPlastic materials (Roblox R15 polish)
+ const paint=(c,r=.38,m=.05)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+ const shirt=paint(color,.40,.04),skinM=paint(skin,.42,.02),hair=paint(hairColors[0],.50,.03),fringe=paint(hairColors[0],.46,.03),
+   pants=paint(pantColors[0],.46,.03),shoeM=paint(shoeColors[0],.38,.05),ink=paint('#141418',.3),
+   white=paint('#faf8f5',.36),rubber=paint('#22262d',.65),gold=paint('#f0c250',.25,.65),
+   packM=paint('#2b323b',.56,.06),strapM=paint('#1e232a',.62,.04),
+   frameM=paint('#16181f',.28,.45),
+   lensGlass=new THREE.MeshStandardMaterial({color:'#c8e6ff',roughness:.08,metalness:.25,transparent:true,opacity:.28}),
+   lensShade=new THREE.MeshStandardMaterial({color:'#0c1117',roughness:.08,metalness:.8});
+
+ const sphere=new THREE.SphereGeometry(.5,16,12),cube=new THREE.BoxGeometry(1,1,1),torus=new THREE.TorusGeometry(.5,.08,8,18);
+ const cyl=new THREE.CylinderGeometry(.5,.5,1,24);
+ function mesh(g,m,p,s,parent){const o=new THREE.Mesh(g,m);o.position.set(...p);o.scale.set(...s);parent.add(o);o.castShadow=false;return o;}
+ const round=(m,p,s,parent)=>mesh(sphere,m,p,s,parent);
+ const block=(m,p,s,parent)=>mesh(cube,m,p,s,parent);
+ // Real chamfered RoundedBoxGeometry helper (zero overlapping z-fighting!)
+ const rPart=(m,p,s,parent,rad=.065,seg=2)=>{
+  const o=new THREE.Mesh(rGeo(s[0],s[1],s[2],Math.min(rad,Math.min(...s)*.38),seg),m);
+  o.position.set(...p);parent.add(o);o.castShadow=false;return o;
+ };
+
+ // Smooth beveled Roblox-style head LatheGeometry
+ function robloxHeadGeo(){
+  const pts=[];
+  const r=.48,h=.88,b=.17;
+  pts.push(new THREE.Vector2(0,0));
+  for(let i=0;i<=6;i++){
+   const a=-Math.PI/2+(i/6)*(Math.PI/2);
+   pts.push(new THREE.Vector2(r-b+Math.cos(a)*b,b+Math.sin(a)*b));
+  }
+  for(let i=0;i<=6;i++){
+   const a=(i/6)*(Math.PI/2);
+   pts.push(new THREE.Vector2(r-b+Math.cos(a)*b,h-b+Math.sin(a)*b));
+  }
+  pts.push(new THREE.Vector2(0,h));
+  return new THREE.LatheGeometry(pts,26);
+ }
+
+ // Articulated Joint Hierarchy (THREE.Bone nodes driven by AnimationMixer)
+ const bone=(name,parent,x,y,z)=>{const b=new THREE.Bone();b.name=name;b.position.set(x,y,z);parent.add(b);return b};
+ const hips=bone('hips',body,0,1.06,0);
+ const spine=bone('spine',hips,0,.04,0);
+ const head=bone('head',spine,0,.84,0);
+
+ // Realistic human-to-building proportions (~1.67m tall, sleek silhouette)
+ body.scale.set(.44,.715,.43);
+ head.scale.set(.47,.43,.47);
+
+ // Sleek R15 Torso + Hoodie/Jacket Trim + Backpack with Shoulder Straps
+ rPart(shirt,[0,.39,0],[.90,.78,.48],spine,.09,3);
+ // Soft bottom hem rib
+ rPart(shirt,[0,.05,0],[.86,.10,.46],spine,.04,2);
+ // Pelvis / hips block
+ rPart(pants,[0,-.02,0],[.86,.22,.46],hips,.07,2);
+ // Belt & metallic buckle
+ rPart(rubber,[0,.06,0],[.89,.065,.485],hips,.02,1);
+ rPart(gold,[0,.06,.245],[.14,.08,.035],hips,.01,1);
+ // Neck peg
+ mesh(cyl,skinM,[0,.79,0],[.27,.16,.27],spine);
+ // Collar & crisp front zipper trim + drawstrings
+ rPart(white,[0,.74,.14],[.38,.09,.19],spine,.03,2);
+ block(white,[0,.39,.242],[.03,.64,.014],spine);
+ rPart(gold,[0,.64,.252],[.05,.065,.022],spine,.01,1);
+ // Hoodie drawstrings
+ for(const k of [-1,1])block(white,[k*.09,.59,.248],[.018,.18,.016],spine);
+ // Chest pocket patch
+ rPart(white,[-.24,.51,.242],[.16,.13,.018],spine,.01,1);
+
+ // Stylized everyday & BGMI tactical backpack options
+ const bagGroups=bagStyles.map(()=>{const g=new THREE.Group();spine.add(g);return g});
+ // 1: School Bag
+ rPart(packM,[0,.40,-.30],[.54,.54,.20],bagGroups[1],.07,2);
+ rPart(strapM,[0,.29,-.405],[.44,.22,.055],bagGroups[1],.025,2);
+ block(gold,[0,.37,-.438],[.15,.03,.02],bagGroups[1]);
+ for(const k of [-1,1]){
+  rPart(strapM,[k*.28,.56,-.22],[.09,.44,.05],bagGroups[1],.02,1);
+  rPart(strapM,[k*.28,.77,0],[.09,.055,.46],bagGroups[1],.02,1);
+  rPart(strapM,[k*.28,.52,.22],[.09,.46,.05],bagGroups[1],.02,1);
+ }
+ // 2: BGMI Lv.2 Tactical Military Backpack
+ const milM=paint('#4a5443',.74,.05),milDark=paint('#2d332a',.8);
+ rPart(milM,[0,.40,-.33],[.62,.62,.28],bagGroups[2],.06,2);
+ rPart(milDark,[0,.74,-.33],[.46,.16,.22],bagGroups[2],.06,2); // sleeping roll
+ rPart(milDark,[0,.30,-.48],[.48,.26,.08],bagGroups[2],.03,1); // front utility pouch
+ for(const k of [-1,1]){
+  rPart(milDark,[k*.34,.36,-.34],[.10,.26,.16],bagGroups[2],.02,1); // side pouches
+  rPart(milDark,[k*.28,.56,-.22],[.10,.46,.06],bagGroups[2],.02,1);
+  rPart(milDark,[k*.28,.77,0],[.10,.06,.48],bagGroups[2],.02,1);
+  rPart(milDark,[k*.28,.52,.22],[.10,.48,.05],bagGroups[2],.02,1);
+ }
+ // 3: Casual Canvas Tote Bag (slung on shoulder)
+ rPart(paint('#d9c7a6',.86),[0.46,.22,-.06],[.16,.44,.38],bagGroups[3],.03,1);
+
+ // BGMI Tactical Vest & Outfit overlays (on spine)
+ const vestGroup=new THREE.Group();spine.add(vestGroup);
+ rPart(paint('#3b4036',.78,.08),[0,.42,0],[.95,.54,.54],vestGroup,.07,2);
+ for(const k of [-1,0,1])rPart(paint('#2b2f28',.85),[k*.24,.30,.28],[.19,.18,.07],vestGroup,.02,1); // ammo/utility pouches
+ for(const k of [-1,1])rPart(paint('#2b2f28',.85),[k*.28,.74,0],[.16,.08,.48],vestGroup,.02,1);
+ const kurtaHem=new THREE.Group();spine.add(kurtaHem);
+ rPart(shirt,[0,-.12,0],[.92,.44,.50],kurtaHem,.06,2);
+ const trackStripe=new THREE.Group();spine.add(trackStripe);
+ for(const k of [-1,1])block(white,[k*.46,.42,0],[.03,.66,.08],trackStripe);
+
+ // Rounded-Bevel Roblox Head
+ mesh(robloxHeadGeo(),skinM,[0,.02,0],[1,1,1],head);
+
+ // Facial expressions (3 moods): crisp painted Roblox face decal + Node fallback
+ const mouthGroups=moods.map((_,i)=>{
+  const g=new THREE.Group();head.add(g);
+  const tex=robloxFaceTexture(i);
+  if(tex){
+   const decal=new THREE.Mesh(
+    new THREE.CylinderGeometry(.488,.488,.58,20,1,true,-Math.PI*.36,Math.PI*.72),
+    new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false})
+   );
+   decal.position.set(0,.44,0);
+   g.add(decal);
+  }else{
+   for(const s of [-1,1])round(ink,[s*.16,.50,.46],[.08,.11,.04],g);
+   block(ink,[0,.29,.47],[.22,.04,.03],g);
+  }
+  return g;
+ });
+
+ // Eyewear & BGMI Face Mask (None / Glasses / Shades / Face Mask)
+ const eyeGroups=eyewearStyles.map(()=>{const g=new THREE.Group();head.add(g);return g});
+ for(const gi of [1,2]){
+  const grp=eyeGroups[gi];
+  const lensM=gi===1?lensGlass:lensShade;
+  for(const side of [-1,1]){
+   const rim=mesh(torus,frameM,[side*.185,.49,.485],[.25,.22,.22],grp);
+   rim.rotation.y=side*-.04;
+   if(gi===2)block(lensM,[side*.185,.49,.485],[.23,.17,.04],grp);
+   else block(lensM,[side*.185,.49,.48],[.21,.15,.02],grp);
+   block(frameM,[side*.43,.50,.24],[.035,.038,.50],grp);
+  }
+  block(frameM,[0,.505,.492],[.13,.035,.035],grp);
+ }
+ // 3: Tactical Half Face Mask (BGMI style)
+ rPart(paint('#1b1e23',.72),[0,.24,.40],[.66,.32,.30],eyeGroups[3],.08,2);
+ for(const s of [-1,1])block(paint('#323740',.6),[s*.22,.24,.54],[.12,.04,.04],eyeGroups[3]);
+
+ // Fitted smooth base hair cap
+ rPart(hair,[0,.74,-.04],[1.02,.32,.96],head,.11,2);
+ rPart(hair,[0,.54,-.28],[.99,.48,.48],head,.10,2);
+
+ // 6 Distinct Stylized Hairstyles
+ const looks=styles.map(()=>{const g=new THREE.Group();head.add(g);return g});
+ // 0: Tousled Short Crop
+ for(let i=-2;i<=2;i++){
+  const x=i*.17;
+  rPart(i%2?fringe:hair,[x,.86-.024*i*i,.25-.02*i*i],[.25,.24,.34],looks[0],.07,2).rotation.z=.2*i;
+ }
+ for(const k of [-1,1])rPart(hair,[k*.49,.58,.04],[.12,.38,.42],looks[0],.04,1);
+ // 1: High Ponytail
+ rPart(hair,[0,.82,-.56],[.42,.42,.38],looks[1],.12,2);
+ rPart(shirt,[0,.74,-.52],[.34,.14,.28],looks[1],.05,1);
+ rPart(fringe,[0,.38,-.62],[.36,.72,.30],looks[1],.11,2);
+ for(const k of [-1,1]){
+  rPart(hair,[k*.48,.48,-.04],[.14,.62,.40],looks[1],.05,1);
+  rPart(fringe,[k*.25,.78,.30],[.44,.22,.30],looks[1],.07,2).rotation.z=-.18*k;
+  round(gold,[k*.50,.36,.10],[.11,.11,.11],looks[1]);
+ }
+ // 2: Baseball Cap
+ rPart(shirt,[0,.86,-.02],[1.06,.38,1.02],looks[2],.12,2);
+ rPart(white,[0,.73,.46],[.96,.08,.56],looks[2],.03,2);
+ rPart(gold,[0,.88,.50],[.22,.16,.06],looks[2],.02,1);
+ // 3: Sleek Bob
+ rPart(hair,[0,.84,-.02],[1.08,.34,1.02],looks[3],.11,2);
+ for(const k of [-1,1]){
+  rPart(hair,[k*.50,.42,-.04],[.18,.76,.70],looks[3],.06,2);
+  rPart(fringe,[k*.25,.78,.36],[.46,.20,.26],looks[3],.06,2);
+ }
+ rPart(hair,[0,.30,-.32],[1.04,.50,.38],looks[3],.09,2);
+ // 4: Spiky Textured
+ for(let i=-2;i<=2;i++){
+  const spike=mesh(new THREE.ConeGeometry(.22,.54,6),i%2?fringe:hair,[i*.17,1.02-Math.abs(i)*.05,.18-Math.abs(i)*.04],[1,1,1],looks[4]);
+  spike.rotation.z=-i*.22;spike.rotation.x=.22;
+ }
+ for(let i=-1;i<=1;i++){
+  const back=mesh(new THREE.ConeGeometry(.22,.46,6),hair,[i*.21,.94,-.18],[1,1,1],looks[4]);
+  back.rotation.x=-.42;back.rotation.z=-i*.22;
+ }
+ for(const k of [-1,1])rPart(hair,[k*.48,.58,.04],[.13,.38,.40],looks[4],.04,1);
+ // 5: Curly Afro / Clouds
+ const puffOffsets=[
+  [0,1.02,0,.43],[.34,.92,.14,.37],[-.34,.92,.14,.37],
+  [.28,.94,-.22,.37],[-.28,.94,-.22,.37],[0,.90,.32,.33],
+  [.46,.68,.02,.33],[-.46,.68,.02,.33],[.40,.66,-.28,.35],
+  [-.40,.66,-.28,.35],[0,.78,-.42,.38],[.16,1.10,-.08,.31],[-.16,1.10,-.08,.31]
+ ];
+ for(const [px,py,pz,r] of puffOffsets)round(hair,[px,py,pz],[r,r*.92,r],looks[5]);
+ // 6: BGMI Iconic Level 3 Spetsnaz Helmet!
+ const helmM=paint('#383e45',.42,.55),visorM=paint('#191d22',.28,.65);
+ rPart(helmM,[0,.64,-.02],[1.14,.74,1.12],looks[6],.24,3);
+ rPart(helmM,[0,.40,.08],[1.16,.38,1.02],looks[6],.10,2); // lower cheek shield
+ rPart(visorM,[0,.50,.56],[.94,.30,.12],looks[6],.04,2); // steel visor plate
+ block(paint('#0a0c0e',.2),[0,.51,.625],[.68,.065,.03],looks[6]); // iconic horizontal eye slit!
+ // 7: Over-Ear Studio Headphones
+ rPart(hair,[0,.84,-.04],[.98,.26,.94],looks[7],.10,2);
+ const hpM=paint('#1f2328',.32,.4),hpAcc=paint('#e0483e',.35,.2);
+ rPart(hpM,[0,.98,0],[1.06,.11,.18],looks[7],.04,2);
+ for(const k of [-1,1]){
+  mesh(cyl,hpM,[k*.55,.52,0],[.22,.34,.34],looks[7]).rotation.z=Math.PI/2;
+  mesh(cyl,hpAcc,[k*.61,.52,0],[.14,.20,.20],looks[7]).rotation.z=Math.PI/2;
+ }
+ // 8: Cozy Knitted Beanie
+ rPart(shirt,[0,.76,-.02],[1.06,.50,1.04],looks[8],.18,3);
+ rPart(paint('#24292e',.85),[0,.64,.0],[1.10,.16,1.08],looks[8],.06,2);
+
+ // Rounded R15 Arms + Hands + Wristwatch detail
+ const [upperArmL,upperArmR]=[-1,1].map(k=>bone('upperArm'+(k<0?'L':'R'),spine,.62*k,.64,0));
+ const [forearmL,forearmR]=[upperArmL,upperArmR].map((u,i)=>{
+  const f=bone(i?'forearmR':'forearmL',u,0,-.34,0);
+  rPart(shirt,[0,-.14,0],[.35,.40,.36],u,.085,2);
+  rPart(shirt,[0,-.12,0],[.33,.32,.34],f,.08,2);
+  // Subtle smartwatch on left wrist
+  if(i===0)rPart(rubber,[0,-.26,0],[.355,.065,.36],f,.02,1);
+  // Smooth rounded hand
+  rPart(skinM,[0,-.35,0],[.31,.20,.31],f,.075,2);
+  return f
+ });
+
+ // Rounded R15 Legs + Detailed Sneakers
+ const [thighL,thighR]=[-1,1].map(k=>bone('thigh'+(k<0?'L':'R'),hips,.22*k,-.06,0));
+ const [shinL,shinR]=[thighL,thighR].map((u,i)=>{
+  const leg=bone(i?'shinR':'shinL',u,0,-.42,0);
+  rPart(pants,[0,-.19,0],[.37,.46,.38],u,.085,2);
+  rPart(pants,[0,-.16,0],[.36,.38,.36],leg,.08,2);
+  // Detailed sneakers with toe cap, rubber sole & heel tab
+  rPart(shoeM,[0,-.39,.09],[.39,.16,.54],leg,.06,2);
+  rPart(rubber,[0,-.475,.09],[.40,.065,.56],leg,.02,1);
+  rPart(white,[0,-.355,.28],[.34,.09,.18],leg,.04,1); // toe cap
+  rPart(white,[0,-.32,.14],[.19,.045,.16],leg,.015,1); // laces
+  return leg
+ });
+
+ // Held props attached to right forearm bone + Natural Grocery Bag
+ const props=['chai','lime','singara','cake'].map((kind,i)=>{
+  const g=new THREE.Group();forearmR.add(g);g.position.set(0,-.42,.2);g.scale.set(.87,.62,.87);
+  if(i===3){
+   const tube=new THREE.CylinderGeometry(.5,.5,1,12);
+   mesh(tube,white,[0,0,0],[.5,.04,.5],g);
+   mesh(tube,paint('#75381b'),[0,.11,0],[.39,.19,.39],g);
+   mesh(tube,white,[0,.215,0],[.4,.04,.4],g);
+   round(paint('#ac2539'),[0,.27,0],[.11,.11,.11],g)
+  }else if(i===2)mesh(new THREE.ConeGeometry(.5,1,5),paint('#e39a34'),[0,.09,0],[.49,.49,.49],g);
+  else{
+   const tea=paint(i?'#d5da74':'#bd602f');
+   mesh(new THREE.CylinderGeometry(.5,.35,1,12),tea,[0,.095,0],[.39,.42,.39],g);
+   mesh(new THREE.CylinderGeometry(.5,.5,1,12),white,[0,.296,0],[.42,.052,.42],g);
+   mesh(new THREE.CylinderGeometry(.5,.5,1,12),paint(i?'#a3b435':'#7b3d1f'),[0,.329,0],[.355,.02,.355],g);
+  }
+  g.visible=false;return g;
+ });
+ const groceryBag=makeGroceryBag();
+ groceryBag.position.set(0,-.42,.10);
+ groceryBag.scale.set(1.25,1.0,1.25);
+ forearmR.add(groceryBag);
+
+ const sh=new THREE.Mesh(new THREE.CircleGeometry(.34,22),new THREE.MeshBasicMaterial({color:'#192420',transparent:true,opacity:.26,depthWrite:false}));
+ sh.rotation.x=-Math.PI/2;scene.add(sh);
+
+ let nameplate=null;
+ function setLabel(text,accent='#ffffff'){
+  if(nameplate){root.remove(nameplate);nameplate.material.map?.dispose();nameplate.material.dispose();nameplate=null}
+  if(!text)return;
+  const sp=makeNameplate(text,accent);
+  if(sp){sp.position.set(0,1.95,0);root.add(sp);nameplate=sp}
+ }
+
+ // AnimationMixer + smooth crossfading actions
+ const clips=getClips();
+ const mixer=new THREE.AnimationMixer(body);
+ const actions={};
+ for(const [name,clip] of Object.entries(clips)){
+  actions[name]=mixer.clipAction(clip);
+ }
+ let currentState='idle';
+ actions.idle.play();
+ let lastT=null,bank=0,squash=1,prevJump=0;
+
+ function setState(next,fade=.18,speedScale=1){
+  const action=actions[next]||actions.idle;
+  action.timeScale=speedScale;
+  if(next===currentState)return;
+  const prev=actions[currentState];
+  action.reset().setEffectiveWeight(1).play();
+  if(prev)prev.crossFadeTo(action,fade,false);
+  currentState=next;
+ }
+
+ let baseScaleX=.44,baseScaleY=.715,baseScaleZ=.43;
+ function dress(c,st,tone,extras={}){
+  shirt.color.set(c);skinM.color.set(tone);
+  looks.forEach((g,i)=>g.visible=i===st);
+  if(extras.hairColor){
+   hair.color.set(extras.hairColor);
+   fringe.color.set(extras.hairColor).offsetHSL(0,-.02,.04);
+  }
+  if(extras.pantColor)pants.color.set(extras.pantColor);
+  if(extras.shoeColor)shoeM.color.set(extras.shoeColor);
+  if(typeof extras.eyewear==='number')eyeGroups.forEach((g,i)=>g.visible=i===extras.eyewear);
+  else eyeGroups.forEach((g,i)=>g.visible=i===0);
+  if(typeof extras.mood==='number')mouthGroups.forEach((g,i)=>g.visible=i===extras.mood);
+  else mouthGroups.forEach((g,i)=>g.visible=i===0);
+  // Bag style (default School Bag = 1)
+  const bg=typeof extras.bag==='number'?extras.bag:1;
+  bagGroups.forEach((g,i)=>g.visible=i===bg);
+  // Outfit style (0 Hoodie, 1 Tactical Vest, 2 T-Shirt, 3 Kurta, 4 Tracksuit)
+  const os=typeof extras.outfit==='number'?extras.outfit:0;
+  vestGroup.visible=os===1;
+  kurtaHem.visible=os===3;
+  trackStripe.visible=os===4;
+  // Body style (0 BGMI Tactical, 1 Roblox R15 compact, 2 GTA 5 Smooth athletic)
+  const bs=typeof extras.body==='number'?extras.body:0;
+  if(bs===2){baseScaleX=.45;baseScaleY=.80;baseScaleZ=.40;head.scale.set(.39,.355,.39);sh.material.opacity=.34;}
+  else if(bs===0){baseScaleX=.42;baseScaleY=.77;baseScaleZ=.39;head.scale.set(.42,.38,.42);sh.material.opacity=.26;}
+  else{baseScaleX=.44;baseScaleY=.715;baseScaleZ=.43;head.scale.set(.47,.43,.47);sh.material.opacity=.26;}
+ }
+ dress(color,style,skin);
+
+ return {
+  root,body,shirt,shadow:sh,hairGroups:looks,bones:{hips,spine,head,upperArmL,forearmL,upperArmR,forearmR,thighL,shinL,thighR,shinR},mixer,actions,dress,setLabel,
+  update(t,walking=false,jump=0,waving=false,sitting=false,item='',ride='',sip=0,running=false,turnRate=0,speedRatio=1,petting=false){
+   const dt=lastT===null?1/60:Math.max(0,Math.min(.08,t-lastT));
+   lastT=t;
+
+   root.visible=!isEnclosed(ride);sh.visible=root.visible;
+   const pedaling=isTwoWheeler(ride);
+   props.forEach((prop,i)=>{
+    prop.visible=['chai','lime','singara','cake'][i]===item&&!ride;
+    prop.position.set(0,-.42,.2+.04*sip);
+    prop.rotation.x=1.6+.68*sip;
+   });
+   groceryBag.visible=item==='grocery_bag'&&!ride;
+
+   const {x,z}=root.position;
+   const deck=Math.abs(x-711)<2.6&&z>=576.5&&z<616.5;
+   const ground=atBuilding(x,z,.15)?.172:deck?.293:((x-711)/10)**2+((z-596)/7.5)**2<1?.26:pavement(x,z)||(x>397&&x<1140&&Math.abs(z-342)<3.05?.136:0)||(Math.abs(x-711)<4&&z>547&&z<629?.156:.058);
+   sh.position.set(x,ground+.014,z);
+   const sScale=Math.max(.55,1-jump*.16);
+   sh.scale.setScalar(sScale);
+   body.position.y=ground-.05+jump;
+
+   // Crisp landing squash & spring-back feel
+   if(prevJump>.18&&jump<=.02)squash=.84;
+   prevJump=jump;
+   squash+=(1-squash)*Math.min(1,dt*14);
+   const stretch=jump>.15?Math.min(1.08,1+jump*.03):1;
+   body.scale.set(baseScaleX*(2-squash),baseScaleY*squash*stretch,baseScaleZ*(2-squash));
+
+   // Choose locomotion clip with speed-matched timeScale (zero foot-sliding!)
+   if(pedaling)setState('ride',.16,walking?1.35:.25);
+   else if(petting)setState('pet',.12,1);
+   else if(sitting)setState('sit',.20,1);
+   else if(jump>.12)setState('jump',.12,1);
+   else if(walking&&running)setState('run',.14,Math.max(.75,Math.min(1.35,speedRatio)));
+   else if(walking)setState('walk',.16,Math.max(.65,Math.min(1.4,speedRatio)));
+   else setState('idle',.24,1);
+
+   mixer.update(dt);
+
+   // Smooth banking into quick turns (forward lean + subtle lateral tilt)
+   const targetBank=THREE.MathUtils.clamp(-turnRate*.16,-.18,.18);
+   bank+=(targetBank-bank)*Math.min(1,dt*12);
+   body.rotation.z=bank;
+
+   // Additive pose overrides for waving & holding/sipping drinks
+   if(waving){
+    upperArmR.rotation.z=2.35+Math.sin(t*10)*.24;
+    upperArmR.rotation.x=-.25;
+    forearmR.rotation.x=-.55+Math.sin(t*10)*.18;
+   }else if(item==='grocery_bag'&&!ride){
+    upperArmR.rotation.x=.06;
+    upperArmR.rotation.z=.10;
+    forearmR.rotation.x=-.14;
+   }else if(item&&!ride){
+    upperArmR.rotation.x=-.95-sip*.55;
+    upperArmR.rotation.z=-.12-sip*.28;
+    forearmR.rotation.x=-.65-sip*.55;
+   }
+  },
+  dispose(){
+   mixer.stopAllAction();
+   scene.remove(root,sh);
+   const resources=new Set([sh.material,sh.geometry]);
+   root.traverse(o=>{if(o.isMesh){resources.add(o.geometry);resources.add(o.material)}});
+   resources.forEach(o=>o.dispose());
+  }
+ };
+}

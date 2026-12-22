@@ -1,0 +1,80 @@
+#game.playing #welcome,.playing:has(#balcony:not([hidden])) #overlay,[hidden]#balcony,#addressBook [hidden]{display:none!important}
+.creator-tabs{grid-template-columns:repeat(5,1fr)}
+#homeBtn{grid-column:1/-1;color:var(--lime)}
+.res-panel{width:min(374px,94vw);max-height:93dvh;border-radius:23px;background:linear-gradient(150deg,#203537,#101c20);color:var(--ivory);border:1px solid #ffffff38;padding:21px;box-shadow:0 18px 80px #0006;touch-action:pan-y;overflow:auto}
+.res-panel::backdrop{background:#09181970;backdrop-filter:blur(5px)}
+.res-panel h2{font:normal 29px/1.1 Georgia,serif;margin:5px 0}
+.res-panel .dialog-top{margin-bottom:14px}
+#addressBook,#landing[open]{display:flex;flex-direction:column;gap:11px}
+#addressBook small,#entryInfo,.home-caption span,#addressNote{font:12px/1.4 system-ui;color:#b9cbc8}
+#addressNote,#yourFloor,#entryFamily{color:var(--lime)}
+.home-caption,.address-row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.home-caption strong{font-size:14px;overflow-wrap:anywhere}
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px}
+#addressBook .home-grid label{margin:0;font:600 12px system-ui;color:#d4e3db}
+#addressBook select,#addressBook input{background:#0d1e22;border-radius:10px;padding:8px 10px;font-size:15px;min-height:37px;user-select:text}
+#addressBook select{margin-top:5px;color-scheme:dark}
+#addressBook button,.res-panel button:not(.icon-btn),#balcony button,#pickHere,#mapHome{background:#ffffff0e;border:1px solid #ffffff26;padding:9px 12px;border-radius:10px;font-size:13px;font-weight:650}
+#addressBook #forgetHome{padding:3px 0;background:none;border:0;color:#f6c4a9;font-size:12px}
+#addressBook #saveHome,#landing #rideUp,#landing [aria-pressed=true],#balcony #returnGround{background:var(--lime);color:#152425}
+#addressBook #saveHome,#landing #rideUp{min-height:43px;font-size:14px}
+#addressBook button:hover,.res-panel button:hover,#balcony button:hover,#pickHere:hover,#mapHome:hover{filter:brightness(1.12);border-color:#eed193}
+.brass{display:flex;gap:11px;align-items:center;background:#0c1b1d9e;border:1px solid #d8b7736e;border-radius:12px;padding:9px}
+.brass canvas{width:29%;height:auto}
+.brass strong{font:700 19px/1.3 ui-monospace,monospace;color:#ffdfa2}
+.brass span,.brass small{display:block;font-size:12px;line-height:1.5}
+#addressBook .brass small{font-size:11px;color:#c0ccbd;margin-top:3px}
+#homeActions button{flex:1}
+#landing .dialog-top{margin-bottom:0}
+#floorButtons,#flatButtons{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+#flatButtons{grid-template-columns:repeat(3,1fr);margin-bottom:4px}
+#landing #floorButtons button{padding:10px 0}
+#balcony{position:absolute;bottom:6%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#0d1e22ed;padding:14px 17px;border:1px solid #ffffff3a;border-radius:18px;white-space:nowrap}
+#balcony small,#balcony b{display:block}
+#balcony small{color:var(--lime);font-size:11px}
+#balcony b{font-size:14px}
+#balcony #lookRight,#balcony #lookLeft{font-size:22px;line-height:1}
+#mapHome,#pickHere{color:var(--lime);padding:7px}
+#addressDetail{font-size:11px;color:#c0d1c7;line-height:1.45}
+#atlas .atlas-side{overflow:auto;touch-action:pan-y}
+#atlas #places{min-height:78px}
+#atlas #places button{min-height:37px}
+#atlas #rename button{background:#ffffff13;border-radius:9px;font-size:12px}
+@media(max-width:550px){
+ #balcony{max-width:94vw;white-space:normal;gap:6px;padding:10px}
+ #balcony button{padding:9px}
+ #atlas .mapframe{min-height:0}
+ #addressBook{gap:8px}
+}
+#game #welcome .creator-tabs{grid-template-columns:repeat(5,1fr)}
+#game #homeSlot label{font-size:11px;letter-spacing:.035em}
+#game #homeSlot select{font-weight:500}
+#game #homeSlot input{font-variant-numeric:tabular-nums}
+#game #homeSlot .home-caption{min-height:18px}
+#game #homeSlot .brass strong{letter-spacing:-.04em}
+@media (max-width:740px) and (orientation:portrait),(max-aspect-ratio:4/5){
+ #game #welcome:has(#homeSlot:not([hidden])){max-height:75dvh;gap:9px;padding:13px 16px}
+ #game:has(#homeSlot:not([hidden])) .stage-bottom{display:none}
+ #welcome .creator-head,#welcome .creator-tabs,#welcome .creator-pane,#welcome #enter{flex:none}
+ #game #homeSlot .home-grid{gap:6px}
+ #game #homeSlot .brass{padding:6px 10px}
+ #game #homeSlot .brass canvas{width:23%}
+ #game #homeSlot .brass span{font-size:11px}
+ #game #homeSlot #addressBook{gap:7px}
+ #game #welcome:has(#homeSlot:not([hidden])) #enter{min-height:40px;margin:0}
+}
+#game #welcome{width:clamp(354px,28vw,402px);max-height:calc(100dvh - 42px);background:linear-gradient(150deg,#101c20dc,#132226e8)}
+#game #welcome:has(#homeSlot:not([hidden])){gap:10px}
+#game #welcome:has(#homeSlot:not([hidden])) #addressBook{gap:8px}
+#mapHome{padding:4px 9px}
+#atlas .atlas-side>*:not(#places){flex-shrink:0}
+@media (max-width:740px) and (orientation:portrait),(max-aspect-ratio:4/5){
+ #game #welcome{width:calc(100vw - 16px);max-height:55dvh}
+ #game #welcome:has(#homeSlot:not([hidden])){max-height:82dvh;gap:7px}
+}
+#balcony button[hidden]{display:none}
+#game:has(#homeSlot:not([hidden])) .stage-brand{visibility:hidden}
+@media(max-width:550px){
+ #balcony{display:grid;grid-template-columns:1fr auto auto;width:max-content;max-width:94vw}
+ #balcony #returnGround{grid-column:span 2}
+}

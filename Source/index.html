@@ -1,0 +1,543 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#101418"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><title>Neighbourhood | Shukhobrishti · Home</title></head><body>
+<div id="game"><canvas id="world" aria-label="Explorable 3D neighborhood world"></canvas>
+<div id="overlay">
+ <div class="viewbar">
+  <button id="openNav" class="glass" aria-label="Game menu" aria-controls="drawer" aria-expanded="false" title="Menu (Esc)"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h11"/></svg></button>
+  <div class="locality"><span id="location">Garden walk</span><time id="clock">12:00</time></div>
+  <button id="quickMap" class="glass" aria-label="Open map" title="Map (M)"><svg viewBox="0 0 24 24"><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3ZM9 3v15m6-12v15"/></svg></button>
+ </div>
+ <div id="rbxTopbar" role="toolbar" aria-label="Game toolbar">
+  <button id="rbxMenu" class="rbx-pill icon-only" type="button" title="Menu (Esc)" aria-label="Open menu"><span class="rbx-logo"></span></button>
+  <button id="rbxChat" class="rbx-pill" type="button" title="Chat (T)">Chat</button>
+  <button id="rbxMap" class="rbx-pill" type="button" title="Map (M)">Map</button>
+  <button id="rbxArena" class="rbx-pill" type="button" title="Battle Arena">Arena</button>
+  <button id="rbxShiftLock" class="rbx-pill" type="button" aria-pressed="false" title="Shift-Lock (L)">Lock</button>
+  <button id="rbxTimeCycle" class="rbx-pill" type="button" title="Cycle Day / Sunset / Night">Day</button>
+  <button id="rbxRespawn" class="rbx-pill" type="button" title="Respawn at garden (R)">Respawn</button>
+  <div class="rbx-loc-pill"><span id="rbxLoc">Garden walk</span><time id="rbxClock">12:00</time></div>
+ </div>
+ <aside id="rbxBoard" hidden aria-label="Player list">
+  <div class="rbx-board-head"><span>Players</span><span><span>Flats</span><span>★</span></span></div>
+  <div id="rbxBoardRows"></div>
+ </aside>
+ <div id="rbxCrosshair" hidden aria-hidden="true"></div>
+ <div id="strangerBar" class="stranger-bar" hidden role="region" aria-label="Nearby stranger">
+  <div class="stranger-meta">
+   <span class="stranger-dot" id="strangerDot"></span>
+   <div><strong id="strangerName">Stranger</strong><small id="strangerStatus">Nearby · Press E</small></div>
+  </div>
+  <div class="stranger-actions">
+   <button id="strangerFriend" class="sb-btn" type="button">Add Friend</button>
+   <button id="strangerChatBtn" class="sb-btn" type="button">Chat</button>
+   <button id="strangerCallBtn" class="sb-btn call" type="button">Call</button>
+  </div>
+ </div>
+ <button id="radar" aria-label="Open route map"><canvas id="minimap" width="320" height="200"></canvas><div class="gta-bars" aria-hidden="true"><i class="hp"><b id="gtaHp"></b></i><i class="ar"><b id="gtaAr"></b></i><i class="sp"><b id="gtaSp"></b></i></div><span class="gta-n">N</span><span class="radar-count" id="radarCount"><i></i>0 nearby</span></button>
+ <button id="goal" title="Cancel route"></button><button id="consume" hidden></button>
+ <div class="mobile-controls" aria-label="Movement controls">
+  <div id="dpad" class="dpad">
+   <button type="button" class="dp-btn up" data-dir="up" aria-label="Move forward (W)">▲</button>
+   <button type="button" class="dp-btn left" data-dir="left" aria-label="Move left (A)">◀</button>
+   <div id="joystick" aria-label="Movement joystick"><div class="stick-inner"></div><div class="stick-cross"></div></div>
+   <button type="button" class="dp-btn right" data-dir="right" aria-label="Move right (D)">▶</button>
+   <button type="button" class="dp-btn down" data-dir="down" aria-label="Move backward (S)">▼</button>
+  </div>
+ </div>
+ <div id="actions">
+  <button id="interact" hidden><kbd>E</kbd><small>Interact</small></button>
+  <button id="rush" class="glass act-btn" aria-pressed="false" aria-label="Toggle fast run (Shift)"><svg viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M5 20l7-7 7 7"/></svg><small>Fast</small></button>
+  <button id="jump" class="glass act-btn" aria-label="Jump (Space)"><svg viewBox="0 0 24 24"><path d="m5 11 7-7 7 7M12 4v16"/></svg><small>Jump</small></button>
+ </div>
+</div>
+<div id="scrim" hidden></div>
+<aside id="drawer" hidden aria-label="Game menu">
+ <div class="drawer-top"><div class="live" id="live"><i></i><span id="networkStatus">Connecting…</span></div><button id="closeNav" aria-label="Close menu">×</button></div>
+ <h2>Shukhobrishti</h2>
+ <div id="daylight" role="group" aria-label="Time of day"><button data-phase="auto" title="Kolkata time">Auto</button><button data-phase="day">Day</button><button data-phase="evening">Golden hour</button><button data-phase="night">Night</button></div>
+ <nav id="shortcuts">
+ <button id="homeBtn">My flat<kbd>B</kbd></button>
+ <button id="mapBtn">Map<kbd>M</kbd></button>
+ <button id="friendsBtn">Friends</button>
+ <button id="chatToggle">Chat<kbd>T</kbd></button>
+ <button id="settings">Settings &amp; avatar</button>
+ </nav>
+ <div class="toggles">
+  <button id="eyes" aria-pressed="false" title="P">First person</button>
+  <button id="bird" aria-pressed="false">Overhead</button>
+  <button id="runBtn" aria-pressed="false">Sprint</button>
+  <button id="wave">Wave</button>
+  <button id="clean">Hide HUD</button>
+ </div>
+ <button id="toggleTrail" aria-pressed="false"><span id="trail">Garden trail</span><span id="trailState">Off</span></button>
+ <details><summary>Game controls</summary>
+  <p>Drag to look around. Move with WASD or the arrow keys, hold Shift to sprint, and scroll to zoom.</p>
+  <p>Space to jump, twice to double jump. E to interact, F to wave, C to eat or drink. V switches the camera. Esc opens or closes the menu.</p>
+  <p>On touchscreens, use the left stick to move and the arrows on the right to sprint or jump.</p>
+  <p>H hides the interface. Tap the world or press H to bring it back.</p>
+ </details>
+</aside>
+<div id="stageHud" class="stage-hud" aria-hidden="false">
+ <div class="stage-top">
+  <div class="stage-brand">
+   <strong>Shukhobrishti</strong>
+   <span>New Town</span>
+  </div>
+  <div class="stage-mood" role="group" aria-label="Lighting preview">
+   <button type="button" data-stage-phase="day" title="Daylight">Day</button>
+   <button type="button" data-stage-phase="evening" title="Sunset">Sunset</button>
+   <button type="button" data-stage-phase="night" title="Night">Night</button>
+  </div>
+ </div>
+ <div class="stage-bottom">
+  <div class="stage-nameplate"><span id="stageNameText">Explorer</span></div>
+  <div class="stage-actions" role="group" aria-label="Preview controls">
+   <button type="button" id="turnLeft" class="st-btn" title="Rotate left" aria-label="Rotate left">↺</button>
+   <button type="button" id="stageWave" class="st-btn wide" title="Wave">Wave</button>
+   <button type="button" id="stageZoom" class="st-btn wide" title="Toggle close-up" aria-pressed="false">Zoom</button>
+   <button type="button" id="randomizeLook" class="st-btn wide" title="Shuffle look">Shuffle</button>
+   <button type="button" id="turnRight" class="st-btn" title="Rotate right" aria-label="Rotate right">↻</button>
+  </div>
+ </div>
+</div>
+<form id="welcome" class="welcome" aria-labelledby="createTitle">
+ <div class="creator-head">
+  <h1 id="createTitle">Character</h1>
+  <span class="char-count" id="nameCount">0/18</span>
+ </div>
+
+ <div class="name-wrap">
+  <input id="nickname" name="nickname" required placeholder="Display name" maxlength="18" autocomplete="nickname">
+  <button type="button" id="randomName" class="inline-dice" title="Suggest a name" aria-label="Suggest a name">↻</button>
+ </div>
+
+ <fieldset class="field-group">
+  <legend class="sr-only">Preset</legend>
+  <div class="gender-options">
+   <label><input type="radio" name="gender" aria-label="Male" value="male" required><span>Male</span></label>
+   <label><input type="radio" name="gender" aria-label="Female" value="female"><span>Female</span></label>
+   <label><input type="radio" name="gender" aria-label="Other" value="other"><span>Other</span></label>
+  </div>
+ </fieldset>
+
+ <div class="creator-tabs" role="tablist" aria-label="Customize sections">
+  <button type="button" class="c-tab active" role="tab" aria-selected="true" data-ctab="hair">Hair</button>
+  <button type="button" class="c-tab" role="tab" aria-selected="false" data-ctab="face">Face</button>
+  <button type="button" class="c-tab" role="tab" aria-selected="false" data-ctab="outfit">Outfit</button>
+  <button type="button" class="c-tab" role="tab" aria-selected="false" data-ctab="home">My flat</button>
+  <button type="button" class="c-tab" role="tab" aria-selected="false" data-ctab="spawn">Spawn</button>
+ </div>
+
+ <div class="creator-pane" data-cpane="hair">
+  <div class="field-group">
+   <div class="field-label"><label for="hair">Style</label><span class="field-val" id="hairVal">Short</span></div>
+   <select id="hair" class="sr-select" aria-hidden="true" tabindex="-1">
+    <option value="0">Short</option>
+    <option value="1">Ponytail</option>
+    <option value="2">Cap</option>
+    <option value="3">Bob</option>
+    <option value="4">Spiky</option>
+    <option value="5">Curls</option>
+    <option value="6">Helmet Lv.3</option>
+    <option value="7">Headphones</option>
+    <option value="8">Beanie</option>
+   </select>
+   <div class="chip-grid" id="hairCards" role="group" aria-label="Hairstyle">
+    <button type="button" class="glass-chip" data-style="0" aria-pressed="true">Short</button>
+    <button type="button" class="glass-chip" data-style="1" aria-pressed="false">Ponytail</button>
+    <button type="button" class="glass-chip" data-style="2" aria-pressed="false">Cap</button>
+    <button type="button" class="glass-chip" data-style="3" aria-pressed="false">Bob</button>
+    <button type="button" class="glass-chip" data-style="4" aria-pressed="false">Spiky</button>
+    <button type="button" class="glass-chip" data-style="5" aria-pressed="false">Curls</button>
+    <button type="button" class="glass-chip" data-style="6" aria-pressed="false">Helmet Lv.3</button>
+    <button type="button" class="glass-chip" data-style="7" aria-pressed="false">Headphones</button>
+    <button type="button" class="glass-chip" data-style="8" aria-pressed="false">Beanie</button>
+   </div>
+  </div>
+  <div class="field-group">
+   <div class="field-label"><span>Hair Color</span><span class="field-val" id="hairColorVal">Espresso</span></div>
+   <div class="palette" id="hairPalette" role="group" aria-label="Hair color"></div>
+  </div>
+ </div>
+
+ <div class="creator-pane" data-cpane="face" hidden>
+  <div class="field-group">
+   <div class="field-label"><span>Skin Tone</span><span class="field-val" id="toneVal">Warm</span></div>
+   <div class="palette" id="skin" role="group" aria-label="Skin tone"></div>
+  </div>
+  <div class="field-group">
+   <div class="field-label"><span>Eyewear &amp; Mask</span><span class="field-val" id="eyewearVal">None</span></div>
+   <div class="chip-grid" id="eyewearCards" role="group" aria-label="Eyewear">
+    <button type="button" class="glass-chip" data-eye="0" aria-pressed="true">None</button>
+    <button type="button" class="glass-chip" data-eye="1" aria-pressed="false">Glasses</button>
+    <button type="button" class="glass-chip" data-eye="2" aria-pressed="false">Shades</button>
+    <button type="button" class="glass-chip" data-eye="3" aria-pressed="false">Face Mask</button>
+   </div>
+  </div>
+  <div class="field-group">
+   <div class="field-label"><span>Expression</span><span class="field-val" id="moodVal">Smile</span></div>
+   <div class="chip-grid cols-3" id="moodCards" role="group" aria-label="Expression">
+    <button type="button" class="glass-chip" data-mood="0" aria-pressed="true">Smile</button>
+    <button type="button" class="glass-chip" data-mood="1" aria-pressed="false">Cool</button>
+    <button type="button" class="glass-chip" data-mood="2" aria-pressed="false">Happy</button>
+   </div>
+  </div>
+ </div>
+
+ <div class="creator-pane" data-cpane="outfit" hidden>
+  <div class="field-group">
+   <div class="field-label"><span>Body Style</span><span class="field-val" id="bodyVal">BGMI Tactical</span></div>
+   <div class="chip-grid" id="bodyCards" role="group" aria-label="Body style">
+    <button type="button" class="glass-chip" data-body="0" aria-pressed="true">BGMI Tactical</button>
+    <button type="button" class="glass-chip" data-body="1" aria-pressed="false">Roblox R15</button>
+    <button type="button" class="glass-chip" data-body="2" aria-pressed="false">GTA 5 Smooth</button>
+   </div>
+  </div>
+  <div class="field-group">
+   <div class="field-label"><span>Outfit Style</span><span class="field-val" id="outfitStyleVal">Hoodie</span></div>
+   <div class="chip-grid" id="outfitCards" role="group" aria-label="Outfit style">
+    <button type="button" class="glass-chip" data-outfit="0" aria-pressed="true">Hoodie</button>
+    <button type="button" class="glass-chip" data-outfit="1" aria-pressed="false">Tactical Vest</button>
+    <button type="button" class="glass-chip" data-outfit="2" aria-pressed="false">T-Shirt</button>
+    <button type="button" class="glass-chip" data-outfit="3" aria-pressed="false">Kurta</button>
+    <button type="button" class="glass-chip" data-outfit="4" aria-pressed="false">Tracksuit</button>
+   </div>
+  </div>
+  <div class="field-group">
+   <div class="field-label"><span>Backpack</span><span class="field-val" id="bagVal">School Bag</span></div>
+   <div class="chip-grid" id="bagCards" role="group" aria-label="Backpack style">
+    <button type="button" class="glass-chip" data-bag="0" aria-pressed="false">None</button>
+    <button type="button" class="glass-chip" data-bag="1" aria-pressed="true">School Bag</button>
+    <button type="button" class="glass-chip" data-bag="2" aria-pressed="false">Lv.2 Pack</button>
+    <button type="button" class="glass-chip" data-bag="3" aria-pressed="false">Tote Bag</button>
+   </div>
+  </div>
+  <div class="field-group">
+   <div class="field-label"><span>Jacket</span><span class="field-val" id="outfitVal">Cobalt</span></div>
+   <div class="palette" id="shirts" role="group" aria-label="Jacket color"></div>
+  </div>
+  <div class="field-group">
+   <div class="field-label"><span>Trousers</span><span class="field-val" id="pantVal">Navy</span></div>
+   <div class="palette" id="pantsPalette" role="group" aria-label="Trousers color"></div>
+  </div>
+  <div class="field-group">
+   <div class="field-label"><span>Sneakers</span><span class="field-val" id="shoeVal">White</span></div>
+   <div class="palette" id="shoesPalette" role="group" aria-label="Sneakers color"></div>
+  </div>
+ </div>
+
+ <div class="creator-pane" id="homeSlot" data-cpane="home" hidden>
+  <div id="addressBook">
+   <div class="home-caption"><strong id="homeOwner">My flat</strong><button type="button" id="forgetHome" hidden>Forget flat</button></div>
+   <div class="address-row">
+    <input aria-label="Full flat address" autocomplete="off" id="fullAddress" maxlength="20" placeholder="e.g. M/86/0301" spellcheck="false">
+    <button type="button" id="findFlat">Find</button>
+   </div>
+   <div class="home-grid">
+    <label>Block<select id="cluster"></select></label>
+    <label>Staircase<select id="stair"></select></label>
+    <label>Floor<select id="floor"></select></label>
+    <label>Flat on floor<select id="unit"></select></label>
+   </div>
+   <div class="brass"><canvas id="district" width="256" height="208" aria-label="Selected building in township"></canvas><div><strong id="addressCode"></strong><span id="buildingType"></span><small id="matchKind"></small></div></div>
+   <div id="addressNote" role="status"></div>
+   <button id="saveHome" type="button">Save flat &amp; start here</button>
+   <div class="address-row" id="homeActions" hidden><button id="walkHome" type="button">Walk home</button><button type="button" id="visitHome">Go to entrance</button></div>
+   <small>Optional game address. Low and Tower have no confirmed letter. Saved by nickname in this browser. Anyone using this profile can see it. No residency check.</small>
+  </div>
+ </div>
+ <div class="creator-pane" data-cpane="spawn" hidden>
+  <div class="field-group">
+   <div class="field-label"><span>Location</span><span class="field-val">Start</span></div>
+   <div class="spawn-grid" id="spawnCards" role="group" aria-label="Starting spot"></div>
+  </div>
+  <div class="field-group">
+   <div class="field-label"><label for="start">All spots</label></div>
+   <select id="start"></select>
+  </div>
+ </div>
+
+ <button class="primary" id="enter" type="submit">
+  <span>Play</span>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>
+ </button>
+</form>
+<dialog id="homePanel" class="res-panel"><div class="dialog-top"><h2>My flat</h2><button class="icon-btn small" id="closeHome" aria-label="Close flat settings">×</button></div></dialog>
+<section id="visit" hidden>
+<header class="vplate"><small>Illustrative layout · Game only</small><b id="visitName"></b><span id="level"></span><span id="insideName"></span></header>
+<div class="vexit vplate"><button id="travelMotion" hidden>Enable rides</button><button id="toggleRooms" aria-expanded="false">Rooms ▾</button><button id="togglePlan" aria-pressed="false">Plan</button><button id="viewInside" title="P">First person</button><button id="saveThis">Save as home</button><button id="leaveFlat">Landing</button><button id="exitBuilding">Back outside</button></div>
+<button id="planZoom" hidden aria-label="Expand or reduce floor plan"><canvas id="planMap" width="560" height="412"></canvas></button>
+<div id="insideMove"><button data-key="KeyW">▲</button><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div>
+<button id="useDoor" hidden></button>
+<nav class="vplate" hidden><div id="destinations"></div><small>WASD walk · Drag look · E use · Click a room or action</small></nav>
+<div class="vplate" id="floorSelect" hidden><b id="service"></b><div id="levels"></div><span id="serviceNote"></span><button id="walkStairs">Climb manually</button><button id="cancelFloor">Cancel</button></div>
+<div id="rideFX" class="vplate" hidden><b id="progressText"></b><small id="rideHint"></small><div class="rideLine"><div id="rideBar"></div></div><div class="rideButtons"><button id="pauseTrip">Pause</button><button id="endTrip">Step off</button><button id="skipTrip">Skip ride</button></div></div>
+</section>
+<div id="dialog" class="dialog panel hidden"><div class="dialog-top"><b id="dialogTitle"></b><button class="icon-btn small" id="closeDialog" aria-label="Close">×</button></div><p id="dialogText"></p><div id="menu" hidden></div><button id="dialogAction" class="primary">Continue</button></div>
+<div id="chat" class="chat panel hidden"><div class="dialog-top"><select aria-label="Chat audience" id="scope"><option value="all">World chat</option><option value="near">Nearby · 30 units</option></select><button id="chatClose" class="icon-btn small" aria-label="Close chat">×</button></div><div id="messages"><div class="notice">Use a nickname and be kind. Never share your apartment number or personal information.</div></div><form id="chatForm"><input id="chatInput" placeholder="Say something…" maxlength="160" autocomplete="off"><button type="submit" aria-label="Send">Send</button></form><small id="chatNote">Connecting to world chat…</small></div>
+<div id="strangerChat" class="chat panel hidden" aria-label="Stranger chat">
+ <div class="dialog-top">
+  <div class="sc-head"><span class="stranger-dot" id="scDot"></span><div><b id="scName">Stranger</b><small id="scSub">Direct chat</small></div></div>
+  <div class="sc-tools"><button id="scFriend" type="button" class="sb-btn">Add Friend</button><button id="scCall" type="button" class="sb-btn call">Call</button><button id="scClose" class="icon-btn small" aria-label="Close stranger chat">×</button></div>
+ </div>
+ <div id="scMessages" class="sc-messages"></div>
+ <form id="scForm"><input id="scInput" placeholder="Message stranger…" maxlength="180" autocomplete="off"><button type="submit">Send</button></form>
+</div>
+<div id="settingsPanel" class="settings panel hidden"><div class="dialog-top"><b>Game settings</b><button id="settingsClose" class="icon-btn small" aria-label="Close settings">×</button></div><label>Display name<input required id="editName" maxlength="18"></label><label>Gender<select id="editGender"><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select></label><label>Hairstyle<select id="editHair"><option value="0">Short</option><option value="1">Ponytail</option><option value="2">Cap</option></select></label><label>Skin tone</label><div id="editSkin" class="palette"></div><label>Outfit</label><div id="outfits" class="palette"></div><label>Graphics<select id="graphics"><option value="low">Smooth · mobile</option><option value="high">High · desktop</option></select></label><label>Time of day<select id="time"><option value="auto">Kolkata time</option><option value="day">Day</option><option value="evening">Golden hour</option><option value="night">Night</option></select></label><label>Weather<select id="weather"><option value="season">Seasonal</option><option value="clear">Clear</option><option value="rain">Rain</option></select></label>
+<label>Ambient sound<select id="ambience"><option value="off">Off</option><option value="on">On</option></select></label>
+<button id="reset"  class="secondary">Return to garden</button><button id="saveSettings" class="primary">Apply settings</button></div>
+<section id="atlas" class="atlas-pro" hidden aria-label="World map">
+ <div class="atlas-head">
+  <div class="atlas-title">
+   <b>Map</b>
+   <span class="atlas-sep">·</span>
+   <small id="atlasCoords">711, 557</small>
+  </div>
+  <div class="atlas-head-right">
+   <span class="atlas-zoom-pill" id="atlasZoom">1.0×</span>
+   <button id="mapX" class="atlas-close" aria-label="Close map" title="Close (Esc)">×</button>
+  </div>
+ </div>
+ <div class="atlas-body">
+  <div class="mapframe">
+   <canvas id="bigmap" width="1440" height="1100"></canvas>
+   <div class="map-compass" aria-hidden="true">↖ N</div>
+   <aside class="map-controls">
+    <button id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
+    <button id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button>
+    <button id="locate" title="Center on me" aria-label="Center on me">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>
+    </button>
+   </aside>
+   <div class="legend">
+    <span><i style="--c:#e8d5c8"></i>Spandan</span>
+    <span><i style="--c:#7ab8d9"></i>Sparsh</span>
+    <span><i style="--c:#e3a86b"></i>Spriha</span>
+   </div>
+  </div>
+  <div class="atlas-side">
+   <div class="atlas-search-wrap">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="search" id="lookup" placeholder="E-402, Spriha, 2 BHK…" aria-label="Search map">
+   </div>
+   <div class="map-filters" id="mapFilters" role="tablist" aria-label="Waypoint filters">
+    <button type="button" class="active" data-filter="all">All</button>
+    <button type="button" data-filter="places">Places</button>
+    <button type="button" data-filter="shops">Shops</button>
+    <button type="button" data-filter="rides">Rides</button>
+    <button type="button" data-filter="blocks">Blocks</button>
+   </div>
+   <div class="side-label"><button id="mapHome">My flat</button><span>Approx. game map</span><small id="wpCount">0</small></div>
+   <div id="places"></div>
+   <div class="atlas-foot">
+    <div class="dest-box">
+     <small>Destination</small>
+     <div class="dest-row"><b id="dest">Select a place</b><span id="destDist"></span></div><div id="addressDetail"></div>
+    </div>
+    <div class="dest-btns">
+     <button id="walk" type="button">Clear</button>
+     <button id="travel" type="button" disabled>Route</button>
+    </div>
+    <button id="pickHere" hidden>Choose a flat here</button><form id="rename" hidden>
+     <input id="blockId" placeholder="Local sign override" maxlength="7" aria-label="Block ID">
+     <button type="submit">Save</button>
+    </form>
+   </div>
+  </div>
+ </div>
+</section>
+<section id="people" class="panel pop people-pro" hidden>
+ <div class="dialog-top">
+  <div class="atlas-title"><span class="game-badge">SOCIAL</span><div><b>Friends &amp; Neighbours</b><small id="profile">Shukhobrishti Social</small></div></div>
+  <button id="peopleX" class="icon-btn small" aria-label="Close friends">×</button>
+ </div>
+ <div id="roster"></div>
+ <div id="npcRoster"></div>
+ <div class="meet-bar"><label for="meeting">Meeting point</label><select id="meeting"></select></div>
+</section>
+<section id="call" class="panel" hidden><b id="caller"></b><div id="callActions"></div><audio autoplay playsinline id="voice"></audio></section>
+<div id="toast" role="status"></div><div id="webglError" class="panel hidden"><h2>3D rendering is unavailable</h2><p>Open this game in a WebGL-enabled browser such as Safari or Chrome.</p></div>
+</div>
+<!-- Battle Arena Login Modal & PUBG/BGMI Combat HUD -->
+<section id="arenaLogin" hidden aria-label="Battle Arena Login">
+ <div class="ar-card">
+  <div class="ar-head">
+   <div><span class="ar-badge">Esports · Combat Zone</span><h2>Battle Arena</h2><p>Log in to enter the tactical gunfight world. Live radar shows all enemies &amp; allies.</p></div>
+   <button id="arenaClose" class="ar-close" type="button" aria-label="Close">×</button>
+  </div>
+  <div class="ar-field">
+   <label for="arenaName">Fighter Callsign</label>
+   <input id="arenaName" maxlength="16" placeholder="Enter your callsign" autocomplete="off">
+  </div>
+  <div class="ar-field">
+   <label for="arenaZonePick">Drop Zone (PUBG Random Circle)</label>
+   <select id="arenaZonePick" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);border-radius:10px;padding:9px 12px;color:#fff;font-size:13.5px;font-weight:600">
+    <option value="random">Random Drop Zone (PUBG Style)</option>
+    <option value="market">C-Gate Market &amp; Boulevard</option>
+    <option value="pond">Garden Walk &amp; Pond Bridge</option>
+    <option value="spriha">Spriha High-Rise Towers</option>
+    <option value="field">Football Field &amp; Recreation</option>
+    <option value="south">South Park &amp; Ludo Club</option>
+    <option value="west">J-Gate &amp; Spandan Blocks</option>
+   </select>
+  </div>
+  <div class="ar-field">
+   <label>Match Mode</label>
+   <div class="ar-grid">
+    <button type="button" class="ar-opt" data-amode="tdm" aria-pressed="true"><b>Team Deathmatch</b><small>4v4 · Allies vs Enemies</small></button>
+    <button type="button" class="ar-opt" data-amode="solo" aria-pressed="false"><b>Solo Free-For-All</b><small>8 fighters · Last standing</small></button>
+   </div>
+  </div>
+  <div class="ar-field">
+   <label>Starting Weapon</label>
+   <div class="ar-grid">
+    <button type="button" class="ar-opt" data-awep="0" aria-pressed="true"><b>M416</b><small>Balanced AR · 30 mag</small></button>
+    <button type="button" class="ar-opt" data-awep="1" aria-pressed="false"><b>AKM</b><small>Heavy AR · 25 mag</small></button>
+    <button type="button" class="ar-opt" data-awep="2" aria-pressed="false"><b>AWM</b><small>Sniper · 95 DMG</small></button>
+    <button type="button" class="ar-opt" data-awep="3" aria-pressed="false"><b>S12K</b><small>Shotgun · Spread</small></button>
+   </div>
+  </div>
+  <button id="arenaStartBtn" class="ar-enter" type="button">Enter Battleground</button>
+ </div>
+</section>
+<section id="arenaHud" hidden aria-label="Arena Combat HUD">
+ <div id="arenaScope" hidden></div>
+ <div id="arenaCross"></div>
+ <div id="arenaFeed"></div>
+ <div class="ar-top">
+  <div class="ar-stat enemies">Enemies <strong id="arEnemies">4</strong></div>
+  <div class="ar-stat kills">Kills <strong id="arKills">0</strong></div>
+  <div class="ar-stat zone">Zone <strong id="arZone">46m</strong></div>
+  <button id="arenaExit" class="ar-exit-btn" type="button">Exit</button>
+ </div>
+ <div class="ar-radar-wrap">
+  <canvas id="arenaRadar" width="220" height="220"></canvas>
+  <div class="ar-radar-leg"><span class="e">● ENEMY</span><span class="a">● ALLY</span></div>
+ </div>
+ <div class="ar-bottom">
+  <div class="ar-hp-wrap">
+   <div class="ar-hp-row"><span id="arHpText">100 HP</span><span id="arAmmoText">M416 · 30/30</span></div>
+   <div class="ar-hp-bar"><div id="arenaHpFill"></div></div>
+  </div>
+  <div class="ar-weps">
+   <button class="ar-wep active" data-slot="0" type="button">1 · M416</button>
+   <button class="ar-wep" data-slot="1" type="button">2 · AKM</button>
+   <button class="ar-wep" data-slot="2" type="button">3 · AWM</button>
+   <button class="ar-wep" data-slot="3" type="button">4 · S12K</button>
+  </div>
+ </div>
+ <div id="arStick" class="ar-stick" aria-label="Arena movement joystick"><div class="ar-stick-knob"></div></div>
+ <div class="ar-touch-fire">
+  <button id="arReload" class="ar-touch-btn" type="button">Reload</button>
+  <button id="arAim" class="ar-touch-btn" type="button">ADS</button>
+  <button id="arJump" class="ar-touch-btn" type="button">Jump</button>
+  <button id="arFire" class="ar-touch-btn fire" type="button">SHOOT</button>
+ </div>
+</section>
+<section id="arenaEnd" hidden aria-label="Match Result">
+ <div class="ar-end-card">
+  <h2 id="arenaEndTitle">VICTORY!</h2>
+  <p id="arenaEndSub"></p>
+  <div class="ar-end-btns">
+   <button id="arenaEndAgain" class="ar-again" type="button">Play Again</button>
+   <button id="arenaEndExit" type="button">Back to Town</button>
+  </div>
+ </div>
+</section>
+<!-- Live Game Invite Notification Banner -->
+<div id="liveInvite" hidden role="alert">
+ <b id="invTitle">Player is calling for UNO!</b>
+ <small id="invSub">Lobby 1/4 · Join &amp; turn on mic.</small>
+ <div class="inv-btns">
+  <button id="invAccept" class="join" type="button">Accept &amp; Join</button>
+  <button id="invDecline" class="no" type="button">Decline</button>
+ </div>
+</div>
+<!-- Group Enrollment Lobby (UNO / Ludo / Hide & Seek) -->
+<section id="clubLobby" class="club-modal" hidden aria-label="Club Group Lobby">
+ <div class="club-shell" style="max-width:520px">
+  <div class="club-head">
+   <div><h2 id="lobbyTitle">UNO Club · Group Lobby</h2><small id="lobbySub">Choose player count &amp; call players live!</small></div>
+   <div class="club-head-tools">
+    <button class="mic-btn" type="button"><span class="mic-lbl">Mic Off</span><span class="mic-bars"><i></i><i></i><i></i></span></button>
+    <button id="lobbyClose" class="club-x" type="button">×</button>
+   </div>
+  </div>
+  <div id="lobbyCounts" class="lobby-counts"></div>
+  <div id="lobbyRoster" class="lobby-roster"></div>
+  <div class="lobby-actions">
+   <button id="lobbyCallBtn" class="uno-btn shout" type="button">📣 Call Players (Notify Live)</button>
+   <button id="lobbyStartBtn" class="ar-enter" style="padding:0 22px;height:42px;font-size:13px" type="button" disabled>Waiting…</button>
+  </div>
+  <small style="text-align:center;color:rgba(255,255,255,0.52);font-size:11px">Solo/offline uses simulated neighbours when you call players; mic visualizer uses your live microphone when permitted.</small>
+ </div>
+</section>
+<!-- UNO Club Modal -->
+<section id="unoModal" class="club-modal" hidden aria-label="UNO Club">
+ <div class="club-shell">
+  <div class="club-head">
+   <div><h2>UNO Club</h2><small>Click "Call UNO!" before playing down to 1 card</small></div>
+   <div class="club-head-tools">
+    <button class="mic-btn" type="button"><span class="mic-lbl">Mic Off</span><span class="mic-bars"><i></i><i></i><i></i></span></button>
+    <button id="unoClose" class="club-x" type="button">×</button>
+   </div>
+  </div>
+  <div class="uno-table">
+   <div id="unoOpps" class="uno-opps"></div>
+   <div class="uno-center">
+    <button id="unoDraw" class="uno-card back" type="button">DRAW</button>
+    <div id="unoDiscard" class="uno-card r">5</div>
+   </div>
+   <div style="display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap">
+    <span id="unoColorPill" class="uno-color-pill" style="background:#e74c3c">ACTIVE: RED</span>
+    <span id="unoStatus" class="uno-status"></span>
+   </div>
+   <div id="unoColorPick" hidden>
+    <button data-col="r" style="background:#e74c3c" aria-label="Red"></button>
+    <button data-col="y" style="background:#f1c40f" aria-label="Yellow"></button>
+    <button data-col="g" style="background:#2ecc71" aria-label="Green"></button>
+    <button data-col="b" style="background:#3498db" aria-label="Blue"></button>
+   </div>
+   <div id="unoHand" class="uno-hand"></div>
+   <div class="uno-actions">
+    <button id="unoCall" class="uno-btn shout" type="button">Call UNO!</button>
+    <button id="unoNew" class="uno-btn" type="button">New Match</button>
+   </div>
+  </div>
+ </div>
+</section>
+<!-- Ludo Club Modal -->
+<section id="ludoModal" class="club-modal" hidden aria-label="Ludo Club">
+ <div class="club-shell">
+  <div class="club-head">
+   <div><h2>Ludo Club</h2><small>Roll 6 to enter · safe stars · capture opponents · reach center</small></div>
+   <div class="club-head-tools">
+    <button class="mic-btn" type="button"><span class="mic-lbl">Mic Off</span><span class="mic-bars"><i></i><i></i><i></i></span></button>
+    <button id="ludoClose" class="club-x" type="button">×</button>
+   </div>
+  </div>
+  <div class="ludo-wrap">
+   <canvas id="ludoBoard" width="600" height="600"></canvas>
+   <div class="ludo-side">
+    <div id="ludoTurn" class="ludo-turn">Red (You)'s turn</div>
+    <div id="ludoDice" class="ludo-dice">🎲</div>
+    <button id="ludoRoll" class="ludo-roll-btn" type="button">Roll Dice</button>
+    <button id="ludoNew" class="uno-btn" type="button">Restart Board</button>
+   </div>
+  </div>
+ </div>
+</section>
+<!-- Hide & Seek Role Modal & Live HUD -->
+<section id="hsModal" class="club-modal" hidden aria-label="Hide and Seek Club">
+ <div class="club-shell" style="max-width:440px;text-align:center">
+  <div class="club-head">
+   <div><h2>Hide &amp; Seek Club</h2><small>Live match around Hide &amp; Seek Club!</small></div>
+   <button id="hsClose" class="club-x" type="button">×</button>
+  </div>
+  <div style="display:grid;gap:10px">
+   <button id="hsAsSeeker" class="ar-enter" type="button">Play as Seeker (Find Hidden)</button>
+   <button id="hsAsHider" class="uno-btn" style="padding:14px;font-size:14px" type="button">Play as Hider (Survive 75s)</button>
+  </div>
+ </div>
+</section>
+<div id="hsHud" hidden><span id="hsInfo">Found 0/4</span><span id="hsTemp" class="hs-temp">COLD</span><button id="hsTagBtn" class="hs-tag-btn" type="button">Tag! (E)</button><button class="mic-btn" type="button" style="height:26px;padding:0 9px;font-size:11px"><span class="mic-lbl">Mic</span></button><button id="hsStop" class="hs-quit" type="button">Quit</button></div>
+<script type="module" src="/src/main.js"></script></body></html>

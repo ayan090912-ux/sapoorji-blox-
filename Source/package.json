@@ -1,0 +1,1 @@
+{"name":"neighbourhood-world","version":"0.1.0","private":true,"type":"module","scripts":{"dev":"vite --host 0.0.0.0","build":"node build.mjs"},"dependencies":{"three":"0.187.0"},"devDependencies":{"vite":"^7.2.2","esbuild":"^0.25.0"}}

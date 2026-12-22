@@ -1,0 +1,30 @@
+{
+  "SM_Loggia": {
+    "triangles": 312,
+    "materials": 4,
+    "xyz": [
+      2.51,
+      1.481,
+      2.731
+    ]
+  },
+  "SM_SlidingReveal": {
+    "triangles": 84,
+    "materials": 3,
+    "xyz": [
+      1.895,
+      0.446,
+      1.625
+    ]
+  },
+  "SM_StairHead": {
+    "triangles": 336,
+    "materials": 6,
+    "xyz": [
+      2.97,
+      3.78,
+      2.974
+    ]
+  },
+  "GLB bytes": 46864
+}

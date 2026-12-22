@@ -1,0 +1,51 @@
+#game.visiting>#overlay,#game.visiting>canvas:not(#world),#visit [hidden],#visit[hidden]{display:none!important}
+#visit{position:fixed;inset:0;z-index:110;pointer-events:none;color:white;font:13.5px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;--panel:rgba(16,20,24,.82);text-shadow:0 1px 2px #0004}
+#visit button{font:600 12.5px system-ui;background:rgba(255,255,255,.11);color:white;border:1px solid rgba(255,255,255,.16);border-radius:8px;min-height:33px;padding:6px 11px;pointer-events:auto;cursor:pointer;white-space:nowrap;touch-action:manipulation;transition:background .12s ease,border-color .12s ease}
+#visit button:hover,#visit button.current,#visit .mine{background:rgba(0,176,111,.36);border-color:rgba(145,255,212,.58)}
+#visit button:disabled{opacity:.38}
+#visit .vplate{background:var(--panel);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:10px 13px;box-shadow:0 8px 28px rgba(0,0,0,.28);pointer-events:auto;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#visit header{position:absolute;top:14px;left:14px;display:grid;gap:2px;min-width:190px}
+#visit small{font-size:10px;letter-spacing:.65px;text-transform:uppercase;color:#c9d6d0}
+#visitName{font-weight:700;font-size:15px}
+#level{font-size:12px;color:#dce5e1}
+#insideName{font-weight:700;color:#ffdc9b;font-size:12.5px}
+#visit .vexit{position:absolute;right:14px;top:14px;display:flex;gap:5px;padding:5px;flex-wrap:wrap;justify-content:flex-end;max-width:60vw}
+#visit #exitBuilding,#visit #useDoor,#visit .garden{background:#f6daa4;color:#1a291e;border-color:rgba(255,244,214,.6)}
+#visit #toggleRooms[aria-expanded="true"],#visit #togglePlan[aria-pressed="true"]{background:rgba(0,176,111,.85);border-color:rgba(170,255,220,.65);color:#fff}
+#visit #planZoom{position:absolute;top:64px;right:14px;padding:0;border-radius:12px;overflow:hidden;line-height:0;min-height:0;border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#planMap{width:220px;display:block}
+#visit.expanded #planMap{width:min(480px,80vw,62vh)}
+/* Clean side dropdown docked under the top-left header (no bottom bar!) */
+#visit nav{position:absolute;top:98px;left:14px;width:248px;max-height:calc(100vh - 132px);overflow-y:auto;padding:10px;display:grid;gap:8px}
+#destinations{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+#destinations button{text-align:left;overflow:hidden;text-overflow:ellipsis;font-size:12px;padding:6px 9px;min-height:32px}
+#visit .flat,#visit .lift{background:#2d5a51}
+#visit .stairs{background:#5d4f3d}
+#visit .bed,#visit .sofa,#visit .kitchen,#visit .desk,#visit .wardrobe,#visit .bath{background:rgba(68,94,114,.55)}
+#visit nav small{font-size:10px;line-height:1.35;text-transform:none;letter-spacing:0;color:rgba(255,255,255,.65);border-top:1px solid rgba(255,255,255,.1);padding-top:6px}
+#visit #useDoor{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);box-shadow:0 8px 24px rgba(0,0,0,.36);height:40px;padding:0 18px;border-radius:999px;font-weight:700;font-size:13px}
+#visit #floorSelect{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(364px,93vw);max-height:84vh;overflow:auto;padding:20px;display:grid;gap:15px;z-index:12}
+#levels{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#visit #levels button{padding:8px 4px}
+#visit #rideFX{inset:auto auto max(18px,env(safe-area-inset-bottom)) 50%;transform:translateX(-50%);width:min(420px,94vw);gap:7px;text-align:center;background:#112420ed;display:grid}
+#rideBar{height:3px;background:#ffdfa7}
+#rideFX .rideButtons{display:flex;gap:6px;justify-content:center}
+#rideFX .rideLine{background:#ffffff33;height:3px}
+#visit #walkStairs,#visit #endTrip{background:#f8daa5;color:#26332e}
+#visit.inTransit #insideName,#visit.inTransit #level{display:none}
+#visit .gym,#visit .run{background:#66527b}
+#visit #insideMove{display:none}
+#visit #insideMove button{user-select:none}
+@media(pointer:coarse),(max-width:760px){
+ #visit #insideMove{display:grid;position:absolute;grid-template-columns:repeat(3,44px);gap:3px;left:10px;bottom:20px}
+ #insideMove button{background:#102822c7;min-height:40px;touch-action:none}
+ #insideMove button:first-child{grid-column:2}#insideMove button:nth-child(2){grid-column:1}
+ #visit header{top:8px;left:8px;padding:8px 10px;min-width:140px;max-width:52vw}
+ #visitName{font-size:13.5px}#visit small{font-size:9px}#visit #level{font-size:11px}
+ #visit .vexit{top:8px;right:8px;gap:4px;padding:4px;max-width:46vw}
+ #visit button{font-size:11px;padding:5px 8px;min-height:29px}
+ #visit nav{top:92px;left:8px;width:214px;max-height:56vh}
+ #visit #planZoom{top:92px;right:8px}#planMap{width:148px}
+ #visit #useDoor{left:auto;right:12px;transform:none;bottom:22px}
+}
+@media(max-height:500px){#visit #planZoom{display:none}#visit #insideMove{bottom:16px}}

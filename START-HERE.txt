@@ -1,0 +1,28 @@
+NEIGHBOURHOOD   /   Shukhobrishti
+
+Open Play.html in Chrome. The solo game runs offline. Enter a display name
+and choose Play, or use Spawn to start at the cake counter or M 86–87.
+
+To try a home, open My flat, enter M/86/1406 and choose Save flat & start here.
+Press Play, then E near the sign. Choose stairs or lift, a floor, then a flat.
+Try E/402/0405 for a walk-up or H/99/1404 for three bedrooms.
+Walk into rooms or select them below. Use Landing, then stairs for Terrace.
+Choose stairs and G to descend or Back outside for a direct return.
+P switches between follow and first person inside and outside.
+Choose Lift A or B and a floor to ride. For a hands-on climb choose Stairs,
+then Climb manually. Hold W to ascend or S to descend. E steps off at a landing.
+Choose Gym in the residential lobby and select a treadmill. E steps off.
+Spawn at Boulevard car and press E to drive. Press E again to park. Pick Day at the top for the comparison light.
+Open Comparison.html for the indoor tour and matched car and grass views.
+B opens My flat during play. Use Forget flat to clear your saved choice.
+Use a fictional address if you share the browser.
+
+Move with WASD or the arrows. Drag to look around. Shift runs. M opens the map.
+Try Access Lane Number 4 at sunset. E interacts and C eats or drinks.
+
+Open Block guide.html to explore the evidence behind each building label.
+Source/SHUKHOBRISHTI-RESEARCH.md explains the sources and gaps.
+Source/README.md covers editing, controls and tests.
+
+All routes, interiors, capacities and distances belong to the simulation.
+The game cannot verify residency or provide real-world directions.

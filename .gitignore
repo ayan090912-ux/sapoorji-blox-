@@ -1,0 +1,10 @@
+node_modules/
+Source/node_modules/
+dist/
+Source/dist/
+.client-build/
+Source/.client-build/
+.env
+.env.*
+.DS_Store
+*.log

@@ -1,0 +1,444 @@
+/* Esports Battle Arena Login Modal & Live PUBG/BGMI Combat HUD */
+#arenaLogin[hidden],
+#arenaHud[hidden],
+#arenaEnd[hidden] {
+  display: none !important;
+}
+
+#arenaLogin {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 35%, rgba(16, 28, 38, 0.86), rgba(7, 10, 14, 0.94));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  color: #f4f7fb;
+  padding: 16px;
+}
+.ar-card {
+  width: min(460px, 100%);
+  background: linear-gradient(180deg, rgba(20, 26, 34, 0.96), rgba(13, 17, 22, 0.98));
+  border: 1px solid rgba(255, 196, 68, 0.35);
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  display: grid;
+  gap: 14px;
+}
+.ar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+.ar-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: rgba(255, 184, 34, 0.18);
+  border: 1px solid rgba(255, 184, 34, 0.5);
+  color: #ffd061;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.ar-head h2 {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: 0.02em;
+}
+.ar-head p {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: rgba(220, 232, 245, 0.72);
+}
+.ar-close {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #fff;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  font-size: 20px;
+  cursor: pointer;
+}
+.ar-field {
+  display: grid;
+  gap: 6px;
+}
+.ar-field label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: rgba(255, 255, 255, 0.65);
+}
+.ar-field input {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  outline: none;
+}
+.ar-field input:focus {
+  border-color: #ffb822;
+}
+.ar-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.ar-opt {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  padding: 9px 11px;
+  color: #eaf0f7;
+  cursor: pointer;
+  text-align: left;
+  display: grid;
+  gap: 2px;
+  transition: border-color 0.12s, background 0.12s;
+}
+.ar-opt b {
+  font-size: 13px;
+}
+.ar-opt small {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.6);
+}
+.ar-opt[aria-pressed="true"] {
+  border-color: #ffb822;
+  background: rgba(255, 184, 34, 0.16);
+}
+.ar-enter {
+  height: 46px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 232, 165, 0.5);
+  background: linear-gradient(180deg, #ffbd2e, #e58e12);
+  color: #13161a;
+  font-size: 14.5px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #9b5d05, 0 12px 28px rgba(255, 168, 28, 0.3);
+}
+.ar-enter:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #9b5d05;
+}
+
+/* Combat HUD Overlay */
+#game.in-arena #overlay,
+#game.in-arena #visit {
+  display: none !important;
+}
+#arenaHud {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  pointer-events: none;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  color: #fff;
+}
+.ar-top {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+.ar-stat {
+  background: rgba(14, 18, 24, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(10px);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.ar-stat.enemies strong { color: #ff5b69; }
+.ar-stat.kills strong { color: #ffd061; }
+.ar-stat.zone strong { color: #54c5ff; }
+.ar-exit-btn {
+  background: rgba(215, 58, 62, 0.85);
+  border: 1px solid rgba(255, 180, 180, 0.45);
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Tactical Enemy & Ally Radar (top-right inside Arena!) */
+.ar-radar-wrap {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  width: 154px;
+  height: 154px;
+  border-radius: 12px;
+  border: 2px solid rgba(255, 196, 68, 0.55);
+  background: rgba(10, 15, 20, 0.88);
+  overflow: hidden;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+#arenaRadar {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.ar-radar-leg {
+  position: absolute;
+  bottom: 4px;
+  left: 6px;
+  right: 6px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+.ar-radar-leg .e { color: #ff5b69; }
+.ar-radar-leg .a { color: #3ee0ff; }
+
+/* Kill feed (top-left) */
+#arenaFeed {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  display: grid;
+  gap: 5px;
+  max-width: 240px;
+}
+.ar-kill {
+  background: rgba(14, 18, 24, 0.72);
+  border-left: 3px solid #ffb822;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Crosshair + hit marker + ADS scope ring */
+#arenaCross {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 28px;
+  height: 28px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+#arenaCross::before,
+#arenaCross::after {
+  content: "";
+  position: absolute;
+  background: #fff;
+  box-shadow: 0 0 4px #000;
+}
+#arenaCross::before { top: 13px; left: 2px; right: 2px; height: 2px; }
+#arenaCross::after { left: 13px; top: 2px; bottom: 2px; width: 2px; }
+#arenaCross.hit::before,
+#arenaCross.hit::after {
+  background: #ff4757;
+  box-shadow: 0 0 10px #ff4757;
+}
+#arenaScope {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 0 solid rgba(0, 0, 0, 0.78);
+  box-shadow: inset 0 0 160px rgba(0, 0, 0, 0.75);
+}
+#arenaScope[hidden] { display: none; }
+
+/* Bottom HP, Ammo & Weapon Slots */
+.ar-bottom {
+  position: absolute;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  pointer-events: auto;
+}
+.ar-hp-wrap {
+  width: min(290px, 76vw);
+  background: rgba(14, 18, 24, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  padding: 6px 10px;
+  display: grid;
+  gap: 4px;
+}
+.ar-hp-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 800;
+}
+.ar-hp-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+#arenaHpFill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #00c87e, #55ef9c);
+  transition: width 0.12s ease;
+}
+.ar-weps {
+  display: flex;
+  gap: 6px;
+}
+.ar-wep {
+  background: rgba(14, 18, 24, 0.78);
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  color: #fff;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ar-wep.active {
+  border-color: #ffb822;
+  background: rgba(255, 184, 34, 0.25);
+}
+
+/* Mobile Arena Controls */
+.ar-stick {
+  display: none;
+  position: absolute;
+  left: max(16px, env(safe-area-inset-left));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: rgba(14, 18, 24, 0.42);
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  pointer-events: auto;
+  touch-action: none;
+}
+.ar-stick-knob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+/* Always-visible Shoot / ADS / Reload / Jump controls (desktop + mobile) */
+.ar-touch-fire {
+  display: flex;
+  align-items: flex-end;
+  position: absolute;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  gap: 8px;
+  pointer-events: auto;
+}
+.ar-touch-btn {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  background: rgba(16, 20, 26, 0.72);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.08s ease;
+}
+.ar-touch-btn:active { transform: scale(0.93); }
+.ar-touch-btn.fire {
+  width: 72px;
+  height: 72px;
+  border-color: #ffe08a;
+  background: linear-gradient(180deg, #ffbf2e, #e07f12);
+  color: #111;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  box-shadow: 0 6px 22px rgba(255, 168, 28, 0.45);
+}
+@media (pointer: coarse), (max-width: 780px) {
+  .ar-stick { display: block; }
+  .ar-radar-wrap { width: 116px; height: 116px; }
+  .ar-bottom { bottom: max(12px, env(safe-area-inset-bottom)); }
+  .ar-weps { display: none; }
+}
+
+/* Match End Overlay */
+#arenaEnd {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: grid;
+  place-items: center;
+  background: rgba(8, 12, 18, 0.82);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  font-family: -apple-system, system-ui, sans-serif;
+}
+.ar-end-card {
+  width: min(360px, 92vw);
+  text-align: center;
+  background: rgba(20, 26, 34, 0.96);
+  border: 1.5px solid rgba(255, 196, 68, 0.5);
+  border-radius: 16px;
+  padding: 26px;
+  display: grid;
+  gap: 12px;
+}
+.ar-end-card h2 {
+  margin: 0;
+  font-size: 28px;
+  color: #ffd061;
+}
+.ar-end-btns {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+.ar-end-btns button {
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+.ar-end-btns .ar-again {
+  background: #ffb822;
+  color: #14171c;
+  border-color: #ffd778;
+}

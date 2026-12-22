@@ -1,0 +1,539 @@
+/* Clean Roblox-inspired HUD + GTA-style lower-left radar + full mobile readiness */
+html, body, #game {
+  height: 100dvh;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#world {
+  touch-action: none;
+}
+#game.playing .viewbar {
+  display: none !important;
+}
+
+/* ===== Exact GTA 5-style flat rectangular radar + HP / Armor / Stamina bars ===== */
+#game.playing #radar {
+  position: fixed !important;
+  bottom: max(14px, env(safe-area-inset-bottom)) !important;
+  right: max(14px, env(safe-area-inset-right)) !important;
+  top: auto !important;
+  left: auto !important;
+  width: 224px !important;
+  height: 142px !important;
+  padding: 0 !important;
+  border-radius: 3px !important;
+  border: 2px solid #0e1012 !important;
+  background: #666b66 !important;
+  overflow: visible !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.14) !important;
+  z-index: 26 !important;
+  cursor: pointer;
+}
+#game.playing #radar #minimap {
+  width: 100% !important;
+  height: calc(100% - 9px) !important;
+  display: block !important;
+  border-radius: 1px 1px 0 0 !important;
+}
+.gta-bars {
+  display: grid !important;
+  grid-template-columns: 1fr 0.72fr 0.45fr;
+  gap: 2px;
+  height: 9px;
+  padding: 1px 0 0;
+  background: #0e1012;
+  pointer-events: none;
+}
+.gta-bars i {
+  display: block;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+.gta-bars i b {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+.gta-bars i.hp b { background: #53b659; }
+.gta-bars i.ar b { background: #3f8fc7; width: 78%; }
+.gta-bars i.sp b { background: #e0b034; width: 92%; }
+.gta-n {
+  position: absolute;
+  bottom: -6px;
+  right: -6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #0e1012;
+  color: #fff;
+  font: 900 10px/18px -apple-system, system-ui, sans-serif;
+  text-align: center;
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  pointer-events: none;
+}
+#game.not-playing #radar,
+#game.clean #radar,
+#game.visiting #radar {
+  display: none !important;
+}
+#radar .radar-n {
+  position: absolute;
+  top: 5px;
+  left: 6px;
+  font: 800 9.5px/1 -apple-system, system-ui, sans-serif;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(16, 20, 24, 0.72);
+  padding: 2.5px 5px;
+  border-radius: 4px;
+  pointer-events: none;
+}
+#radar .radar-tag {
+  position: absolute;
+  bottom: 5px;
+  left: 6px;
+  font: 800 9px/1 -apple-system, system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.75);
+  background: rgba(16, 20, 24, 0.72);
+  padding: 2.5px 5px;
+  border-radius: 4px;
+  pointer-events: none;
+}
+#radar .radar-count {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 800 9.5px/1 -apple-system, system-ui, sans-serif;
+  color: #fff;
+  background: rgba(14, 16, 18, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 3px 6px;
+  border-radius: 3px;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+#radar .radar-count i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffb25e;
+  box-shadow: 0 0 6px #ffb25e;
+}
+
+/* Hide touch controls on desktop so controls stay crisp and uncluttered */
+@media (pointer: fine) and (min-width: 781px) {
+  .mobile-controls,
+  #rush,
+  #jump {
+    display: none !important;
+  }
+}
+
+/* Sleek compact Topbar (top-left) */
+#rbxTopbar {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  left: max(10px, env(safe-area-inset-left));
+  z-index: 28;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  flex-wrap: nowrap;
+  max-width: calc(100vw - 20px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+#rbxTopbar::-webkit-scrollbar {
+  display: none;
+}
+#game.not-playing #rbxTopbar,
+#game.clean #rbxTopbar,
+#game.visiting #rbxTopbar {
+  display: none !important;
+}
+.rbx-pill {
+  flex: none;
+  pointer-events: auto;
+  height: 32px;
+  min-width: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(16, 18, 22, 0.64);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #f4f6f9;
+  font: 600 11.5px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+  transition: background 0.14s ease, transform 0.1s ease, border-color 0.14s ease;
+  touch-action: manipulation;
+}
+.rbx-pill:hover {
+  background: rgba(34, 38, 46, 0.86);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+.rbx-pill:active {
+  transform: scale(0.95);
+}
+.rbx-pill[aria-pressed="true"] {
+  background: rgba(0, 176, 111, 0.88);
+  border-color: rgba(170, 255, 220, 0.65);
+  color: #fff;
+}
+.rbx-pill.icon-only {
+  width: 32px;
+  padding: 0;
+}
+.rbx-logo {
+  width: 15px;
+  height: 15px;
+  border: 3.5px solid #fff;
+  border-radius: 2.5px;
+  transform: rotate(15deg);
+  box-sizing: border-box;
+  position: relative;
+}
+.rbx-logo::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  background: rgba(16, 18, 22, 0.85);
+}
+.rbx-loc-pill {
+  flex: none;
+  pointer-events: auto;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(16, 18, 22, 0.56);
+  backdrop-filter: blur(12px);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 11.5px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+}
+.rbx-loc-pill time {
+  color: #6ce5ff;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  padding-left: 8px;
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+/* Toggle-only Leaderboard (press Tab) */
+#rbxBoard {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  z-index: 26;
+  width: 214px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(16, 18, 22, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #f4f6f9;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  overflow: hidden;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+}
+#game.not-playing #rbxBoard,
+#game.clean #rbxBoard,
+#rbxBoard[hidden] {
+  display: none !important;
+}
+.rbx-board-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 11px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.65);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.rbx-board-head span:last-child {
+  display: inline-flex;
+  gap: 12px;
+}
+.rbx-board-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+.rbx-board-row:last-child {
+  border-bottom: none;
+}
+.rbx-board-row.me {
+  background: rgba(0, 176, 111, 0.24);
+  color: #fff;
+}
+.rbx-board-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 122px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rbx-board-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+.rbx-board-stats {
+  display: inline-flex;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: #ffd866;
+}
+.rbx-board-stats .rbx-flats {
+  color: #7ee3ff;
+  min-width: 24px;
+  text-align: right;
+}
+.rbx-board-stats .rbx-stars {
+  min-width: 20px;
+  text-align: right;
+}
+
+/* Shift-lock Crosshair */
+#rbxCrosshair {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 20;
+  opacity: 0.9;
+}
+#rbxCrosshair[hidden],
+#game.not-playing #rbxCrosshair {
+  display: none !important;
+}
+#rbxCrosshair::before,
+#rbxCrosshair::after {
+  content: "";
+  position: absolute;
+  background: #fff;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.85);
+}
+#rbxCrosshair::before {
+  top: 10px; left: 2px; right: 2px; height: 2px;
+}
+#rbxCrosshair::after {
+  left: 10px; top: 2px; bottom: 2px; width: 2px;
+}
+
+/* Clean contextual interact prompt centered near bottom */
+#game.playing #interact {
+  position: fixed !important;
+  bottom: max(24px, env(safe-area-inset-bottom)) !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  height: 40px !important;
+  padding: 0 18px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  background: rgba(16, 18, 22, 0.84) !important;
+  backdrop-filter: blur(12px) !important;
+  color: #fff !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+  touch-action: manipulation;
+}
+#game.playing #interact[hidden] {
+  display: none !important;
+}
+#game.playing #interact kbd {
+  background: #fff !important;
+  color: #14171c !important;
+  font-weight: 800 !important;
+  border-radius: 5px !important;
+  padding: 2px 6px !important;
+  font-size: 11px !important;
+}
+#game.playing #interact small {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+
+/* Route goal pill neatly docked left of desktop GTA 5 radar */
+#game.playing #goal {
+  bottom: max(18px, env(safe-area-inset-bottom)) !important;
+  right: 252px !important;
+  left: auto !important;
+  top: auto !important;
+  transform: none !important;
+}
+
+/* Iconic Roblox Green Play Button */
+#enter.primary {
+  background: linear-gradient(180deg, #00c87e 0%, #00a266 100%) !important;
+  color: #fff !important;
+  border: 1px solid rgba(190, 255, 225, 0.45) !important;
+  box-shadow: 0 4px 0 #007348, 0 12px 26px rgba(0, 176, 111, 0.35) !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.02em !important;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease !important;
+}
+#enter.primary:hover {
+  filter: brightness(1.06);
+}
+#enter.primary:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #007348, 0 4px 12px rgba(0, 176, 111, 0.28) !important;
+}
+
+/* ===== Full Mobile / Touch Layout (phones & tablets, portrait + landscape) ===== */
+@media (pointer: coarse), (max-width: 780px) {
+  /* Move GTA radar cleanly to top-right so it never collides with the thumbstick */
+  #game.playing #radar {
+    top: calc(max(10px, env(safe-area-inset-top)) + 42px) !important;
+    right: max(10px, env(safe-area-inset-right)) !important;
+    bottom: auto !important;
+    left: auto !important;
+    width: 124px !important;
+    height: 84px !important;
+  }
+  #radar .radar-tag {
+    display: none !important;
+  }
+  #rbxTopbar {
+    gap: 5px;
+    right: max(10px, env(safe-area-inset-right));
+  }
+  .rbx-pill {
+    height: 36px;
+    min-width: 36px;
+    padding: 0 11px;
+    font-size: 12px;
+  }
+  .rbx-pill.icon-only {
+    width: 36px;
+  }
+  .rbx-loc-pill {
+    display: none !important;
+  }
+  /* Sleek circular thumbstick only (hide triangle D-pad arrows) */
+  #game.playing .mobile-controls {
+    position: fixed !important;
+    left: max(14px, env(safe-area-inset-left)) !important;
+    bottom: max(18px, env(safe-area-inset-bottom)) !important;
+    z-index: 25 !important;
+    display: block !important;
+  }
+  #game.playing #dpad {
+    display: block !important;
+    width: 122px !important;
+    height: 122px !important;
+    background: none !important;
+    padding: 0 !important;
+  }
+  #game.playing #dpad .dp-btn {
+    display: none !important;
+  }
+  #game.playing #joystick {
+    width: 120px !important;
+    height: 120px !important;
+    border-radius: 50% !important;
+    background: rgba(16, 20, 24, 0.36) !important;
+    border: 2px solid rgba(255, 255, 255, 0.28) !important;
+    backdrop-filter: blur(8px) !important;
+    touch-action: none !important;
+    position: relative !important;
+  }
+  #game.playing #joystick .stick-inner {
+    width: 48px !important;
+    height: 48px !important;
+    border-radius: 50% !important;
+    background: rgba(255, 255, 255, 0.85) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
+  }
+  /* Ergonomic right-thumb actions: Jump + Fast + E Interact */
+  #game.playing #actions {
+    position: fixed !important;
+    right: max(14px, env(safe-area-inset-right)) !important;
+    bottom: max(18px, env(safe-area-inset-bottom)) !important;
+    display: flex !important;
+    align-items: flex-end !important;
+    gap: 10px !important;
+    z-index: 25 !important;
+  }
+  #game.playing #actions .act-btn {
+    width: 58px !important;
+    height: 58px !important;
+    border-radius: 50% !important;
+    background: rgba(16, 20, 24, 0.56) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.28) !important;
+    backdrop-filter: blur(10px) !important;
+    color: #fff !important;
+    touch-action: manipulation !important;
+  }
+  #game.playing #actions #rush[aria-pressed="true"] {
+    background: rgba(0, 176, 111, 0.88) !important;
+  }
+  #game.playing #interact {
+    position: fixed !important;
+    bottom: calc(max(18px, env(safe-area-inset-bottom)) + 74px) !important;
+    right: max(14px, env(safe-area-inset-right)) !important;
+    left: auto !important;
+    transform: none !important;
+  }
+  #game.playing #goal {
+    top: calc(max(10px, env(safe-area-inset-top)) + 44px) !important;
+    left: max(10px, env(safe-area-inset-left)) !important;
+    bottom: auto !important;
+    font-size: 11px !important;
+    padding: 5px 9px !important;
+  }
+  /* Keep full Map modal edge-to-edge on mobile */
+  #atlas.atlas-pro {
+    inset: 0 !important;
+    border-radius: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+  }
+}
+
+/* Landscape short phones (e.g. 844x390) */
+@media (pointer: coarse) and (max-height: 460px) {
+  #game.playing #radar {
+    width: 110px !important;
+    height: 70px !important;
+  }
+  #game.playing #joystick {
+    width: 98px !important;
+    height: 98px !important;
+  }
+  #game.playing #actions .act-btn {
+    width: 50px !important;
+    height: 50px !important;
+  }
+}
