@@ -11,7 +11,7 @@ function piece(group,c,x,y,z,w,h,d,geo=cube,a=0,b=0){
 }
 import {motor} from './motor.js';
 function model(scene,kind,color,software){
- if(!software&&['car','suv','van','auto'].includes(kind))return motor(scene,kind,color);
+ if(!software&&['car','suv','van','auto','pickup','truck','hatchback'].includes(kind))return motor(scene,kind,color);
  return vehicle(scene,kind,color)
 }
 function vehicle(scene,kind,color){
@@ -207,12 +207,13 @@ export function life(scene,world,coarse){
    }
    for(const [key,v] of remoteVehicles)if(!remote.has(key)){scene.remove(v);remoteVehicles.delete(key)}
  }
- function tick(p,t,dt,phase,remote){
+ function tick(p,t,dt,phase,remote,racer=null){
   peers(remote);
   for(const f of fleet){
    const m=f.root,u=m.userData;
+   m.visible=!racer||f===racer||f.z<424||f.z>439||f.x<340||f.x>1025;
    if(!u.roll)continue;
-   u.travel=(u.travel||0)+Math.hypot(m.position.x-(u.prevX??m.position.x),m.position.z-(u.prevZ??m.position.z));
+   u.travel=(u.travel||0)+(m.position.x-(u.prevX??m.position.x))*Math.sin(m.rotation.y)+(m.position.z-(u.prevZ??m.position.z))*Math.cos(m.rotation.y);
    u.prevX=m.position.x;u.prevZ=m.position.z;u.roll(u.travel)
   }
   const daylight=phase!=='night';
@@ -263,8 +264,8 @@ export function life(scene,world,coarse){
    v.speed+=T.MathUtils.clamp(target-v.speed,-dt*8,dt*3.4);
    const step=stop?0:Math.min(dt*v.speed,Math.max(0,gap));
    v.x=99+(v.x-99+dir*step+1222)%1222;
-   g.visible=(daylight||i%3===0)&&Math.hypot(p.x-v.x,p.z-z)<160;
-   g.userData.roll?.(v.x*dir);g.position.set(v.x,.09,z);g.rotation.y=dir*Math.PI/2
+   g.visible=!(racer&&dir<0)&&(daylight||i%3===0)&&Math.hypot(p.x-v.x,p.z-z)<160;
+   g.userData.control?.(0,stop||target<v.speed);g.userData.roll?.(v.x*dir);g.position.set(v.x,.09,z);g.rotation.y=dir*Math.PI/2
   }
   for(let i=0;i<flock.length;i++){
    const g=flock[i],a=t*.13+i*.085;

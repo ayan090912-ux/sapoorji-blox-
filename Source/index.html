@@ -10,6 +10,7 @@
   <button id="rbxMenu" class="rbx-pill icon-only" type="button" title="Menu (Esc)" aria-label="Open menu"><span class="rbx-logo"></span></button>
   <button id="rbxChat" class="rbx-pill" type="button" title="Chat (T)">Chat</button>
   <button id="rbxMap" class="rbx-pill" type="button" title="Map (M)">Map</button>
+  <button id="gamesBtn" class="rbx-pill" type="button">Games</button>
   <button id="rbxArena" class="rbx-pill" type="button" title="Battle Arena">Arena</button>
   <button id="rbxShiftLock" class="rbx-pill" type="button" aria-pressed="false" title="Shift-Lock (L)">Lock</button>
   <button id="rbxTimeCycle" class="rbx-pill" type="button" title="Cycle Day / Sunset / Night">Day</button>
@@ -43,7 +44,12 @@
    <button type="button" class="dp-btn down" data-dir="down" aria-label="Move backward (S)">▼</button>
   </div>
  </div>
- <div id="actions">
+ <section id="trial" hidden>
+ <div><b id="objective"></b><div id="power" hidden><i id="needle"></i></div></div>
+ <button id="throwBall" type="button">Throw</button><button id="quitTrial" type="button">End</button>
+</section>
+<div id="speed" hidden></div>
+<div id="actions">
   <button id="interact" hidden><kbd>E</kbd><small>Interact</small></button>
   <button id="rush" class="glass act-btn" aria-pressed="false" aria-label="Toggle fast run (Shift)"><svg viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M5 20l7-7 7 7"/></svg><small>Fast</small></button>
   <button id="jump" class="glass act-btn" aria-label="Jump (Space)"><svg viewBox="0 0 24 24"><path d="m5 11 7-7 7 7M12 4v16"/></svg><small>Jump</small></button>
@@ -101,16 +107,16 @@
 </div>
 <form id="welcome" class="welcome" aria-labelledby="createTitle">
  <div class="creator-head">
-  <h1 id="createTitle">Character</h1>
-  <span class="char-count" id="nameCount">0/18</span>
+  <h1 id="createTitle">Create your look</h1>
+  <button type="button" id="undoLook" disabled>Undo</button>
  </div>
 
- <div class="name-wrap">
+ <div class="name-wrap"><span class="char-count" id="nameCount" hidden>0/18</span>
   <input id="nickname" name="nickname" required placeholder="Display name" maxlength="18" autocomplete="nickname">
   <button type="button" id="randomName" class="inline-dice" title="Suggest a name" aria-label="Suggest a name">↻</button>
  </div>
 
- <fieldset class="field-group">
+ <fieldset class="field-group" hidden>
   <legend class="sr-only">Preset</legend>
   <div class="gender-options">
    <label><input type="radio" name="gender" aria-label="Male" value="male" required><span>Male</span></label>
@@ -120,14 +126,21 @@
  </fieldset>
 
  <div class="creator-tabs" role="tablist" aria-label="Customize sections">
-  <button type="button" class="c-tab active" role="tab" aria-selected="true" data-ctab="hair">Hair</button>
+  <button type="button" class="c-tab active" role="tab" aria-selected="true" data-ctab="looks">Looks</button>
+  <button type="button" class="c-tab" role="tab" aria-selected="false" data-ctab="hair">Hair</button>
   <button type="button" class="c-tab" role="tab" aria-selected="false" data-ctab="face">Face</button>
   <button type="button" class="c-tab" role="tab" aria-selected="false" data-ctab="outfit">Outfit</button>
   <button type="button" class="c-tab" role="tab" aria-selected="false" data-ctab="home">My flat</button>
   <button type="button" class="c-tab" role="tab" aria-selected="false" data-ctab="spawn">Spawn</button>
  </div>
 
- <div class="creator-pane" data-cpane="hair">
+ <div class="creator-pane" data-cpane="looks">
+  <div class="field-label"><span>Starter looks</span><span class="field-val">Customise any look</span></div>
+  <div id="starterLooks"></div>
+  <div class="field-label"><span>Companion</span><span class="field-val" id="petName">Solo</span></div>
+  <div class="chip-grid" id="companion"><button class="glass-chip" type="button" data-pet="0">Solo</button><button class="glass-chip" type="button" data-pet="1">Bruno · Dog</button><button class="glass-chip" type="button" data-pet="2">Milo · Cat</button></div>
+ </div>
+ <div class="creator-pane" data-cpane="hair" hidden>
   <div class="field-group">
    <div class="field-label"><label for="hair">Style</label><span class="field-val" id="hairVal">Short</span></div>
    <select id="hair" class="sr-select" aria-hidden="true" tabindex="-1">
@@ -185,11 +198,11 @@
 
  <div class="creator-pane" data-cpane="outfit" hidden>
   <div class="field-group">
-   <div class="field-label"><span>Body Style</span><span class="field-val" id="bodyVal">BGMI Tactical</span></div>
+   <div class="field-label"><span>Body Style</span><span class="field-val" id="bodyVal">Classic</span></div>
    <div class="chip-grid" id="bodyCards" role="group" aria-label="Body style">
-    <button type="button" class="glass-chip" data-body="0" aria-pressed="true">BGMI Tactical</button>
-    <button type="button" class="glass-chip" data-body="1" aria-pressed="false">Roblox R15</button>
-    <button type="button" class="glass-chip" data-body="2" aria-pressed="false">GTA 5 Smooth</button>
+    <button type="button" class="glass-chip" data-body="0" aria-pressed="true">Classic</button>
+    <button type="button" class="glass-chip" data-body="1" aria-pressed="false">Compact</button>
+    <button type="button" class="glass-chip" data-body="2" aria-pressed="false">Athletic</button>
    </div>
   </div>
   <div class="field-group">
@@ -257,7 +270,7 @@
  </div>
 
  <button class="primary" id="enter" type="submit">
-  <span>Play</span>
+  <span>Enter New Town</span>
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>
  </button>
 </form>
@@ -358,10 +371,22 @@
 <div id="toast" role="status"></div><div id="webglError" class="panel hidden"><h2>3D rendering is unavailable</h2><p>Open this game in a WebGL-enabled browser such as Safari or Chrome.</p></div>
 </div>
 <!-- Battle Arena Login Modal & PUBG/BGMI Combat HUD -->
+<dialog id="gameList" class="city-dialog">
+ <form method="dialog"><button aria-label="Close games">×</button></form>
+ <small>NEW TOWN</small><h2>Street games</h2>
+ <section><h3>Boulevard Sprint</h3><p>Race through 9 gates. Each miss costs 3 seconds. Steer with A / D, accelerate with W, brake or reverse with S. Space pulls the handbrake.</p>
+ <div><select id="vehiclePick" aria-label="Race vehicle"><option value="hatchback">GT hatch</option><option value="car">Sedan</option><option value="suv">SUV</option><option value="pickup">Pickup</option><option value="truck">Truck</option><option value="van">Van</option></select><button id="runRace">Start race</button></div></section>
+ <section><h3>Fetch at Garden Walk</h3><p>Time five throws. Tap Throw or Space when the marker hits the green band. Land in the ring for up to 100 points.</p>
+ <div><select id="petPick" aria-label="Play fetch with"><option value="1">Bruno · Dog</option><option value="2">Milo · Cat</option></select><button id="runFetch">Play fetch</button></div></section>
+ <section><h3>Battle Arena</h3><p>Team up or play solo in six neighbourhood zones.</p><button id="playArena">Choose loadout</button></section>
+</dialog>
+<dialog id="trialResult" class="city-dialog"><small>RESULT</small><h2 id="resultName"></h2><p id="resultStats"></p>
+ <form method="dialog"><button id="retryTrial" type="button">Play again</button><button>Free roam</button></form>
+</dialog>
 <section id="arenaLogin" hidden aria-label="Battle Arena Login">
  <div class="ar-card">
   <div class="ar-head">
-   <div><span class="ar-badge">Esports · Combat Zone</span><h2>Battle Arena</h2><p>Log in to enter the tactical gunfight world. Live radar shows all enemies &amp; allies.</p></div>
+   <div><span class="ar-badge">New Town · Solo vs bots</span><h2>Battle Arena</h2><p>Drag to aim · F to fire · R to reload · Q to aim down sights. Use buildings for cover.</p></div>
    <button id="arenaClose" class="ar-close" type="button" aria-label="Close">×</button>
   </div>
   <div class="ar-field">
@@ -369,9 +394,9 @@
    <input id="arenaName" maxlength="16" placeholder="Enter your callsign" autocomplete="off">
   </div>
   <div class="ar-field">
-   <label for="arenaZonePick">Drop Zone (PUBG Random Circle)</label>
+   <label for="arenaZonePick">Drop zone</label>
    <select id="arenaZonePick" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);border-radius:10px;padding:9px 12px;color:#fff;font-size:13.5px;font-weight:600">
-    <option value="random">Random Drop Zone (PUBG Style)</option>
+    <option value="random">Random drop zone</option>
     <option value="market">C-Gate Market &amp; Boulevard</option>
     <option value="pond">Garden Walk &amp; Pond Bridge</option>
     <option value="spriha">Spriha High-Rise Towers</option>
@@ -383,7 +408,7 @@
   <div class="ar-field">
    <label>Match Mode</label>
    <div class="ar-grid">
-    <button type="button" class="ar-opt" data-amode="tdm" aria-pressed="true"><b>Team Deathmatch</b><small>4v4 · Allies vs Enemies</small></button>
+    <button type="button" class="ar-opt" data-amode="tdm" aria-pressed="true"><b>Team Deathmatch</b><small>4 vs 4 · First to 12</small></button>
     <button type="button" class="ar-opt" data-amode="solo" aria-pressed="false"><b>Solo Free-For-All</b><small>8 fighters · Last standing</small></button>
    </div>
   </div>
@@ -392,7 +417,7 @@
    <div class="ar-grid">
     <button type="button" class="ar-opt" data-awep="0" aria-pressed="true"><b>M416</b><small>Balanced AR · 30 mag</small></button>
     <button type="button" class="ar-opt" data-awep="1" aria-pressed="false"><b>AKM</b><small>Heavy AR · 25 mag</small></button>
-    <button type="button" class="ar-opt" data-awep="2" aria-pressed="false"><b>AWM</b><small>Sniper · 95 DMG</small></button>
+    <button type="button" class="ar-opt" data-awep="2" aria-pressed="false"><b>AWM</b><small>Sniper · 98 DMG</small></button>
     <button type="button" class="ar-opt" data-awep="3" aria-pressed="false"><b>S12K</b><small>Shotgun · Spread</small></button>
    </div>
   </div>
@@ -400,10 +425,11 @@
  </div>
 </section>
 <section id="arenaHud" hidden aria-label="Arena Combat HUD">
- <div id="arenaScope" hidden></div>
+ <div id="arImpact"></div><div id="arenaScope" hidden></div>
  <div id="arenaCross"></div>
  <div id="arenaFeed"></div>
  <div class="ar-top">
+  <div class="ar-stat" id="arTeam"><strong id="arTally"></strong></div><div class="ar-stat" id="arTimer"></div>
   <div class="ar-stat enemies">Enemies <strong id="arEnemies">4</strong></div>
   <div class="ar-stat kills">Kills <strong id="arKills">0</strong></div>
   <div class="ar-stat zone">Zone <strong id="arZone">46m</strong></div>

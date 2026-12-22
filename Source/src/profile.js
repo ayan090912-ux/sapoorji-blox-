@@ -18,7 +18,7 @@ const quickSpawns=[
 ];
 
 export function readProfile(){
- let p={gender:'',style:0,tone:1,name:'',color:outfitColors[0],hairColor:0,pantColor:0,shoeColor:0,eyewear:0,mood:0,body:0,outfit:0,bag:1};
+ let p={gender:'',pet:0,style:0,tone:1,name:'',color:outfitColors[0],hairColor:0,pantColor:0,shoeColor:0,eyewear:0,mood:0,body:0,outfit:0,bag:0};
  try{
   const saved=JSON.parse(localStorage.getItem('nhood.look')||'{}');
   p.name=clean(localStorage.getItem('nhood.nickname')||'');
@@ -26,6 +26,7 @@ export function readProfile(){
   const col=localStorage.getItem('nhood.outfit');
   if(outfitColors.includes(col))p.color=col;
   if(Object.hasOwn(presets,saved.gender))p.gender=saved.gender;
+  if([0,1,2].includes(saved.pet))p.pet=saved.pet;
   if(styles[saved.style]!==undefined)p.style=saved.style;
   if(skinTones[saved.tone])p.tone=saved.tone;
   if(hairColors[saved.hairColor])p.hairColor=saved.hairColor;
@@ -44,7 +45,7 @@ function save(p){
   localStorage.setItem('nhood.nickname',p.name);
   localStorage.setItem('nhood.outfit',p.color);
   localStorage.setItem('nhood.look',JSON.stringify({
-   gender:p.gender,style:p.style,tone:p.tone,
+   gender:p.gender,pet:p.pet,style:p.style,tone:p.tone,
    hairColor:p.hairColor,pantColor:p.pantColor,shoeColor:p.shoeColor,
    eyewear:p.eyewear,mood:p.mood,body:p.body,outfit:p.outfit,bag:p.bag
   }));
@@ -79,7 +80,39 @@ export function profileForm(p,avatar,enter,apply,onChange){
  if(!p.gender)p.gender='male';
  form.elements.gender.value=p.gender;
  let edit={...p};
- const ping=()=>onChange?.(p);
+ // Save complete choices, including shuffled looks, as a single undo step.
+ const undo=$('undoLook'),history=[];
+ let previous={...p};
+ const ping=()=>{
+  if(JSON.stringify(previous)!==JSON.stringify(p)){
+   history.push(previous);if(history.length>32)history.shift();
+   previous={...p};undo.disabled=false;
+  }
+  onChange?.(p);
+ };
+ undo.onclick=()=>{
+  if(!history.length)return;
+  Object.assign(p,history.pop());previous={...p};undo.disabled=!history.length;
+  form.elements.gender.value=p.gender;show();onChange?.(p);
+ };
+ const looks=[
+  ['Harbour',0,0,0,0,0,0,1],['Monsoon',1,2,3,0,2,3,0],
+  ['Courier',2,1,4,2,1,0,2],['After hours',7,5,2,0,4,1,1],
+  ['Courtside',5,4,4,0,1,2,2],['Orchid',3,3,0,3,4,0,0]
+ ];
+ const starters=looks.map(([label,style,c,outfit,bag,pantColor,shoeColor,body])=>{
+  const btn=document.createElement('button');btn.type='button';
+  const look={style,color:outfitColors[c],outfit,bag,pantColor,shoeColor,body,eyewear:0};
+  const icon=document.createElement('i');
+  for(const shade of [look.color,pantColors[pantColor],shoeColors[shoeColor]]){
+   const dot=document.createElement('i');dot.style.background=shade;icon.append(dot);
+  }
+  btn.append(icon,label);btn.onclick=()=>{Object.assign(p,look);show();ping()};
+  $('starterLooks').append(btn);
+  return ()=>btn.setAttribute('aria-pressed',String(Object.keys(look).every(k=>look[k]===p[k])));
+ });
+ const pets=[...form.querySelectorAll('[data-pet]')];
+ pets.forEach(b=>b.onclick=()=>{p.pet=Number(b.dataset.pet);show();ping()});
 
  const skin=palette('skin','Skin tone',skinTones,tones,i=>{p.tone=i;show();ping()});
  const colors=palette('shirts','Jacket',outfitColors,names,i=>{p.color=outfitColors[i];show();ping()});
@@ -103,6 +136,9 @@ export function profileForm(p,avatar,enter,apply,onChange){
  };
 
  function show(){
+  starters.forEach(sync=>sync());
+  pets.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===p.pet)));
+  $('petName').textContent=['Solo','Bruno','Milo'][p.pet];
   const outfitIndex=Math.max(0,outfitColors.indexOf(p.color));
   avatar.dress(p.color,p.style,skinTones[p.tone],profileExtras(p));
   $('hair').value=p.style;
@@ -183,6 +219,7 @@ export function profileForm(p,avatar,enter,apply,onChange){
   $('nickname').value=pickName();$('nickname').setCustomValidity('');syncName();ping();
  };
  if($('randomizeLook'))$('randomizeLook').onclick=()=>{
+  p.body=Math.floor(Math.random()*bodyStyles.length);p.outfit=Math.floor(Math.random()*outfitStyles.length);p.bag=Math.floor(Math.random()*bagStyles.length);
   const gKeys=Object.keys(presets);
   p.gender=gKeys[Math.floor(Math.random()*gKeys.length)];
   form.elements.gender.value=p.gender;

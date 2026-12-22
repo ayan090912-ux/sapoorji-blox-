@@ -1,0 +1,23 @@
+# Shukhobrishti · New Town
+
+[Download the standalone game](https://github.com/ayan090912-ux/sapoorji-blox-/raw/refs/heads/main/Play.html). Save **Play.html** and open it in Chrome with hardware acceleration enabled. The standalone file includes the game assets and works offline.
+
+Start with a look, enter a display name, and choose **Enter New Town**. Open **Games** in the top bar to play.
+
+| Game | How to play |
+| --- | --- |
+| Boulevard Sprint | Pick one of six vehicles. Clear nine gates in under 100 seconds. Each miss adds three seconds. Use W to accelerate, A and D to steer, S to brake or reverse and Space for the handbrake. Touch players can use the movement stick. E parks the vehicle and ends a run. |
+| Fetch at Garden Walk | Pick Bruno or Milo. Press Space or tap Throw as the pointer passes through the green band. Aim for the centre of the ring. Five throws can earn 500 points. |
+| Battle Arena | Play 4 vs 4 or solo against bots in six locations. The first team to 12 points wins, or the team ahead after three minutes. Solo ends when one fighter remains or time expires. Drag to aim. F or Enter fires, Q aims down sights and R reloads. Pick the football field for cargo barriers. |
+
+You can rotate the character by dragging, switch lighting, undo changes, and preview your companion. Face and Hair open in close-up. Your look and personal bests are stored in this browser. In town, press E near a pet to follow or stay. Use the settings panel to enable ambient sound and engine audio.
+
+[Neighbourhood controls, addresses and plans](Source/README.md) · [Roblox Studio edition](Roblox/ROBLOX-STUDIO-README.md)
+
+The street games and character studio are part of the Three.js browser edition. The separate Roblox place has its own scripts.
+
+## Development
+
+From the Source directory with Node 24, install dependencies with `npm ci`. Run `npm run dev` for development or `node build-offline.mjs` to regenerate the standalone game in the parent directory. Run `node tests/street-games.mjs` to check gate crossings, acceleration and braking, model geometry, both companions, retries and field cover.
+
+The game uses original procedural meshes. The [Three.js game workflow](https://github.com/jammyfu/open-game-skills/blob/main/skills/engines/threejs/SKILL.md) informed animation timing and cleanup. The field uses [instanced geometry](https://threejs.org/docs/pages/InstancedMesh.html) for repeated panels. Pets slow near their goals using [arrival steering](https://www.red3d.com/cwr/steer/Arrival.html).

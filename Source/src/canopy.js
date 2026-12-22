@@ -84,11 +84,13 @@ export function canopy(scene,trees,mobile,borders){
   s.vertexShader='varying vec2 barkUV;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nbarkUV=uv;');
   s.fragmentShader='varying vec2 barkUV;\n'+s.fragmentShader.replace('#include <color_fragment>',`
    #include <color_fragment>
-   float ridge=barkUV.x*103.+.85*sin(barkUV.y*16.);
+   float ridge=barkUV.x*103.+.85*sin(barkUV.y*16.)+1.05*cos(27.*barkUV.x+barkUV.y*5.);
+   float fleck=sin(233.*barkUV.x+sin(barkUV.y*97.))*cos(87.*barkUV.y+ridge);
+   diffuseColor.rgb*=mix(vec3(.65,.63,.54),vec3(1.1,1.02,.91),smoothstep(.0,.67,barkUV.y))+.09*fleck;
    diffuseColor.rgb*=.83+.14*sin(ridge)+.087*sin(3.44*ridge+.58*cos(barkUV.y*27.));
   `)
  };
- const branch=pool('Bark',new T.CylinderGeometry(.58,1,1,7,1,true),mat,mobile?1100:2350);
+ const branch=pool('Bark',new T.CylinderGeometry(.58,1,1,10,1,true),mat,mobile?1100:2350);
  const sheet=new T.PlaneGeometry(1,1,2,1);
  for(let i=0;i<6;i++)sheet.attributes.position.setZ(i,i%3===1?.093:-.045);
  sheet.computeVertexNormals();
@@ -146,7 +148,12 @@ export function canopy(scene,trees,mobile,borders){
    const a=theta+k*2.4+.69*r(),f=k/(n-1),L=(1.01-f*.67)*(.64+r()*.42)*radius;
    const tip=new T.Vector3(fork.x+Math.cos(a)*L,fork.y+(height-fork.y)*(.35+.65*f)+.61*s*r(),fork.z+Math.sin(a)*L);
    const bend=fork.clone().lerp(tip,.51);bend.y-=s*.32;bend.x+=Math.cos(a+.7)*.20;
-   if(close){limb(fork,bend,girth*(.45+.14*f));limb(bend,tip,girth*.31)}
+   if(close){limb(fork,bend,girth*(.45+.14*f));limb(bend,tip,girth*.31);
+    if(k%2===0&&p.r<18**2){
+     const spur=tip.clone().lerp(bend,.56);
+     spur.y+=s*.39;spur.x+=Math.cos(a+1.2)*s*.49;spur.z+=Math.sin(a+1.2)*s*.49;
+     limb(bend,spur,girth*.18)
+    }}
    else if(mid)limb(fork,tip,girth*.39);
    const N=close?(mobile?5:8):mid?4:2;
    for(let j=0;j<8;j++){
@@ -155,8 +162,8 @@ export function canopy(scene,trees,mobile,borders){
     const m=radius*(close?.88:mid?1.12:1.32)*sz;
     dummy.position.set(tip.x+R*Math.cos(dir),tip.y+(rise-.46)*s*1.47,tip.z+R*Math.sin(dir));
     dummy.rotation.set(.46*Math.sin(dir)+.22,az,.76*Math.cos(dir),'YXZ');dummy.scale.set(m,m*(kind===0?1.18:.95),m);
-    const tint=(.57+.47*f+.31*br)*(.73+tone*.49);
-    place(canopy,color.setRGB((.74+tone*.37)*tint,tint,(.67+.45*rise)*tint))
+    const tint=(.46+.62*f+.34*br)*(.73+tone*.49);
+    place(canopy,color.setRGB((.62+tone*.36+(kind===1?.26:0))*tint,tint,(.55+.52*rise+(kind===0?.33:0))*tint))
    }
   }
  }

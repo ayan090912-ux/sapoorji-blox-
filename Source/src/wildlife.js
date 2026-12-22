@@ -21,7 +21,21 @@ const mat=(c,r=.68,emissive=null,ei=0)=>{
  }
  return _mCache.get(k);
 };
-const sphereGeo=new T.SphereGeometry(.5,10,8);
+const sphereGeo=new T.SphereGeometry(.5,14,10);
+const pawsShadow=new T.CircleGeometry(1,20);
+const soft=new T.MeshBasicMaterial({color:'#251d1a',transparent:true,opacity:.23,depthWrite:false});
+const tails=new Map();
+function plumage(tail,cat,color,accent){
+ const curve=new T.CatmullRomCurve3((cat?[[0,0,0],[0,.09,-.065],[.026,.29,-.105],[.055,.41,-.064],[.048,.425,.01]]:[[0,0,0],[0,.105,-.14],[0,.255,-.215],[0,.35,-.14],[0,.32,-.057]]).map(a=>new T.Vector3(...a)));
+ if(!tails.has(cat))tails.set(cat,new T.TubeGeometry(curve,14,cat?.023:.036,8,false));
+ addPart(tail,tails.get(cat),color,0,0,0);
+ const tip=curve.getPoint(1),d=cat?.054:.083;
+ addPart(tail,sphereGeo,accent,tip.x,tip.y,tip.z,d,d,d);
+}
+function contact(root,cat){
+ const shade=new T.Mesh(pawsShadow,soft);shade.rotation.x=-Math.PI/2;
+ shade.scale.set(cat?.152:.22,cat?.317:.49,1);shade.position.y=.015;root.add(shade);
+}
 const coneGeo=new T.ConeGeometry(.5,1,6);
 const cylGeo=new T.CylinderGeometry(.5,.5,1,8);
 
@@ -41,33 +55,35 @@ function makeDog(color='#d49b5a',accent='#f2e6d5'){
  // Organic multi-segment Indian Indie dog anatomy (tapered chest, waist, haunches)
  addPart(body,sphereGeo,color,0,.46,.16,.38,.36,.44); // chest/shoulders
  addPart(body,sphereGeo,color,0,.43,-.14,.32,.30,.46); // arched loin
- addBox(body,accent,0,.36,.16,.24,.18,.34,.08); // pale belly/chest fur
+ addPart(body,sphereGeo,accent,0,.405,.272,.296,.304,.282); // pale belly/chest fur
  // Tapered neck leading smoothly to head
  addBox(body,color,0,.56,.34,.22,.24,.22,.08,-.38,0,0);
  const head=new T.Group();head.position.set(0,.66,.46);body.add(head);
  addPart(head,sphereGeo,color,0,.04,0,.28,.26,.30); // cranium
- addBox(head,accent,0,-.03,.17,.14,.11,.20,.05); // natural muzzle
+ addPart(head,sphereGeo,accent,0,-.026,.152,.169,.128,.246); // natural muzzle
  addPart(head,sphereGeo,'#18181b',0,.01,.27,.072,.058,.06); // wet dark nose
  addBox(head,'#d95c68',0,-.08,.19,.07,.04,.10,.02,.25); // tiny happy tongue
  for(const s of [-1,1]){
-  addPart(head,sphereGeo,'#141418',s*.085,.08,.13,.046,.05,.04);
-  addPart(head,sphereGeo,'#ffffff',s*.09,.095,.155,.016,.016,.012); // eye catchlight
+  addPart(head,sphereGeo,accent,s*.078,.121,.096,.069,.028,.031);
+  addPart(head,sphereGeo,'#482819',s*.073,.072,.113,.058,.06,.039);
+  addPart(head,sphereGeo,'#141418',s*.073,.072,.13,.042,.046,.028);
+  addPart(head,sphereGeo,'#ffffff',s*.082,.085,.143,.016,.016,.012); // eye catchlight
   // Soft rounded folded Indie ears
   addPart(head,sphereGeo,'#5e3e24',s*.15,.08,-.02,.08,.18,.12,.15,0,s*.32);
  }
  // Curved natural collar with tiny brass ID tag
- addBox(body,'#c93832',0,.52,.32,.26,.06,.24,.025);
- addPart(body,sphereGeo,'#f0c250',0,.44,.40,.065,.065,.03);
+ addPart(body,cylGeo,'#08787d',0,.57,.355,.292,.067,.273,.5);
+ addPart(body,sphereGeo,'#f0c250',0,.468,.435,.072,.072,.032);
  // Curved feathered Indie tail
  const tail=new T.Group();tail.position.set(0,.50,-.38);body.add(tail);
- addBox(tail,color,0,.14,-.10,.065,.28,.065,.03,-.52,0,0);
- addPart(tail,sphereGeo,accent,0,.28,-.19,.08,.16,.08,-.8);
+ plumage(tail,false,color,accent);contact(g,false);
  // 4 articulated tapered legs + paws
  const legs=[];
  for(const [lx,lz,rear] of [[-.11,.24,false],[.11,.24,false],[-.11,-.25,true],[.11,-.25,true]]){
   const leg=new T.Group();leg.position.set(lx,.36,lz);body.add(leg);
   if(rear)addPart(leg,sphereGeo,color,0,-.06,0,.13,.22,.16); // muscular thigh
-  addBox(leg,color,0,-.18,0,.082,.30,.082,.03);
+  addPart(leg,sphereGeo,color,0,-.079,.019,.126,.248,.132,-.18);
+  addPart(leg,sphereGeo,color,0,-.23,0,.076,.233,.084,.11);
   addPart(leg,sphereGeo,accent,0,-.33,.03,.098,.065,.13); // soft paw
   legs.push(leg);
  }
@@ -85,6 +101,8 @@ function makeCat(color='#e68a3e',accent='#fff5e6'){
  addPart(head,sphereGeo,accent,0,-.02,.10,.12,.08,.09); // cheek puffs
  addPart(head,sphereGeo,'#f09da6',0,.0,.14,.042,.032,.035); // pink nose
  for(const s of [-1,1]){
+  addPart(head,sphereGeo,'#ffffff',s*.054,.052,.12,.009,.012,.008);
+  for(let i=0;i<3;i++)addPart(body,sphereGeo,'#67422e',s*.089,.355,-.115+i*.09,.039,.107,.026,0,0,s*.38);
   addPart(head,sphereGeo,'#2f7a44',s*.06,.045,.09,.042,.048,.03);
   addPart(head,sphereGeo,'#141418',s*.06,.045,.11,.02,.035,.015); // vertical pupil
   addPart(head,coneGeo,color,s*.08,.13,0,.075,.11,.065,0,0,-s*.12); // ears
@@ -94,8 +112,7 @@ function makeCat(color='#e68a3e',accent='#fff5e6'){
  }
  // Graceful S-curved cat tail
  const tail=new T.Group();tail.position.set(0,.34,-.25);body.add(tail);
- addBox(tail,color,0,.15,-.07,.048,.28,.048,.02,-.38,0,0);
- addBox(tail,accent,0,.30,-.11,.044,.14,.044,.02,.18,0,0);
+ plumage(tail,true,color,accent);contact(g,true);
  const legs=[];
  for(const [lx,lz] of [[-.07,.16],[.07,.16],[-.07,-.16],[.07,-.16]]){
   const leg=new T.Group();leg.position.set(lx,.22,lz);body.add(leg);
@@ -217,7 +234,7 @@ function makeHeart(){
  g.add(a,b,c);g.visible=false;return g;
 }
 
-export function wildlife(scene,world){
+export function wildlife(scene,world,clear=()=>true){
  const dogs=[],cats=[],cows=[],goats=[],rabbits=[],squirrels=[],ducks=[],fish=[],groundBirds=[],skyBirds=[],butterflies=[],fireflies=[],peacocks=[];
  const petPoints=[];
  const hearts=[];
@@ -357,49 +374,74 @@ export function wildlife(scene,world){
   fireflies.push({mesh:m,hx,hz,phase:i*.9});
  }
 
+ const pets=[...dogs,...cats];
+ function call(index,p){
+  if(!index)return null;
+  const a=index===2?cats[0]:dogs[0];
+  a.follow=true;a.stay=false;a.happyUntil=0;
+  placeBeside(a,p);return a;
+ }
+ function placeBeside(a,p){
+  for(let i=0;i<12;i++){
+   const angle=i*Math.PI/6+Math.PI*.44;
+   const x=p.x+Math.sin(angle)*1.49,z=p.z+Math.cos(angle)*1.49;
+   if(clear(x,z)){a.x=x;a.z=z;a.angle=angle+Math.PI;return}
+  }
+  a.x=p.x;a.z=p.z;
+ }
  function pet(animal){
   if(!animal)return '';
   animal.happyUntil=performance.now()+3500;
   animal.heartT=1;
   animal.follow=!animal.follow;
+  animal.stay=!animal.follow;
   return animal.follow
    ? `❤ You petted ${animal.name}! ${animal.name} is now following you.`
    : `❤ You petted ${animal.name}. ${animal.name} will stay here.`;
  }
 
- function tick(p,t,dt,phase){
+ function tick(p,t,dt,phase,car=false){
   const now=performance.now(),day=phase!=='night',dusk=phase==='evening'||phase==='night';
 
   // Update Street Dogs & Cats (wander, sit, wag tail, jump happily & follow player!)
-  for(const a of [...dogs,...cats]){
+  for(const a of pets){
    const dx=p.x-a.x,dz=p.z-a.z,dist=Math.hypot(dx,dz);
-   const happy=now<a.happyUntil;
-   let moving=false;
-
-   if(a.follow&&dist>2.6){
-    const spd=a.kind==='dog'?Math.min(11,3.2+dist*.35):Math.min(9,2.8+dist*.3);
-    const step=Math.min(dist-2.2,dt*spd);
-    a.x+=(dx/dist)*step;a.z+=(dz/dist)*step;
-    a.angle=Math.atan2(dx,dz);moving=true;
-   }else if(!a.follow){
-    a.wait-=dt;
-    if(a.wait<=0){
-     const ang=Math.random()*6.28,rad=2+Math.random()*6;
-     a.tx=a.homeX+Math.cos(ang)*rad;a.tz=a.homeZ+Math.sin(ang)*rad;
-     a.wait=3+Math.random()*4;
-    }
-    const wx=a.tx-a.x,wz=a.tz-a.z,wd=Math.hypot(wx,wz);
-    if(wd>.35&&!happy){
-     const spd=a.kind==='dog'?1.9:1.4;
-     a.x+=(wx/wd)*Math.min(wd,dt*spd);a.z+=(wz/wd)*Math.min(wd,dt*spd);
-     a.angle=Math.atan2(wx,wz);moving=true;
-    }
+   if(a.follow&&car){
+    a.root.visible=a.heart.visible=false;a.riding=true;continue;
    }
-   a.root.position.set(a.x,.06+(happy?Math.abs(Math.sin(t*11))*.22:0),a.z);
-   a.root.rotation.y=a.angle;
-   // Leg walk cycle
-   a.legs.forEach((leg,idx)=>{
-    leg.rotation.x=moving?Math.sin(t*(a.kind==='dog'?11:13)+idx*Math.PI)*.55:0;
+   if(a.riding){a.riding=false;placeBeside(a,p)}
+   a.root.visible=dist<88;
+   if(!a.root.visible&&!a.follow){a.heart.visible=false;continue}
+   if(a.follow&&!a.fetchTo&&(dist>28||a.stuck>1.65)){placeBeside(a,p);a.root.visible=true;a.stuck=0}
+   const happy=now<a.happyUntil,cat=a.kind==='cat';
+   if(!a.follow&&!a.stay&&(a.wait-=dt)<=0){
+    const ang=Math.random()*6.28,rad=2+Math.random()*6;
+    a.tx=a.homeX+Math.cos(ang)*rad;a.tz=a.homeZ+Math.sin(ang)*rad;a.wait=3+Math.random()*4;
+   }
+   const goal=a.fetchTo||(a.follow?p:{x:a.tx,z:a.tz});
+   const gap=Math.hypot(goal.x-a.x,goal.z-a.z);
+   const stop=a.fetchTo?.21:a.follow?1.65:.35;
+   const cruise=a.fetchTo?7.8:a.follow?Math.min(11,2.6+gap*.53):cat?1.4:1.9;
+   const speed=Math.min(cruise,Math.max(.28,(gap-stop)*6));
+   let moving=false;
+   if(!a.stay&&gap>stop+.02&&(!happy||a.follow)){
+    const step=Math.min(gap-stop,dt*speed);
+    const angle=Math.atan2(goal.x-a.x,goal.z-a.z);
+    for(const offset of [0,.74,-.74,1.46,-1.46]){
+     const dir=angle+offset,x=a.x+Math.sin(dir)*step,z=a.z+Math.cos(dir)*step;
+     if(!clear(x,z))continue;
+     a.x=x;a.z=z;moving=true;
+     a.angle+=Math.atan2(Math.sin(dir-a.angle),Math.cos(dir-a.angle))*(1-Math.exp(-14*dt));
+     a.stride=(a.stride||0)+step*(cat?7.8:5.75);break;
+    }
+    a.stuck=moving?0:(a.stuck||0)+dt;
+   }
+   a.root.position.set(a.x,.122,a.z);a.root.rotation.y=a.angle;
+   a.body.position.y=happy?Math.abs(Math.sin(t*9))*.106:moving?.024*Math.abs(Math.sin(a.stride)):0;
+   a.legs.forEach((leg,i)=>{
+    const phase=(a.stride||0)+(i===1||i===2?Math.PI:0);
+    leg.rotation.x=moving?Math.sin(phase)*.61:0;
+    leg.position.y=(cat?.22:.36)+(moving?Math.max(0,Math.cos(phase))*.046:0);
    });
    // Gentle breathing chest pulse + head turn toward player when close!
    a.body.scale.y=1+Math.sin(t*2.6+a.homeX)*.025;
@@ -515,5 +557,5 @@ export function wildlife(scene,world){
   }
  }
 
- return {dogs,cats,cows,goats,rabbits,squirrels,ducks,fish,peacocks,pet,tick};
+ return {dogs,cats,cows,goats,rabbits,squirrels,ducks,fish,peacocks,pet,tick,call};
 }

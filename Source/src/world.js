@@ -281,7 +281,12 @@ export function canMove(x,z,obstacles,r=.65){
  if(x<20||x>1340||z<24||z>1070)return false;
  let inside=false;for(let i=0,j=outline.length-1;i<outline.length;j=i++){let [a,b]=outline[i],[c,d]=outline[j];if((b>z)!=(d>z)&&x<(c-a)*(z-b)/(d-b)+a)inside=!inside}
  if(!inside)return false;
- return !nearby(obstacles,x,z).some(o=>{let dx=x-o.x,dz=z-o.z;if(Math.abs(dx)>o.w+o.d+r||Math.abs(dz)>o.d+o.w+r)return false;
+ return !occupied(x,z,obstacles,r,false);
+}
+function occupied(x,z,obstacles,r,ray){
+ return nearby(obstacles,x,z).some(o=>{
+ if(ray&&o.water)return false;
+ let dx=x-o.x,dz=z-o.z;if(Math.abs(dx)>o.w+o.d+r||Math.abs(dz)>o.d+o.w+r)return false;
  if(o.water)return Math.abs(x-711)>1.95&&((x-711)/9.45)**2+((z-596)/6.96)**2>1&&(dx/27)**2+(dz/12)**2<1;
  let a=o.a||0,c=Math.cos(a),s=Math.sin(a),u=Math.abs(dx*c+dz*s),v=Math.abs(dz*c-dx*s);
  if(o.tower){
@@ -291,4 +296,13 @@ export function canMove(x,z,obstacles,r=.65){
    return Math.abs(v-(o.d/2-.5))<.38+r&&Math.abs(u-step*Math.min(2,Math.round(u/step)))<.38+r;
  }
  return u<o.w/2+r&&v<o.d/2+r})
+}
+
+// Share the spatial grid, including the open stilt level, for both teams.
+// Sample closer than the thinnest column. Water never stops a shot.
+export function clearRange(obstacles,x,z,dx,dz,max){
+ for(let d=.15;d<max;d+=.28){
+  if(occupied(x+d*dx,z+d*dz,obstacles,.085,true))return d;
+ }
+ return max;
 }

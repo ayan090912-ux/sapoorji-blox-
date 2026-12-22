@@ -1,6 +1,6 @@
 import * as T from 'three';
 export function atmosphere(scene,coarse,software){
- let ctx,volume,nextBird=0,raining=false;
+ let engine,engineGain,ctx,volume,nextBird=0,raining=false;
  const rain=document.createElement('canvas');
  rain.style.cssText='position:absolute;inset:0;pointer-events:none;width:100%;height:100%';
  document.getElementById('world').after(rain);
@@ -18,7 +18,10 @@ export function atmosphere(scene,coarse,software){
    o.material.color.set('#637485');o.material.roughness=1;o.material.metalness=0
   }
   if(sound==='on'&&!ctx&&window.AudioContext){
-   ctx=new AudioContext();volume=ctx.createGain();volume.gain.value=0;volume.connect(ctx.destination);
+   ctx=new AudioContext();
+   engine=ctx.createOscillator();engine.type='triangle';
+   engineGain=ctx.createGain();engineGain.gain.value=0;
+   engine.connect(engineGain).connect(ctx.destination);engine.start();volume=ctx.createGain();volume.gain.value=0;volume.connect(ctx.destination);
    const buf=ctx.createBuffer(1,ctx.sampleRate*4,ctx.sampleRate),raw=buf.getChannelData(0);
    for(let i=0;i<raw.length;i++)raw[i]=2*Math.random()-1;
    const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter();src.buffer=buf;src.loop=true;filter.type='lowpass';filter.frequency.value=390;
@@ -27,6 +30,12 @@ export function atmosphere(scene,coarse,software){
   if(ctx){
    if(sound==='on')ctx.resume();else ctx.suspend()
   }
+ }
+ function motor(speed,on){
+  if(!ctx)return;
+  const gear=Math.min(4,Math.floor(speed/7.4)),rpm=speed-gear*5.5;
+  engine.frequency.setTargetAtTime(46+rpm*6.25,ctx.currentTime,.12);
+  engineGain.gain.setTargetAtTime(on?.043+speed*.0016:0,ctx.currentTime,.075);
  }
  function tick(p,t,phase){
   if(scene.userData.wind)scene.userData.wind.value=t;
@@ -52,5 +61,5 @@ export function atmosphere(scene,coarse,software){
    }
   }
  }
- return {change,tick}
+ return {motor,change,tick}
 }

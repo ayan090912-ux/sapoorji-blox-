@@ -442,3 +442,35 @@
   color: #14171c;
   border-color: #ffd778;
 }
+#arenaLogin .ar-card{max-height:calc(100dvh - 32px);overflow:auto;touch-action:pan-y;border-radius:24px;border-color:#ffffff29;background:linear-gradient(145deg,#282d3d,#10121b)}
+#arenaLogin .ar-enter{background:#ffc395;color:#211a1c;border-radius:12px}
+#arenaLogin .ar-opt[aria-pressed=true]{border-color:#ffbc89;background:#ffb67a20}
+#arImpact{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 42%,#ed423d);opacity:0}
+#arTeam[hidden]{display:none}
+#arTally{color:#9eeaff}
+.ar-top{white-space:nowrap}
+@media(max-width:850px){
+ #arenaHud .ar-top{left:8px;transform:none;right:8px;flex-wrap:wrap;gap:4px}
+ #arenaHud .ar-stat{padding:5px 7px;font-size:11px}
+ #arenaHud .ar-stat.zone{display:none}
+ #arenaHud .ar-radar-wrap{top:74px}
+ #arenaFeed{top:74px;max-width:54%}
+}
+@media(max-width:1180px){#arenaFeed{top:64px}}
+@media(max-width:960px){
+ #arenaHud .ar-bottom{bottom:max(144px,calc(env(safe-area-inset-bottom) + 125px));pointer-events:none}
+ #arenaHud .ar-weps{pointer-events:auto}
+ #arenaHud .ar-touch-fire{display:grid;grid-template-columns:repeat(2,60px);align-items:center;justify-items:center;gap:5px}
+ #arenaHud .ar-touch-btn{height:48px;width:48px}
+ #arenaHud .ar-touch-btn.fire{height:60px;width:60px}
+ #arenaHud .ar-hp-wrap{width:min(246px,84vw)}
+ #arenaHud .ar-stick{width:98px;height:98px}
+ #arenaFeed .ar-kill:nth-child(n+3){display:none}
+}
+@media(max-width:960px) and (max-height:510px){
+ #arenaHud .ar-bottom{bottom:14px}
+ #arenaHud .ar-hp-wrap{width:192px}
+ #arenaHud .ar-weps{display:none}
+ #arenaHud .ar-radar-wrap{height:88px;width:88px;top:45px}
+ #arenaHud .ar-radar-leg{display:none}
+}

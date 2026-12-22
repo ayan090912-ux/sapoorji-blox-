@@ -3,14 +3,15 @@ import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {atBuilding} from './garden.js';
 import {isEnclosed,isTwoWheeler} from './vehicles.js';
-import {robloxFaceTexture,makeNameplate} from './roblox.js';
+import {contour,portrait} from './tailoring.js';
+import {makeNameplate} from './roblox.js';
 import {makeGroceryBag} from './sanitation.js';
 
 // Gender selects a starting look on this device. Only appearance crosses the network.
 export const presets={male:0,female:1,other:2};
 export const skinTones=['#f3c59f','#dc9b70','#b87552','#834a35','#563124'];
 export const styles=['Short','Ponytail','Cap','Bob','Spiky','Curls','Helmet Lv.3','Headphones','Beanie'];
-export const bodyStyles=['BGMI Tactical','Roblox R15','GTA 5 Smooth'];
+export const bodyStyles=['Classic','Compact','Athletic'];
 export const outfitStyles=['Hoodie','Tactical Vest','T-Shirt','Kurta','Tracksuit'];
 export const bagStyles=['None','School Bag','Lv.2 Pack','Tote Bag'];
 export const hairColors=['#241a1d','#101014','#5a3624','#8c3b28','#c9974c','#a9b0b8'];
@@ -162,7 +163,7 @@ function getClips(){
 
 export function makeAvatar(scene,color='#3b7fca',skin=skinTones[1],style=0){
  const root=new THREE.Group(),body=new THREE.Group();root.add(body);scene.add(root);
- // Clean studio-grade SmoothPlastic materials (Roblox R15 polish)
+
  const paint=(c,r=.38,m=.05)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
  const shirt=paint(color,.40,.04),skinM=paint(skin,.42,.02),hair=paint(hairColors[0],.50,.03),fringe=paint(hairColors[0],.46,.03),
    pants=paint(pantColors[0],.46,.03),shoeM=paint(shoeColors[0],.38,.05),ink=paint('#141418',.3),
@@ -172,7 +173,7 @@ export function makeAvatar(scene,color='#3b7fca',skin=skinTones[1],style=0){
    lensGlass=new THREE.MeshStandardMaterial({color:'#c8e6ff',roughness:.08,metalness:.25,transparent:true,opacity:.28}),
    lensShade=new THREE.MeshStandardMaterial({color:'#0c1117',roughness:.08,metalness:.8});
 
- const sphere=new THREE.SphereGeometry(.5,16,12),cube=new THREE.BoxGeometry(1,1,1),torus=new THREE.TorusGeometry(.5,.08,8,18);
+ const sphere=new THREE.SphereGeometry(.5,20,14),cube=new THREE.BoxGeometry(1,1,1),torus=new THREE.TorusGeometry(.5,.08,8,18);
  const cyl=new THREE.CylinderGeometry(.5,.5,1,24);
  function mesh(g,m,p,s,parent){const o=new THREE.Mesh(g,m);o.position.set(...p);o.scale.set(...s);parent.add(o);o.castShadow=false;return o;}
  const round=(m,p,s,parent)=>mesh(sphere,m,p,s,parent);
@@ -183,53 +184,49 @@ export function makeAvatar(scene,color='#3b7fca',skin=skinTones[1],style=0){
   o.position.set(...p);parent.add(o);o.castShadow=false;return o;
  };
 
- // Smooth beveled Roblox-style head LatheGeometry
- function robloxHeadGeo(){
-  const pts=[];
-  const r=.48,h=.88,b=.17;
-  pts.push(new THREE.Vector2(0,0));
-  for(let i=0;i<=6;i++){
-   const a=-Math.PI/2+(i/6)*(Math.PI/2);
-   pts.push(new THREE.Vector2(r-b+Math.cos(a)*b,b+Math.sin(a)*b));
-  }
-  for(let i=0;i<=6;i++){
-   const a=(i/6)*(Math.PI/2);
-   pts.push(new THREE.Vector2(r-b+Math.cos(a)*b,h-b+Math.sin(a)*b));
-  }
-  pts.push(new THREE.Vector2(0,h));
-  return new THREE.LatheGeometry(pts,26);
- }
 
- // Articulated Joint Hierarchy (THREE.Bone nodes driven by AnimationMixer)
+ 
  const bone=(name,parent,x,y,z)=>{const b=new THREE.Bone();b.name=name;b.position.set(x,y,z);parent.add(b);return b};
  const hips=bone('hips',body,0,1.06,0);
  const spine=bone('spine',hips,0,.04,0);
  const head=bone('head',spine,0,.84,0);
 
- // Realistic human-to-building proportions (~1.67m tall, sleek silhouette)
+ // Scale the rig to match the building entrances.
  body.scale.set(.44,.715,.43);
- head.scale.set(.47,.43,.47);
+ head.scale.set(.55,.368,.59);
 
- // Sleek R15 Torso + Hoodie/Jacket Trim + Backpack with Shoulder Straps
- rPart(shirt,[0,.39,0],[.90,.78,.48],spine,.09,3);
- // Soft bottom hem rib
- rPart(shirt,[0,.05,0],[.86,.10,.46],spine,.04,2);
- // Pelvis / hips block
- rPart(pants,[0,-.02,0],[.86,.22,.46],hips,.07,2);
- // Belt & metallic buckle
- rPart(rubber,[0,.06,0],[.89,.065,.485],hips,.02,1);
- rPart(gold,[0,.06,.245],[.14,.08,.035],hips,.01,1);
- // Neck peg
- mesh(cyl,skinM,[0,.79,0],[.27,.16,.27],spine);
- // Collar & crisp front zipper trim + drawstrings
- rPart(white,[0,.74,.14],[.38,.09,.19],spine,.03,2);
- block(white,[0,.39,.242],[.03,.64,.014],spine);
- rPart(gold,[0,.64,.252],[.05,.065,.022],spine,.01,1);
- // Hoodie drawstrings
- for(const k of [-1,1])block(white,[k*.09,.59,.248],[.018,.18,.016],spine);
- // Chest pocket patch
- rPart(white,[-.24,.51,.242],[.16,.13,.018],spine,.01,1);
-
+ // Fitted outerwear and layered collar.
+ // Filter the weave away outside close portrait views.
+ for(const cloth of [shirt,pants]){
+  cloth.onBeforeCompile=shader=>{
+   shader.vertexShader='varying vec3 localThread;\n'+shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nlocalThread=position;');
+   shader.fragmentShader='varying vec3 localThread;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+    #include <color_fragment>
+    vec2 weave=vec2(localThread.x+localThread.z,localThread.y)*124.;
+    float nearFade=1.-smoothstep(.26,.67,max(fwidth(weave.x),fwidth(weave.y)));
+    diffuseColor.rgb*=1.+nearFade*.086*sin(6.283*weave.x)*sin(6.283*weave.y);
+   `);
+  };
+ }
+ shirt.roughness=.88;pants.roughness=.9;skinM.roughness=.66;
+ contour(spine,shirt,[[.012,.393,.211],[.08,.421,.241],[.16,.396,.213],[.29,.373,.207],[.54,.448,.261],[.65,.493,.245],[.723,.455,.211],[.768,.253,.174],[.775,.199,.151]],24);
+ contour(hips,pants,[[-.16,.332,.168],[-.095,.40,.23],[.034,.397,.216],[.075,.367,.19]]);
+ contour(spine,skinM,[[.71,.173,.15],[.81,.14,.131],[.951,.127,.139]]);
+ const zip=new THREE.Group(),hood=new THREE.Group();spine.add(zip,hood);
+ contour(spine,rubber,[[.738,.217,.188],[.764,.196,.163],[.778,.164,.148]]);
+ round(shirt,[0,.72,-.164],[.769,.235,.405],hood);
+ const seam=(parent,mat,points,r=.008)=>{
+  const path=new THREE.CatmullRomCurve3(points.map(pt=>new THREE.Vector3(...pt)));
+  mesh(new THREE.TubeGeometry(path,10,r,5),mat,[0,0,0],[1,1,1],parent);
+ };
+ seam(zip,rubber,[[0,.05,.24],[0,.28,.213],[0,.55,.267],[0,.65,.251],[0,.73,.193]],.013);
+ rPart(gold,[0,.631,.265],[.035,.064,.021],zip,.009,1);
+ for(const k of [-1,1]){
+  seam(hood,white,[[k*.114,.74,.172],[k*.135,.656,.248],[k*.124,.5,.262]]);
+  seam(zip,rubber,[[k*.17,.136,.201],[k*.237,.216,.175],[k*.30,.285,.131]],.009);
+ }
+ rPart(white,[-.245,.547,.218],[.098,.032,.012],zip,.005,1).rotation.y=-.37;
+ 
  // Stylized everyday & BGMI tactical backpack options
  const bagGroups=bagStyles.map(()=>{const g=new THREE.Group();spine.add(g);return g});
  // 1: School Bag
@@ -238,7 +235,7 @@ export function makeAvatar(scene,color='#3b7fca',skin=skinTones[1],style=0){
  block(gold,[0,.37,-.438],[.15,.03,.02],bagGroups[1]);
  for(const k of [-1,1]){
   rPart(strapM,[k*.28,.56,-.22],[.09,.44,.05],bagGroups[1],.02,1);
-  rPart(strapM,[k*.28,.77,0],[.09,.055,.46],bagGroups[1],.02,1);
+  rPart(strapM,[k*.28,.745,0],[.09,.055,.46],bagGroups[1],.02,1);
   rPart(strapM,[k*.28,.52,.22],[.09,.46,.05],bagGroups[1],.02,1);
  }
  // 2: BGMI Lv.2 Tactical Military Backpack
@@ -249,7 +246,7 @@ export function makeAvatar(scene,color='#3b7fca',skin=skinTones[1],style=0){
  for(const k of [-1,1]){
   rPart(milDark,[k*.34,.36,-.34],[.10,.26,.16],bagGroups[2],.02,1); // side pouches
   rPart(milDark,[k*.28,.56,-.22],[.10,.46,.06],bagGroups[2],.02,1);
-  rPart(milDark,[k*.28,.77,0],[.10,.06,.48],bagGroups[2],.02,1);
+  rPart(milDark,[k*.28,.745,0],[.10,.06,.48],bagGroups[2],.02,1);
   rPart(milDark,[k*.28,.52,.22],[.10,.48,.05],bagGroups[2],.02,1);
  }
  // 3: Casual Canvas Tote Bag (slung on shoulder)
@@ -261,31 +258,15 @@ export function makeAvatar(scene,color='#3b7fca',skin=skinTones[1],style=0){
  for(const k of [-1,0,1])rPart(paint('#2b2f28',.85),[k*.24,.30,.28],[.19,.18,.07],vestGroup,.02,1); // ammo/utility pouches
  for(const k of [-1,1])rPart(paint('#2b2f28',.85),[k*.28,.74,0],[.16,.08,.48],vestGroup,.02,1);
  const kurtaHem=new THREE.Group();spine.add(kurtaHem);
- rPart(shirt,[0,-.12,0],[.92,.44,.50],kurtaHem,.06,2);
+ contour(kurtaHem,shirt,[[-.285,.476,.262],[-.244,.479,.266],[-.109,.45,.265],[.075,.422,.245],[.143,.392,.214]]);
+ contour(kurtaHem,gold,[[-.264,.48,.267],[-.25,.481,.268]]);
+ for(let j=0;j<3;j++)round(gold,[0,.668-.067*j,.256],[.033,.022,.027],kurtaHem);
  const trackStripe=new THREE.Group();spine.add(trackStripe);
- for(const k of [-1,1])block(white,[k*.46,.42,0],[.03,.66,.08],trackStripe);
+ for(const k of [-1,1])seam(trackStripe,white,[[k*.14,.751,.133],[k*.28,.652,.185],[k*.38,.57,.149],[k*.421,.55,.094]],.019);
 
- // Rounded-Bevel Roblox Head
- mesh(robloxHeadGeo(),skinM,[0,.02,0],[1,1,1],head);
-
- // Facial expressions (3 moods): crisp painted Roblox face decal + Node fallback
- const mouthGroups=moods.map((_,i)=>{
-  const g=new THREE.Group();head.add(g);
-  const tex=robloxFaceTexture(i);
-  if(tex){
-   const decal=new THREE.Mesh(
-    new THREE.CylinderGeometry(.488,.488,.58,20,1,true,-Math.PI*.36,Math.PI*.72),
-    new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false})
-   );
-   decal.position.set(0,.44,0);
-   g.add(decal);
-  }else{
-   for(const s of [-1,1])round(ink,[s*.16,.50,.46],[.08,.11,.04],g);
-   block(ink,[0,.29,.47],[.22,.04,.03],g);
-  }
-  return g;
- });
-
+ const face=portrait({head,skinM,hair,ink,white,paint,round});
+ const mouthGroups=face.mouths;
+ 
  // Eyewear & BGMI Face Mask (None / Glasses / Shades / Face Mask)
  const eyeGroups=eyewearStyles.map(()=>{const g=new THREE.Group();head.add(g);return g});
  for(const gi of [1,2]){
@@ -304,25 +285,23 @@ export function makeAvatar(scene,color='#3b7fca',skin=skinTones[1],style=0){
  rPart(paint('#1b1e23',.72),[0,.24,.40],[.66,.32,.30],eyeGroups[3],.08,2);
  for(const s of [-1,1])block(paint('#323740',.6),[s*.22,.24,.54],[.12,.04,.04],eyeGroups[3]);
 
- // Fitted smooth base hair cap
- rPart(hair,[0,.74,-.04],[1.02,.32,.96],head,.11,2);
- rPart(hair,[0,.54,-.28],[.99,.48,.48],head,.10,2);
-
- // 6 Distinct Stylized Hairstyles
+ // Swept crown and sideburns.
+ round(hair,[0,.765,-.036],[.939,.462,1.014],head);
+ round(hair,[0,.542,-.217],[.89,.739,.621],head);
  const looks=styles.map(()=>{const g=new THREE.Group();head.add(g);return g});
- // 0: Tousled Short Crop
- for(let i=-2;i<=2;i++){
-  const x=i*.17;
-  rPart(i%2?fringe:hair,[x,.86-.024*i*i,.25-.02*i*i],[.25,.24,.34],looks[0],.07,2).rotation.z=.2*i;
+ for(let i=-3;i<=3;i++){
+  const lock=round(i%2?fringe:hair,[i*.101,.824-.012*i*i,.245-.014*i*i],[.259,.328,.455],looks[0]);
+  lock.rotation.z=-.67+i*.04;lock.rotation.x=.36;
  }
- for(const k of [-1,1])rPart(hair,[k*.49,.58,.04],[.12,.38,.42],looks[0],.04,1);
+ for(const k of [-1,1])round(hair,[k*.39,.606,.084],[.117,.38,.411],head);
+ 
  // 1: High Ponytail
- rPart(hair,[0,.82,-.56],[.42,.42,.38],looks[1],.12,2);
+ round(hair,[0,.82,-.56],[.455,.48,.48],looks[1]);
  rPart(shirt,[0,.74,-.52],[.34,.14,.28],looks[1],.05,1);
- rPart(fringe,[0,.38,-.62],[.36,.72,.30],looks[1],.11,2);
+ round(fringe,[0,.384,-.598],[.403,.803,.364],looks[1]).rotation.x=-.12;
  for(const k of [-1,1]){
-  rPart(hair,[k*.48,.48,-.04],[.14,.62,.40],looks[1],.05,1);
-  rPart(fringe,[k*.25,.78,.30],[.44,.22,.30],looks[1],.07,2).rotation.z=-.18*k;
+  round(hair,[k*.414,.538,-.065],[.16,.524,.48],looks[1]);
+  round(fringe,[k*.223,.79,.29],[.538,.237,.36],looks[1]).rotation.z=-.37*k;
   round(gold,[k*.50,.36,.10],[.11,.11,.11],looks[1]);
  }
  // 2: Baseball Cap
@@ -332,7 +311,7 @@ export function makeAvatar(scene,color='#3b7fca',skin=skinTones[1],style=0){
  // 3: Sleek Bob
  rPart(hair,[0,.84,-.02],[1.08,.34,1.02],looks[3],.11,2);
  for(const k of [-1,1]){
-  rPart(hair,[k*.50,.42,-.04],[.18,.76,.70],looks[3],.06,2);
+  round(hair,[k*.441,.423,-.048],[.264,.939,.74],looks[3]);
   rPart(fringe,[k*.25,.78,.36],[.46,.20,.26],looks[3],.06,2);
  }
  rPart(hair,[0,.30,-.32],[1.04,.50,.38],looks[3],.09,2);
@@ -372,33 +351,30 @@ export function makeAvatar(scene,color='#3b7fca',skin=skinTones[1],style=0){
  rPart(shirt,[0,.76,-.02],[1.06,.50,1.04],looks[8],.18,3);
  rPart(paint('#24292e',.85),[0,.64,.0],[1.10,.16,1.08],looks[8],.06,2);
 
- // Rounded R15 Arms + Hands + Wristwatch detail
- const [upperArmL,upperArmR]=[-1,1].map(k=>bone('upperArm'+(k<0?'L':'R'),spine,.62*k,.64,0));
+ const sleeves=[];
+ const [upperArmL,upperArmR]=[-1,1].map(k=>bone('upperArm'+(k<0?'L':'R'),spine,.453*k,.669,0));
  const [forearmL,forearmR]=[upperArmL,upperArmR].map((u,i)=>{
   const f=bone(i?'forearmR':'forearmL',u,0,-.34,0);
-  rPart(shirt,[0,-.14,0],[.35,.40,.36],u,.085,2);
-  rPart(shirt,[0,-.12,0],[.33,.32,.34],f,.08,2);
-  // Subtle smartwatch on left wrist
-  if(i===0)rPart(rubber,[0,-.26,0],[.355,.065,.36],f,.02,1);
-  // Smooth rounded hand
-  rPart(skinM,[0,-.35,0],[.31,.20,.31],f,.075,2);
-  return f
+  contour(u,shirt,[[-.222,.15,.15],[-.18,.164,.169],[-.09,.157,.172],[.008,.161,.173],[.059,.117,.142],[.083,.074,.087],[.09,.031,.044]]);
+  sleeves.push(contour(u,shirt,[[-.386,.126,.144],[-.324,.128,.136],[-.304,.146,.144],[-.27,.129,.134],[-.177,.159,.161]]));
+  sleeves.push(contour(f,shirt,[[-.29,.094,.107],[-.25,.097,.109],[-.23,.117,.121],[-.13,.128,.138],[-.043,.147,.146],[.043,.109,.122]]));
+  if(!i)contour(f,rubber,[[-.29,.11,.122],[-.246,.11,.122]]);
+  round(skinM,[0,-.352,.023],[.166,.209,.208],f);
+  round(skinM,[i?-.053:.053,-.335,.105],[.086,.116,.085],f).rotation.x=-.36;
+  return f;
  });
-
- // Rounded R15 Legs + Detailed Sneakers
- const [thighL,thighR]=[-1,1].map(k=>bone('thigh'+(k<0?'L':'R'),hips,.22*k,-.06,0));
+ const [thighL,thighR]=[-1,1].map(k=>bone('thigh'+(k<0?'L':'R'),hips,.204*k,-.06,0));
  const [shinL,shinR]=[thighL,thighR].map((u,i)=>{
   const leg=bone(i?'shinR':'shinL',u,0,-.42,0);
-  rPart(pants,[0,-.19,0],[.37,.46,.38],u,.085,2);
-  rPart(pants,[0,-.16,0],[.36,.38,.36],leg,.08,2);
-  // Detailed sneakers with toe cap, rubber sole & heel tab
-  rPart(shoeM,[0,-.39,.09],[.39,.16,.54],leg,.06,2);
-  rPart(rubber,[0,-.475,.09],[.40,.065,.56],leg,.02,1);
-  rPart(white,[0,-.355,.28],[.34,.09,.18],leg,.04,1); // toe cap
-  rPart(white,[0,-.32,.14],[.19,.045,.16],leg,.015,1); // laces
+  contour(u,pants,[[-.467,.151,.159],[-.42,.147,.17],[-.382,.165,.173],[-.34,.156,.167],[-.151,.187,.203],[-.052,.202,.215],[.056,.178,.194]]);
+  contour(leg,pants,[[-.354,.119,.144],[-.294,.147,.156],[-.259,.13,.146],[-.13,.157,.17,-.025],[-.054,.143,.14],[.054,.154,.169]]);
+  contour(leg,shoeM,[[-.466,.175,.305,.113],[-.416,.177,.301,.108],[-.382,.16,.226,.059],[-.299,.134,.166,-.016]]);
+  contour(leg,rubber,[[-.514,.154,.28,.117],[-.492,.181,.321,.112],[-.465,.181,.321,.112]]);
+  contour(leg,white,[[-.47,.181,.321,.112],[-.442,.181,.32,.112]]);
+  for(let j=0;j<3;j++)block(white,[0,-.325-j*.024,.155+j*.058],[.18,.014,.019],leg);
   return leg
  });
-
+ 
  // Held props attached to right forearm bone + Natural Grocery Bag
  const props=['chai','lime','singara','cake'].map((kind,i)=>{
   const g=new THREE.Group();forearmR.add(g);g.position.set(0,-.42,.2);g.scale.set(.87,.62,.87);
@@ -474,13 +450,15 @@ export function makeAvatar(scene,color='#3b7fca',skin=skinTones[1],style=0){
   // Outfit style (0 Hoodie, 1 Tactical Vest, 2 T-Shirt, 3 Kurta, 4 Tracksuit)
   const os=typeof extras.outfit==='number'?extras.outfit:0;
   vestGroup.visible=os===1;
+  for(const sleeve of sleeves)sleeve.material=os===2?skinM:shirt;
+  hood.visible=os===0;zip.visible=os===0||os===4;
   kurtaHem.visible=os===3;
   trackStripe.visible=os===4;
   // Body style (0 BGMI Tactical, 1 Roblox R15 compact, 2 GTA 5 Smooth athletic)
   const bs=typeof extras.body==='number'?extras.body:0;
-  if(bs===2){baseScaleX=.45;baseScaleY=.80;baseScaleZ=.40;head.scale.set(.39,.355,.39);sh.material.opacity=.34;}
-  else if(bs===0){baseScaleX=.42;baseScaleY=.77;baseScaleZ=.39;head.scale.set(.42,.38,.42);sh.material.opacity=.26;}
-  else{baseScaleX=.44;baseScaleY=.715;baseScaleZ=.43;head.scale.set(.47,.43,.47);sh.material.opacity=.26;}
+  if(bs===2){baseScaleX=.45;baseScaleY=.80;baseScaleZ=.40;head.scale.set(.50,.33,.56);sh.material.opacity=.34;}
+  else if(bs===0){baseScaleX=.42;baseScaleY=.77;baseScaleZ=.39;head.scale.set(.546,.357,.59);sh.material.opacity=.26;}
+  else{baseScaleX=.44;baseScaleY=.715;baseScaleZ=.43;head.scale.set(.55,.368,.59);sh.material.opacity=.26;}
  }
  dress(color,style,skin);
 
@@ -505,7 +483,7 @@ export function makeAvatar(scene,color='#3b7fca',skin=skinTones[1],style=0){
    sh.position.set(x,ground+.014,z);
    const sScale=Math.max(.55,1-jump*.16);
    sh.scale.setScalar(sScale);
-   body.position.y=ground-.05+jump;
+   body.position.y=ground-.041+jump;
 
    // Crisp landing squash & spring-back feel
    if(prevJump>.18&&jump<=.02)squash=.84;
@@ -523,7 +501,7 @@ export function makeAvatar(scene,color='#3b7fca',skin=skinTones[1],style=0){
    else if(walking)setState('walk',.16,Math.max(.65,Math.min(1.4,speedRatio)));
    else setState('idle',.24,1);
 
-   mixer.update(dt);
+   mixer.update(dt);face.blink(t);
 
    // Smooth banking into quick turns (forward lean + subtle lateral tilt)
    const targetBank=THREE.MathUtils.clamp(-turnRate*.16,-.18,.18);

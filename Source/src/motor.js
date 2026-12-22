@@ -8,7 +8,8 @@ const lamp='#fff6d7',red='#bb2621',dark='#171b20',rubber='#202025',rim='#c5c6c0'
 function shell(kind,paint){
  const key=kind+paint;if(cache.has(key))return cache.get(key);
  const pos=[],nrm=[],rgb=[],props=[],axes=[],index=[],c=new T.Color();
- const suv=kind==='suv',van=kind==='van',auto=kind==='auto',utility=suv||van||auto;
+ const hatch=kind==='hatchback',truck=kind==='truck',pickup=kind==='pickup';
+ const suv=kind==='suv',van=kind==='van',auto=kind==='auto',utility=suv||van||auto||hatch;
  const offset=suv?.14:van?.38:auto?.32:0;
  const apply=(geo,col,rough=.47,ax=null)=>{
   const a=geo.attributes.position,b=geo.attributes.normal,start=pos.length/3;c.set(col);
@@ -47,6 +48,57 @@ function shell(kind,paint){
   for(let i=1;i<19;i++)idx.push(0,i,i+1,last,last+i+1,last+i);
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(points,3));g.setIndex(idx);g.computeVertexNormals();apply(g,col,rough)
  }
+ // Short overhang cab with a separate bed or ribbed freight body.
+ if(truck||pickup){
+  const roof=truck?2.51:1.93;
+  block(0,.392,0,1.69,.28,5.09,dark,.035);
+  skin([[.47,.93,-.25,2.536,.13],[.66,1.04,-.3,2.57,.146],[1.05,1.046,-.271,2.52,.151],[1.18,.987,-.25,2.38,.113]],paint,.28);
+  skin([[1.16,.975,-.258,truck?2.386:1.88,.13],[roof-.09,.877,-.19,truck?2.121:1.24,.16]],glass,.14);
+  block(0,roof,-.035+(truck?1:.55),1.89,.162,truck?2.39:1.55,paint,.079);
+  block(0,.56,2.584,2.08,.249,.19,dark,.06);
+  block(0,.91,2.56,1.14,.43,.075,dark,.03);
+  for(let j=0;j<4;j++)block(0,.75+j*.1,2.61,1.08,.022,.03,chrome);
+  if(truck){
+   block(0,1.76,-1.52,2.096,2.22,2.57,'#dad8cd',.054);
+   for(let j=0;j<10;j++)block(0,.89+j*.184,-2.821,2.04,.025,.04,chrome);
+   block(0,1.25,-1.52,2.12,.22,2.67,paint);
+  }else{
+   block(0,.71,-1.49,2.065,.26,2.52,dark,.04);
+   block(0,1.014,-2.664,2.058,.59,.144,paint,.066);
+   block(0,1.176,-2.741,.392,.082,.03,dark,.015);
+   block(0,1.77,-.39,1.77,.12,.122,chrome,.04);
+  }
+  block(0,.57,-2.71,2.135,.219,.167,dark,.025);
+  block(0,.574,-2.804,.66,.15,.04,'#efd489',.01);
+  for(const k of [-1,1]){
+   if(truck){
+    for(let j=0;j<14;j++)block(k*1.052,1.74,-.33-.18*j,.044,2.107,.026,chrome);
+    block(k*.563,1.752,-2.864,.049,2.13,.048,chrome);
+   }else{
+    block(k*.96,1.026,-1.47,.18,.58,2.48,paint,.056);
+    block(k*.96,1.328,-1.47,.18,.039,2.48,dark,.015);
+    block(k*.831,1.475,-.39,.102,.64,.12,chrome,.039);
+   }
+   block(k*.871,.95,-2.767,.209,.44,.081,red,.027);
+   block(k*.871,.901,-2.816,.205,.046,.026,lamp);
+   block(k*.791,.992,2.521,.377,.179,.125,lamp,.04);
+   block(k*.918,(roof+1.15)*.5,-.176,.154,roof-1.1,.176,paint,.044);
+   block(k*.9,(roof+1.15)*.5,truck?2.23:1.53,.144,truck?1.41:1.015,.122,paint,.034,truck?-.2:-.692);
+   block(k*1.1,1.39,1.47,.29,.219,.179,paint,.058);
+   block(k*1.054,1.05,.046,.036,.061,.213,chrome);
+   for(const z of (truck?[-2.137,-1.13,1.72]:[-1.77,1.72])){
+    const axis=[.466,z];
+    tube(k*.98,.466,z,.469,.34,rubber,axis);
+    tube(k*1.153,.466,z,.316,.04,chrome,axis);
+    tube(k*1.177,.466,z,.263,.03,dark,axis);
+    for(let j=0;j<6;j++){
+     const a=j*Math.PI/3;
+     block(k*1.196,.466+.13*Math.cos(a),z+.13*Math.sin(a),.023,.224,.072,rim,0,a,0,0,axis);
+    }
+    tube(k*1.194,.466,z,.097,.062,chrome,axis);
+   }
+  }
+ }else{
  const tail=utility?-2.01:-1.64,topRear=utility?-1.79:-.986,wind=van||auto?1.78:1.32,nose=van||auto?1.43:.58;
  const belt=.976+offset*.51,top=1.486+offset;
  skin([[.156,.772,-2.02,2.03,.27],[.24,.916,-2.16,2.169,.228],[.43,.95,-2.19,2.22,.245],[.704,.94,-2.171,2.206,.26],[.832,.921,-2.16,2.118,.251],[belt,.872,-2.053,wind,.167]],paint,.28);
@@ -96,13 +148,25 @@ function shell(kind,paint){
   block(side*.853,belt-.043,wind-.054,.047,.11,.27,dark,.02);
   for(const zz of [-1.024,-.265,.99])block(side*.937,.635,zz,.008,.446,.009,'#485052');
  }
+ if(hatch||suv){
+   block(0,top+.054,-1.91,1.57,.084,.402,paint,.037);
+   block(0,top+.017,-2.11,.771,.029,.022,red);
+   block(0,belt+.026,-2.148,1.502,.061,.047,dark,.014);
+   block(0,.704,-2.19,1.547,.04,.024,red);
+   block(0,.72,-2.225,.151,.078,.038,chrome,.017);
+   for(const k of [-1,1]){
+    block(k*.66,.263,-2.206,.243,.093,.081,chrome,.037);
+    block(k*.66,.26,-2.241,.191,.066,.025,dark,.015);
+   }
+  }
+ }
  const g=new T.BufferGeometry();
  for(const [key,a,size] of [['position',pos,3],['normal',nrm,3],['color',rgb,3],['finish',props,2],['axle',axes,2]])g.setAttribute(key,new T.Float32BufferAttribute(a,size));
  g.setIndex(index);g.computeBoundingSphere();cache.set(key,g);return g
 }
 const shader=new T.MeshStandardMaterial({vertexColors:true,roughness:.34,metalness:.18});
 shader.onBeforeCompile=function(s){
- s.vertexShader='attribute vec2 finish,axle; varying vec2 coat; uniform float rollAngle;\n'+s.vertexShader.replace('#include <beginnormal_vertex>',`
+ s.vertexShader='attribute vec2 finish,axle; varying vec2 coat; uniform float rollAngle,steering;\n'+s.vertexShader.replace('#include <beginnormal_vertex>',`
   #include <beginnormal_vertex>
   coat=finish;
   float angle=0.;
@@ -111,22 +175,32 @@ shader.onBeforeCompile=function(s){
   #endif
   mat2 spin=mat2(cos(angle),sin(angle),-sin(angle),cos(angle));
   objectNormal.yz=spin*objectNormal.yz;
+  float turn=steering*step(.01,axle.y);
+  mat2 yawWheel=mat2(cos(turn),sin(turn),-sin(turn),cos(turn));
+  objectNormal.xz=yawWheel*objectNormal.xz;
  `).replace('#include <begin_vertex>',`
   #include <begin_vertex>
   transformed.yz=axle+spin*(transformed.yz-axle);
+  vec2 hub=vec2(sign(position.x)*(axle.x>.42?.98:.911),axle.y);
+  transformed.xz=hub+yawWheel*(transformed.xz-hub);
  `);
- s.uniforms.rollAngle={value:0};s.uniforms.darkness={value:0};
- s.fragmentShader='varying vec2 coat; uniform float darkness;\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=coat.x;').replace('#include <emissivemap_fragment>',`
+ s.uniforms.steering={value:0};s.uniforms.brake={value:0};s.uniforms.rollAngle={value:0};s.uniforms.darkness={value:0};
+ s.fragmentShader='varying vec2 coat; uniform float darkness,brake;\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=coat.x;').replace('#include <emissivemap_fragment>',`
   #include <emissivemap_fragment>
   float tag=coat.y;
   if(tag==1.)totalEmissiveRadiance+=vec3(1.,.87,.62)*(.21+1.92*darkness);
-  if(tag==2.)totalEmissiveRadiance+=vec3(.45,.02,.006)*(.31+darkness);
+  if(tag==2.)totalEmissiveRadiance+=vec3(.45,.02,.006)*(.59+darkness+brake*4.);
   if(tag>2.5){
     vec3 r=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
-    float sky=smoothstep(-.08,.39,r.y+.056*sin(r.x*25.));
+    float towers=fract(atan(r.z,r.x)*5.5);
+    float roof=.08+.22*fract(sin(floor(atan(r.z,r.x)*5.5)*36.9)*783.);
+    float sky=smoothstep(roof-.055,roof+.04,r.y);
+    float glint=smoothstep(.16,.25,towers)*(1.-smoothstep(.64,.76,towers));
+    float windows=glint*step(.62,fract(r.y*47.))*(1.-sky)*step(0.,r.y);
     float edge=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);
     float glass=1.-step(3.5,tag);
-    totalEmissiveRadiance+=mix(vec3(.043,.045,.037),vec3(.48,.62,.72),sky)*(.052+edge*.33+glass*.117)*(1.-.83*darkness);
+    totalEmissiveRadiance+=mix(vec3(.043,.045,.037),vec3(.48,.62,.72),sky)*(.084+edge*.37+glass*.179)*(1.-.78*darkness);
+    totalEmissiveRadiance+=vec3(.94,.68,.38)*windows*glass*(.03+.087*darkness);
   }
  `);
  this.userData.program=s
@@ -135,7 +209,7 @@ function attach(mesh){
  mesh.receiveShadow=true;
  mesh.onBeforeRender=(renderer,scene,cam,g,mat)=>{
   const u=mat.userData.program?.uniforms;
-  if(u){u.darkness.value=scene.userData.lightLevel||0;u.rollAngle.value=mesh.userData.roll||0;mat.uniformsNeedUpdate=true}
+  if(u){u.brake.value=mesh.userData.brake||0;u.steering.value=mesh.userData.steer||0;u.darkness.value=scene.userData.lightLevel||0;u.rollAngle.value=mesh.userData.roll||0;mat.uniformsNeedUpdate=true}
  }
 }
 const contact=new T.MeshBasicMaterial({color:'#101317',transparent:true,opacity:.48,depthWrite:false});
@@ -150,7 +224,10 @@ export function motor(scene,kind,paint){
  const g=new T.Group(),m=new T.Mesh(shell(kind,paint),body),base=new T.Mesh(shadow,contact);
  attach(m);base.position.y=.027;g.add(m,base);scene.add(g);
  if(kind==='auto')g.scale.set(.81,1,.77);
- g.userData.roll=distance=>{m.userData.roll=distance/.359};
+ if(kind==='hatchback')g.scale.set(1,1.022,.894);
+ if(kind==='pickup'||kind==='truck')base.scale.set(1.19,1,1.31);
+ g.userData.control=(steer,brake)=>{m.userData.steer=steer*.37;m.userData.brake=brake?1:0};
+ g.userData.roll=distance=>{m.userData.roll=distance/((kind==='pickup'||kind==='truck')?.466:.359)};
  return g
 }
 export function parkCars(scene,locations){
