@@ -205,9 +205,9 @@ export function life(scene,world,coarse){
  const trafficTypes=['auto','suv','car','van','pickup','truck','hatchback','sportbike','scooter'];
  const trafficColors=['#236650','#9baebb','#d34c37','#e9e1d6','#3b6e8c','#d8dde2','#2c786c','#c0392b','#d3a33a'];
  const traffic=Array.from({length:36},(_,i)=>{
-  const kind=trafficTypes[i%trafficTypes.length],sp=specOf(kind),dir=i%2?-1:1;
+  const kind=trafficTypes[i%trafficTypes.length],color=trafficColors[i%trafficColors.length],sp=specOf(kind),dir=i%2?-1:1;
   return {
-   kind,g:create(kind,trafficColors[i%trafficColors.length]),
+   kind,color,g:create(kind,color),
    speed:8,x:99+i*33.6,z:i%2?431:409,laneZ:i%2?431:409,dir,
    angle:dir*Math.PI/2,
    mass:sp.mass,halfW:sp.halfW,halfL:sp.halfL,restitution:sp.restitution,friction:.36,
@@ -295,7 +295,7 @@ export function life(scene,world,coarse){
    w.shadow.visible=w.root.visible;
    if(!w.root.visible)continue;
    w.root.position.set(ph.x,0,ph.z);w.root.rotation.y=angle;
-   w.update(t*(i===1?1.26:.71)+i,!atRest,0,atRest&&i!==4&&Math.sin(t+i)>.89,i===4,'',cycle?'cycle':'',0,false,0,1,false,cycle?t*4:undefined);
+   w.update(t*(i===1?1.26:.71)+i,!atRest,0,atRest&&i!==4&&Math.sin(t+i)>.89,i===4,'',cycle?'cycle':'',0,false,0,1,false,cycle?t*4:undefined,ph.stumble>0.15);
    if(w.body&&ph.stumble>0.01){w.body.rotation.x=ph.stX*ph.stumble;w.body.rotation.z=ph.stZ*ph.stumble;}
    else if(w.body){w.body.rotation.x=0;w.body.rotation.z=0;}
   }
@@ -373,5 +373,35 @@ export function life(scene,world,coarse){
    g.rotation.y=-a;g.children.forEach((m,j)=>m.rotation.z=(j?1:-1)*(.14+.38*Math.sin(t*5+i)))
   }
  }
- return {fleet,traffic,tick,walkers}
+ // Convert ANY moving traffic vehicle into a drivable ride on the spot (respawning a replacement far away!)
+ function claimTraffic(v){
+  const sp=specOf(v.kind);
+  const root=v.g;
+  const entry={
+   name:sp.label+' #'+(fleet.length+1),ride:v.kind,x:v.x,z:v.z,root,type:'ride',
+   mass:sp.mass,halfW:sp.halfW,halfL:sp.halfL,restitution:sp.restitution,friction:.34,
+   vx:0,vz:0,angVel:0,angle:v.angle,
+  };
+  fleet.push(entry);
+  world.points.push(entry);
+  v.g=create(v.kind,v.color);
+  v.x=99+((v.x-99+580)%1222);
+  v.z=v.laneZ;v.hitYaw=0;v.hitTimer=0;v.angVel=0;v.speed=8;v.vx=v.dir*8;v.vz=0;
+  return entry;
+ }
+ // Convert ANY static instanced boulevard parked car into a live drivable motor vehicle!
+ function spawnParkedRide(item){
+  if(!world.claimParked?.(item))return null;
+  const kind=item.kind||'car',sp=specOf(kind);
+  const root=create(kind,item.color,kind==='car');
+  root.position.set(item.x,.11,item.z);root.rotation.y=item.a;
+  const entry={
+   name:sp.label+' #'+(fleet.length+1),ride:kind,x:item.x,z:item.z,root,type:'ride',
+   mass:sp.mass,halfW:sp.halfW,halfL:sp.halfL,restitution:sp.restitution,friction:.34,
+   vx:0,vz:0,angVel:0,angle:item.a,
+  };
+  fleet.push(entry);world.points.push(entry);
+  return entry;
+ }
+ return {fleet,traffic,tick,walkers,claimTraffic,spawnParkedRide}
 }

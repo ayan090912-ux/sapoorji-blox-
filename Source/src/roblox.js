@@ -291,6 +291,14 @@ export const sfx = {
       g.gain.setValueAtTime(0.075, t);
       g.gain.exponentialRampToValueAtTime(0.001, t + 0.095);
       osc.start(t); osc.stop(t + 0.10);
+    } else if (type === 'thud') {
+      // Solid woody tree trunk impact thud
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(112, t);
+      osc.frequency.exponentialRampToValueAtTime(34, t + 0.17);
+      g.gain.setValueAtTime(0.18, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.19);
+      osc.start(t); osc.stop(t + 0.20);
     }
   }
 };

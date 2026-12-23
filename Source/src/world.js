@@ -17,7 +17,7 @@ import {buildArenaExterior} from './arena.js';
 import {buildClubsExterior} from './clubs.js';
 import {surface} from './surface.js';
 import * as THREE from 'three';
-import { buildings, landmarks, bounds, roads, footways, lake, outline, boulevard, crossings, junctions } from './layout.js';
+import { buildings, landmarks, bounds, roads, minor, footways, lake, outline, boulevard, crossings, junctions } from './layout.js';
 import {landscape,atBuilding,atApproach,isWater} from './garden.js';
 import {lamps} from './lights.js';
 const rng=(seed)=>()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
@@ -162,7 +162,8 @@ export function createWorld(scene,software=false,coarse=false){
    }
   }
   for(let i=0;i<55;i++){let x=565+rand()*267;if(Math.abs(x-711)>13&&isWater(x,598))box(x,.159,596+rand()*4,1+rand()*3,.02,.22,'#b4eee8')}
-  for(let x=257;x<1090;x+=14)if(Math.abs(x-710)>22)tree(x,553.3,1.1+rand()*.55);
+  const onMinor=(x,z,m=3.2)=>minor.some(path=>path.slice(1).some((b,i)=>{const a=path[i],dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l));return Math.hypot(x-(a[0]+t*dx),z-(a[1]+t*dz))<m;}));
+  for(let x=257;x<1090;x+=14)if(Math.abs(x-710)>22&&!onMinor(x,553.3))tree(x,553.3,1.1+rand()*.55);
   for(let i=0;i<outline.length;i++){let a=outline[i],b=outline[(i+1)%outline.length];for(let j=0;j<1;j+=13/Math.hypot(a[0]-b[0],a[1]-b[1]))tree(a[0]+j*(b[0]-a[0]),a[1]+j*(b[1]-a[1]),1.7)}
   for(const b of buildings){
     const {x,z,w,d,a,t,floors}=b,H=floors*2.75,c=Math.cos(a),s=Math.sin(a),id=buildings.indexOf(b),trim=t===0?['#efd297','#e0b978','#e7c289','#f2d399'][id%4]:['#c78e69','#b6ad8c','#d2ac70','#b86e4a','#bfaa84','#8c9c8c'][(b.cluster?.charCodeAt(0)||id)%6];
@@ -218,12 +219,23 @@ export function createWorld(scene,software=false,coarse=false){
   const street=software?()=>{}:streetDetails(scene,broadleaf,lights.fixtures,coarse);
   const edges=software?()=>{}:streetEdges(scene,courtEdges,borders.concat(courtHedges),broadleaf,lights.fixtures,coarse);
   const leaves=p=>{grass(p);edges(p);plants(p);entries(p);street(p);facades(p);greenery(p)};
-  return {software,obstacles,points,parking,pockets,trunks,signs,lighting:lights,leaves};
+  const _hide=new THREE.Matrix4().makeScale(0,0,0);
+  function claimParked(item){
+   if(!item||item.claimed)return false;
+   item.claimed=true;
+   if(item.obs)item.obs.skip=true;
+   if(item.mesh&&item.slot!==undefined){item.mesh.setMatrixAt(item.slot,_hide);item.mesh.instanceMatrix.needsUpdate=true;}
+   if(item.shadowMesh&&item.slot!==undefined){item.shadowMesh.setMatrixAt(item.slot,_hide);item.shadowMesh.instanceMatrix.needsUpdate=true;}
+   return true;
+  }
+  return {software,obstacles,points,parking,pockets,trunks,parked,claimParked,signs,lighting:lights,leaves};
   function tree(x,z,s=1,flower=false){
     if(atApproach(x,z,.38)||atBuilding(x,z,.45)||pavement(x,z)||(isWater(x,z)&&Math.abs(x-711)>9))return;
     const garden=(x>532&&x<862&&z>537&&z<637)||Math.abs(z-342)<14||flower;
     const tone=rand(),kind=flower?4:Math.floor(tone*4),leaves=['#35644a','#50743b','#527444','#597f44','#427548'][kind];
+    const tr=Math.max(.24,.20*s);
     trunks.push({x,z,kind,s});
+    obstacles.push({x,z,w:tr*2,d:tr*2,r:tr,tree:true});
     if(!software){
       broadleaf.push({x,z,s,tone,kind});
 
@@ -267,7 +279,7 @@ export function createWorld(scene,software=false,coarse=false){
   }
   function bench(x,z,a){const item=(dx,y,dz,w,h,d,c)=>box(x+Math.cos(a)*dx+Math.sin(a)*dz,y,z-Math.sin(a)*dx+Math.cos(a)*dz,w,h,d,c,a);for(let j of [-1,0,1]){item(0,.59,j*.232,2.55,.14,.213,'#b57241');item(0,1.13+j*.22,-.32,2.55,.185,.1,'#be7d4a')}
     for(let k of [-1.12,1.12]){item(k,.93,.03,.09,.086,.74,'#374d48');item(k,.78,.33,.09,.29,.09,'#374d48')}for(const k of [-.85,.85]){item(k,.28,0,.14,.55,.58,'#5a6c64');item(k,.82,-.28,.1,.75,.12,'#68796b')}}
-  function car(x,z,c){if(!software){parked.push({x,y:.085,z,a:Math.PI,color:c});block(x,z,2.2,4.5);return}box(x,.62,z,2.0,1.03,4.4,c);box(x,1.25,z-.15,1.78,.55,2.25,'#59717a');box(x,1.55,z-.15,1.9,.17,2.3,c);for(const dx of [-1,1])for(const dz of [-1.35,1.35])part('pole',x+dx*.98,.43,z+dz,.87,.24,.87,'#39494c',0,0,Math.PI/2);for(const dx of [-.56,.56]){box(x+dx,.7,z+2.21,.4,.18,.07,'#f8e6ad');box(x+dx,.7,z-2.21,.4,.18,.07,'#c95b59')}block(x,z,2.2,4.5)}
+  function car(x,z,c){const obs={x,z,w:2.2,d:4.5};obstacles.push(obs);if(!software){parked.push({x,y:.085,z,a:Math.PI,color:c,obs});return}box(x,.62,z,2.0,1.03,4.4,c);box(x,1.25,z-.15,1.78,.55,2.25,'#59717a');box(x,1.55,z-.15,1.9,.17,2.3,c);for(const dx of [-1,1])for(const dz of [-1.35,1.35])part('pole',x+dx*.98,.43,z+dz,.87,.24,.87,'#39494c',0,0,Math.PI/2);for(const dx of [-.56,.56]){box(x+dx,.7,z+2.21,.4,.18,.07,'#f8e6ad');box(x+dx,.7,z-2.21,.4,.18,.07,'#c95b59')}}
 }
 // Spatial broad phase shared by walking, route planning and view collision.
 const grids=new WeakMap();
@@ -295,8 +307,9 @@ export function canMove(x,z,obstacles,r=.65){
 }
 function occupied(x,z,obstacles,r,ray){
  return nearby(obstacles,x,z).some(o=>{
- if(ray&&o.water)return false;
+ if(o.skip||(ray&&o.water))return false;
  let dx=x-o.x,dz=z-o.z;if(Math.abs(dx)>o.w+o.d+r||Math.abs(dz)>o.d+o.w+r)return false;
+ if(o.tree)return dx*dx+dz*dz<(o.r+r)*(o.r+r);
  if(o.water)return Math.abs(x-711)>1.95&&((x-711)/9.45)**2+((z-596)/6.96)**2>1&&(dx/27)**2+(dz/12)**2<1;
  let a=o.a||0,c=Math.cos(a),s=Math.sin(a),u=Math.abs(dx*c+dz*s),v=Math.abs(dz*c-dx*s);
  if(o.tower){
@@ -315,4 +328,12 @@ export function clearRange(obstacles,x,z,dx,dz,max){
   if(occupied(x+d*dx,z+d*dz,obstacles,.085,true))return d;
  }
  return max;
+}
+export function hitTreeAt(x,z,obstacles,r=.9){
+ for(const o of nearby(obstacles,x,z)){
+  if(!o.tree||o.skip)continue;
+  const dx=x-o.x,dz=z-o.z;
+  if(dx*dx+dz*dz<(o.r+r)*(o.r+r))return o;
+ }
+ return null;
 }

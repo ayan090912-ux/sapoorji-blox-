@@ -241,11 +241,16 @@ export function parkCars(scene,locations){
   if(!byCell.has(key))byCell.set(key,[]);byCell.get(key).push(item)
  }
  for(const list of byCell.values()){
-  const g=shell(list[0].x%3<1?'suv':'car',list[0].color);
-  for(const shape of [g,shadow]){
-   const m=new T.InstancedMesh(shape,shape===g?shader:contact,list.length);if(shape===g)attach(m);
-   list.forEach(({x,y,z,a},i)=>{dummy.position.set(x,y+(shape===g?0:.025),z);dummy.rotation.y=a;dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix)});
-   m.computeBoundingSphere();m.userData.cell=true;scene.add(m)
-  }
+  const kind=list[0].x%3<1?'suv':'car';
+  const g=shell(kind,list[0].color);
+  const bodyMesh=new T.InstancedMesh(g,shader,list.length);attach(bodyMesh);
+  const shadowMesh=new T.InstancedMesh(shadow,contact,list.length);
+  list.forEach((item,i)=>{
+   const {x,y,z,a}=item;
+   item.kind=kind;item.mesh=bodyMesh;item.shadowMesh=shadowMesh;item.slot=i;
+   dummy.position.set(x,y,z);dummy.rotation.y=a;dummy.updateMatrix();bodyMesh.setMatrixAt(i,dummy.matrix);
+   dummy.position.set(x,y+.025,z);dummy.updateMatrix();shadowMesh.setMatrixAt(i,dummy.matrix);
+  });
+  for(const m of [bodyMesh,shadowMesh]){m.computeBoundingSphere();m.userData.cell=true;scene.add(m)}
  }
 }

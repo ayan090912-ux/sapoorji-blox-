@@ -204,122 +204,102 @@ export function resolveStaticWall(vx, vz, nx, nz, restitution = 0.25, friction =
   };
 }
 
-// Pooled WebGL collision VFX: metallic sparks + brief flash + dust/stumble puffs
+// Pooled WebGL collision VFX: rare high-speed metal sparks + dust/skid plumes + leaf burst for tree crashes
 export function createImpactFX(scene, software = false) {
   if (software || typeof document === 'undefined') {
-    return { sparks() {}, dust() {}, tick() {} };
+    return { sparks() {}, dust() {}, leaves() {}, tick() {} };
   }
-  const MAX_SPARKS = 48;
-  const MAX_DUST = 28;
-  const sparkGeo = new T.BoxGeometry(0.055, 0.055, 0.34);
-  const sparkMat = new T.MeshBasicMaterial({ color: '#ffcf66', transparent: true, opacity: 1, blending: T.AdditiveBlending, depthWrite: false });
+  const MAX_SPARKS = 28;
+  const MAX_DUST = 48;
+  const MAX_LEAVES = 36;
+  const sparkGeo = new T.BoxGeometry(0.036, 0.036, 0.24);
+  const sparkMat = new T.MeshBasicMaterial({ color: '#ffb852', transparent: true, opacity: 0.9, blending: T.AdditiveBlending, depthWrite: false });
   const sparksMesh = new T.InstancedMesh(sparkGeo, sparkMat, MAX_SPARKS);
-  sparksMesh.frustumCulled = false;
-  sparksMesh.count = 0;
-  scene.add(sparksMesh);
+  sparksMesh.frustumCulled = false; sparksMesh.count = 0; scene.add(sparksMesh);
 
-  const dustGeo = new T.IcosahedronGeometry(0.28, 0);
-  const dustMat = new T.MeshBasicMaterial({ color: '#d4cbb8', transparent: true, opacity: 0.42, depthWrite: false });
+  const dustGeo = new T.IcosahedronGeometry(0.32, 0);
+  const dustMat = new T.MeshBasicMaterial({ color: '#cfc5b2', transparent: true, opacity: 0.36, depthWrite: false });
   const dustMesh = new T.InstancedMesh(dustGeo, dustMat, MAX_DUST);
-  dustMesh.frustumCulled = false;
-  dustMesh.count = 0;
-  scene.add(dustMesh);
+  dustMesh.frustumCulled = false; dustMesh.count = 0; scene.add(dustMesh);
 
-  const flashLight = new T.PointLight('#ffaa44', 0, 10, 2);
-  scene.add(flashLight);
-  let flashT = 0;
+  const leafGeo = new T.PlaneGeometry(0.24, 0.14);
+  const leafMat = new T.MeshBasicMaterial({ color: '#4c7d36', side: T.DoubleSide, transparent: true, opacity: 0.92 });
+  const leafMesh = new T.InstancedMesh(leafGeo, leafMat, MAX_LEAVES);
+  leafMesh.frustumCulled = false; leafMesh.count = 0; scene.add(leafMesh);
 
-  const sparkList = [];
-  const dustList = [];
+  const sparkList = [], dustList = [], leafList = [];
   const dummy = new T.Object3D();
 
   function sparks(x, y, z, nx = 0, nz = 1, intensity = 1) {
-    const n = Math.min(18, Math.max(5, Math.round(7 * intensity)));
+    const n = Math.min(10, Math.max(3, Math.round(4 * intensity)));
     for (let i = 0; i < n && sparkList.length < MAX_SPARKS; i++) {
-      const spread = (Math.random() - 0.5) * 2.2;
-      const spd = (3.5 + Math.random() * 8.5) * Math.min(1.6, 0.7 + intensity * 0.45);
-      const sx = nx + spread * (-nz);
-      const sz = nz + spread * nx;
+      const spread = (Math.random() - 0.5) * 1.9;
+      const spd = (3.5 + Math.random() * 6.5) * Math.min(1.4, 0.65 + intensity * 0.35);
+      const sx = nx + spread * (-nz), sz = nz + spread * nx;
       const inv = 1 / Math.max(0.01, Math.hypot(sx, sz));
-      sparkList.push({
-        x, y: Math.max(0.25, y), z,
-        vx: sx * inv * spd,
-        vy: 1.8 + Math.random() * 4.2,
-        vz: sz * inv * spd,
-        life: 0.16 + Math.random() * 0.22,
-        max: 0.36,
-      });
+      sparkList.push({ x, y: Math.max(0.25, y), z, vx: sx * inv * spd, vy: 1.4 + Math.random() * 3.0, vz: sz * inv * spd, life: 0.14 + Math.random() * 0.16, max: 0.28 });
     }
-    flashLight.position.set(x, Math.max(0.5, y), z);
-    flashLight.intensity = Math.min(28, 12 * intensity);
-    flashT = 0.085;
   }
 
   function dust(x, y, z, intensity = 1) {
-    const n = Math.min(8, Math.max(3, Math.round(4 * intensity)));
+    const n = Math.min(9, Math.max(2, Math.round(4 * intensity)));
     for (let i = 0; i < n && dustList.length < MAX_DUST; i++) {
       const a = Math.random() * Math.PI * 2;
-      const spd = (0.8 + Math.random() * 2.1) * Math.min(1.5, 0.7 + intensity * 0.3);
-      dustList.push({
-        x: x + Math.cos(a) * 0.2,
-        y: Math.max(0.2, y),
-        z: z + Math.sin(a) * 0.2,
-        vx: Math.cos(a) * spd,
-        vy: 0.8 + Math.random() * 1.4,
-        vz: Math.sin(a) * spd,
-        scale: 0.65 + Math.random() * 0.5,
-        life: 0.28 + Math.random() * 0.28,
-        max: 0.52,
-      });
+      const spd = (0.7 + Math.random() * 2.2) * Math.min(1.6, 0.6 + intensity * 0.35);
+      dustList.push({ x: x + Math.cos(a) * 0.25, y: Math.max(0.16, y), z: z + Math.sin(a) * 0.25, vx: Math.cos(a) * spd, vy: 0.65 + Math.random() * 1.5, vz: Math.sin(a) * spd, scale: 0.6 + Math.random() * 0.55, life: 0.32 + Math.random() * 0.34, max: 0.62 });
+    }
+  }
+
+  function leaves(x, y, z, intensity = 1) {
+    const n = Math.min(16, Math.max(7, Math.round(10 * intensity)));
+    for (let i = 0; i < n && leafList.length < MAX_LEAVES; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = 1.1 + Math.random() * 2.8;
+      leafList.push({ x: x + Math.cos(a) * 0.6, y: y + Math.random() * 1.4, z: z + Math.sin(a) * 0.6, vx: Math.cos(a) * spd, vy: 0.8 + Math.random() * 2.2, vz: Math.sin(a) * spd, spin: (Math.random() - 0.5) * 9, life: 0.9 + Math.random() * 0.9, max: 1.8 });
     }
   }
 
   function tick(dt) {
-    if (flashT > 0) {
-      flashT = Math.max(0, flashT - dt);
-      flashLight.intensity *= Math.exp(-dt * 28);
-      if (flashT === 0) flashLight.intensity = 0;
-    }
     for (let i = sparkList.length - 1; i >= 0; i--) {
-      const p = sparkList[i];
-      p.life -= dt;
+      const p = sparkList[i]; p.life -= dt;
       if (p.life <= 0) { sparkList.splice(i, 1); continue; }
-      p.vy -= 18 * dt;
-      p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
-      if (p.y < 0.08) { p.y = 0.08; p.vy *= -0.35; p.vx *= 0.65; p.vz *= 0.65; }
+      p.vy -= 18 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+      if (p.y < 0.08) { p.y = 0.08; p.vy *= -0.3; p.vx *= 0.65; p.vz *= 0.65; }
     }
     sparksMesh.count = sparkList.length;
     for (let i = 0; i < sparkList.length; i++) {
-      const p = sparkList[i];
-      dummy.position.set(p.x, p.y, p.z);
-      dummy.lookAt(p.x + p.vx, p.y + p.vy, p.z + p.vz);
-      const s = Math.max(0.15, p.life / p.max);
-      dummy.scale.set(s, s, 0.7 + s * 1.6);
-      dummy.updateMatrix();
-      sparksMesh.setMatrixAt(i, dummy.matrix);
+      const p = sparkList[i]; dummy.position.set(p.x, p.y, p.z); dummy.lookAt(p.x + p.vx, p.y + p.vy, p.z + p.vz);
+      const s = Math.max(0.15, p.life / p.max); dummy.scale.set(s, s, 0.7 + s * 1.4); dummy.updateMatrix(); sparksMesh.setMatrixAt(i, dummy.matrix);
     }
     sparksMesh.instanceMatrix.needsUpdate = true;
 
     for (let i = dustList.length - 1; i >= 0; i--) {
-      const d = dustList[i];
-      d.life -= dt;
+      const d = dustList[i]; d.life -= dt;
       if (d.life <= 0) { dustList.splice(i, 1); continue; }
-      d.vx *= Math.exp(-dt * 3.8); d.vz *= Math.exp(-dt * 3.8);
-      d.x += d.vx * dt; d.y += d.vy * dt; d.z += d.vz * dt;
-      d.scale += dt * 1.8;
+      d.vx *= Math.exp(-dt * 3.4); d.vz *= Math.exp(-dt * 3.4);
+      d.x += d.vx * dt; d.y += d.vy * dt; d.z += d.vz * dt; d.scale += dt * 2.1;
     }
     dustMesh.count = dustList.length;
     for (let i = 0; i < dustList.length; i++) {
-      const d = dustList[i];
-      dummy.position.set(d.x, d.y, d.z);
-      dummy.rotation.set(d.life * 2, d.life * 1.5, 0);
-      const fade = Math.max(0.05, d.life / d.max);
-      dummy.scale.setScalar(d.scale * fade);
-      dummy.updateMatrix();
-      dustMesh.setMatrixAt(i, dummy.matrix);
+      const d = dustList[i]; dummy.position.set(d.x, d.y, d.z); dummy.rotation.set(d.life * 1.8, d.life * 1.3, 0);
+      dummy.scale.setScalar(d.scale * Math.max(0.05, d.life / d.max)); dummy.updateMatrix(); dustMesh.setMatrixAt(i, dummy.matrix);
     }
     dustMesh.instanceMatrix.needsUpdate = true;
+
+    for (let i = leafList.length - 1; i >= 0; i--) {
+      const l = leafList[i]; l.life -= dt;
+      if (l.life <= 0) { leafList.splice(i, 1); continue; }
+      l.vy = Math.max(-1.6, l.vy - 4.5 * dt);
+      l.x += (l.vx + Math.sin(l.life * 6) * 0.5) * dt; l.y = Math.max(0.1, l.y + l.vy * dt); l.z += (l.vz + Math.cos(l.life * 5) * 0.5) * dt;
+      l.vx *= Math.exp(-dt * 1.8); l.vz *= Math.exp(-dt * 1.8);
+    }
+    leafMesh.count = leafList.length;
+    for (let i = 0; i < leafList.length; i++) {
+      const l = leafList[i]; dummy.position.set(l.x, l.y, l.z); dummy.rotation.set(l.life * l.spin, l.life * l.spin * 0.7, l.life * 2);
+      dummy.scale.setScalar(Math.min(1, l.life * 2.2)); dummy.updateMatrix(); leafMesh.setMatrixAt(i, dummy.matrix);
+    }
+    leafMesh.instanceMatrix.needsUpdate = true;
   }
 
-  return { sparks, dust, tick };
+  return { sparks, dust, leaves, tick };
 }

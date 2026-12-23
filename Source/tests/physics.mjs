@@ -8,7 +8,7 @@ import {
   resolveStaticWall,
 } from '../src/physics.js';
 import { specOf, PERSON_MASS, PERSON_RADIUS } from '../src/vehicles.js';
-import { createWorld } from '../src/world.js';
+import { createWorld, canMove, hitTreeAt } from '../src/world.js';
 import { life } from '../src/life.js';
 
 const approx = (a, b, eps = 1e-4, msg = '') =>
@@ -97,6 +97,30 @@ const approx = (a, b, eps = 1e-4, msg = '') =>
   sim.tick({ x: 400, z: 420 }, 1.0, 0.05, 'day', new Map());
   assert(b.hitTimer > 0, 'chain-reaction traffic hit must trigger physics state on second car');
   assert(b.vx > 0, 'second car must gain velocity from momentum transfer');
+
+  // 7. Solid tree trunks must block movement and register with hitTreeAt
+  assert(world.trunks.length > 50, 'expected township trees');
+  const tree = world.trunks[0];
+  assert(!canMove(tree.x, tree.z, world.obstacles, 0.5), 'tree trunk must be solid');
+  assert(hitTreeAt(tree.x, tree.z, world.obstacles, 0.6)?.tree === true, 'hitTreeAt must detect tree trunk');
+
+  // 8. Every moving traffic vehicle can be claimed as a drivable ride
+  const t0 = sim.traffic[1];
+  const prevFleet = sim.fleet.length;
+  const oldRoot = t0.g;
+  const claimed = sim.claimTraffic(t0);
+  assert(claimed.root === oldRoot && sim.fleet.length === prevFleet + 1, 'claimTraffic must transfer live car to fleet');
+  assert(t0.g !== oldRoot, 'claimTraffic must respawn a replacement traffic car');
+
+  // 9. Static parked car slot can be claimed & unblocked once
+  const mockObs = { x: 200, z: 200, w: 2.2, d: 4.5 };
+  const freshObs = [mockObs];
+  const mockParked = { x: 200, z: 200, a: Math.PI, color: '#334455', kind: 'car', obs: mockObs };
+  assert(!canMove(200, 200, freshObs, 0.5), 'unclaimed parked car must block movement');
+  const spawned = sim.spawnParkedRide(mockParked);
+  assert(spawned && spawned.ride === 'car' && mockObs.skip === true, 'spawnParkedRide must spawn car & free obstacle');
+  assert(canMove(200, 200, freshObs, 0.5), 'claimed parked car slot must become passable');
+  assert(sim.spawnParkedRide(mockParked) === null, 'cannot double-claim a parked car');
 }
 
-console.log('PASS: SAT OBB/circle collisions, momentum conservation, mass ratios, torque, wall bounce, and traffic pile-up integration');
+console.log('PASS: SAT OBB/circle collisions, momentum conservation, mass ratios, torque, wall bounce, traffic pile-ups, solid trees, and claimable traffic/parked rides');

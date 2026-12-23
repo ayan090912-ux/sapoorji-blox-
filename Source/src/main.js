@@ -13,7 +13,7 @@ import {atlas} from './atlas.js';import {social} from './social.js';
 import * as THREE from 'three';
 import './style.css';
 import {SoftwareRenderer} from './software.js';
-import {createWorld,canMove} from './world.js';
+import {createWorld,canMove,hitTreeAt} from './world.js';
 import {makeAvatar,skinTones} from './avatar.js';
 import {readProfile,profileForm,profileExtras} from './profile.js';
 import './profile.css';
@@ -79,15 +79,38 @@ const fauna=wildlife(scene,world,(x,z)=>canMove(x,z,world.obstacles,.22));
 const hygiene=sanitation(scene,world);
 const impactFX=createImpactFX(scene,software);
 let trauma=0,lastImpactSfx=0,kbX=0,kbZ=0,stumbleT=0,stumbleX=0,stumbleZ=0;
-function triggerImpact(cx,cy,cz,nx,nz,speed,metallic){
+let hitStop=0,accidentAlpha=0,lastSkid=0;
+let vehPitch=0,vehPitchVel=0,vehRoll=0,vehRollVel=0,vehWobble=0,vehWobbleVel=0,prevDriveSpeed=0;
+const accidentFlash=document.createElement('div');
+accidentFlash.id='accidentFlash';
+accidentFlash.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:25;opacity:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 48%,rgba(190,28,18,.52) 100%);';
+document.body.append(accidentFlash);
+function triggerImpact(cx,cy,cz,nx,nz,speed,kind='metal'){
  if(speed<1.1)return;
  const s=Math.min(2.2,speed/9.5);
  trauma=Math.min(1,Math.max(trauma,Math.min(.92,.14+speed/26)));
- if(metallic){impactFX.sparks(cx,cy,cz,nx,nz,s);impactFX.dust(cx,.28,cz,s*.65);}
- else{impactFX.dust(cx,.65,cz,s*.8);}
- if(performance.now()-lastImpactSfx>110){
+ if(kind==='tree'){
+  impactFX.leaves(cx,cy+2.1,cz,s);
+  impactFX.dust(cx,.35,cz,s*.75);
+  if(ride)vehWobbleVel+=(Math.random()>.5?1:-1)*Math.min(2.6,speed*.2);
+  if(speed>10.5)hitStop=Math.max(hitStop,Math.min(.095,.036+(speed-10.5)*.005));
+  if(speed>8.5)accidentAlpha=Math.max(accidentAlpha,Math.min(.62,(speed-7)/14));
+ }else if(kind==='body'){
+  // No sparks for human/body interactions — dust puff & muted thump only
+  impactFX.dust(cx,.55,cz,s*.58);
+ }else{
+  // Metal-on-metal: dust always, subtle sparks ONLY on hard high-speed crashes (>9.5 m/s)
+  impactFX.dust(cx,.32,cz,s*.72);
+  if(speed>9.5){
+   impactFX.sparks(cx,cy,cz,nx,nz,Math.min(1.4,(speed-8)/7));
+   hitStop=Math.max(hitStop,Math.min(.11,.04+(speed-9.5)*.006));
+   accidentAlpha=Math.max(accidentAlpha,Math.min(.75,(speed-8.5)/13));
+  }
+  if(ride)vehWobbleVel+=(Math.random()>.5?1:-1)*Math.min(3.0,speed*.22);
+ }
+ if(performance.now()-lastImpactSfx>130){
   lastImpactSfx=performance.now();
-  sfx.play(metallic&&speed>3.5?'crash':'bump');
+  sfx.play(kind==='tree'?'thud':kind==='metal'&&speed>3.5?'crash':'bump');
  }
 }
 let ride=null,item='',sipStart=0,petUntil=0,bagCount=0;
@@ -122,6 +145,8 @@ function drive(v){
  engine.angle=player.root.rotation.y=ride.root.rotation.y;yaw=engine.angle+Math.PI;
  engine.speed=engine.steer=0;engine.braking=false;
  pitch=.175;
+ vehPitch=vehPitchVel=vehRoll=vehRollVel=vehWobble=vehWobbleVel=prevDriveSpeed=0;
+ ride.root.rotation.order='YXZ';
  camera.position.set(ride.x+Math.sin(yaw)*9,3.6,ride.z+Math.cos(yaw)*9);
  $('consume').hidden=true;sfx.play('equip');
 }
@@ -130,7 +155,8 @@ function dismount(){
  if(!ride)return;
  ride.root.userData.control?.(0,false);
  const spec=specOf(ride.ride),p=player.root.position;
- ride.x=p.x;ride.z=p.z;ride.root.position.set(ride.x,.11,ride.z);ride.root.rotation.y=player.root.rotation.y;
+ ride.x=p.x;ride.z=p.z;ride.root.position.set(ride.x,.11,ride.z);ride.root.rotation.set(0,player.root.rotation.y,0);
+ vehPitch=vehPitchVel=vehRoll=vehRollVel=vehWobble=vehWobbleVel=prevDriveSpeed=0;
  for(let a=0;a<Math.PI*2;a+=Math.PI/6){
    const x=ride.x+Math.cos(a)*spec.dismount,z=ride.z+Math.sin(a)*spec.dismount;
    if(canMove(x,z,world.obstacles)){p.x=x;p.z=z;break}
@@ -203,12 +229,14 @@ function getStrangers(){
 function findNearby(){let candidates=world.points.map(p=>({...p,d:Math.hypot(player.root.position.x-p.x,player.root.position.z-p.z)}));
  residents.forEach((r,i)=>candidates.push({type:'stranger',id:'res-'+i,name:r.name.replace(' · demo',''),color:r.color,description:r.dialog,d:Math.hypot(player.root.position.x-r.x,player.root.position.z-r.z)}));
  activity.walkers.forEach(w=>{if(w.root.visible)candidates.push({type:'stranger',id:w.strangerId,name:w.strangerName,color:'#ff9c5c',description:'A neighbour walking along the street.',d:Math.hypot(player.root.position.x-w.root.position.x,player.root.position.z-w.root.position.z)})});
+ activity.traffic.forEach(v=>{if(v.g.visible)candidates.push({type:'traffic_ride',name:specOf(v.kind).label,ref:v,d:Math.hypot(player.root.position.x-v.x,player.root.position.z-v.z)})});
+ if(world.parked)for(const item of world.parked)if(!item.claimed)candidates.push({type:'parked_ride',name:specOf(item.kind||'car').label,ref:item,d:Math.hypot(player.root.position.x-item.x,player.root.position.z-item.z)});
  for(const [id,r] of remotes) if(!hiddenPlayers.has(id))candidates.push({type:'player',name:r.name,id,color:'#7bdbff',description:'A real player in this world.',d:Math.hypot(player.root.position.x-r.avatar.root.position.x,player.root.position.z-r.avatar.root.position.z)});
  const entrance=nearbyDoor(player.root.position);if(entrance)candidates.push(entrance);
  const garden=candidates.find(p=>p.type==='game'&&p.d<4.4);
  if(garden)return garden;
- const priority=p=>p.d-(p.type==='entrance'&&p.d<1.6?2.3:0)-(p.type==='pet'&&p.d<2.4?1.6:0)-(['shop','bench','ride'].includes(p.type)?1.24:0);
- return candidates.filter(p=>p.d<4.4&&p.type!=='place').sort((a,b)=>priority(a)-priority(b))[0]||null;}
+ const priority=p=>p.d-(p.type==='entrance'&&p.d<1.6?2.3:0)-(p.type==='pet'&&p.d<2.4?1.6:0)-(['shop','bench','ride','traffic_ride','parked_ride'].includes(p.type)?1.24:0);
+ return candidates.filter(p=>p.d<4.5&&p.type!=='place').sort((a,b)=>priority(a)-priority(b))[0]||null;}
 
 const npcFriends=new Set(JSON.parse(localStorage.getItem('nb_friends')||'[]'));
 const strangerLogs=new Map();
@@ -382,6 +410,15 @@ function interact(){if(trials?.mode==="fetch"){trials.toss();return}if(!joined||
   ride=activity.fleet.find(v=>v.name===near.name);
   if(!ride)return;
   drive(ride);toast('Driving '+specOf(ride.ride).label+' · E to park'+(isEnclosed(ride.ride)?' · G honk':''));return
+ }
+ if(near.type==='traffic_ride'&&near.ref){
+  const entry=activity.claimTraffic(near.ref);
+  drive(entry);toast('Driving '+specOf(entry.ride).label+' · E to park'+(isEnclosed(entry.ride)?' · G honk':''));return
+ }
+ if(near.type==='parked_ride'&&near.ref){
+  const entry=activity.spawnParkedRide(near.ref);
+  if(!entry)return;
+  drive(entry);toast('Driving '+specOf(entry.ride).label+' · E to park'+(isEnclosed(entry.ride)?' · G honk':''));return
  }
  if(near.type==='bin'){
   if(item){
@@ -725,7 +762,15 @@ if($('rbxRespawn'))$('rbxRespawn').onclick=()=>{sfx.play('oof');$('reset').click
 updateBoard();
 let last=performance.now(),frame=0,velX=0,velZ=0,turnRate=0,curFov=58;
 let lastShadow={x:710,z:552},frames=0,stamp=0;
-function animate(now){if(software)requestAnimationFrame(animate);if(document.hidden)return;const dt=Math.min(software?.32:.085,(now-last)/1000);last=now;time+=dt;
+function animate(now){if(software)requestAnimationFrame(animate);if(document.hidden)return;const rawDt=Math.min(software?.32:.085,(now-last)/1000);last=now;
+ if(hitStop>0){
+  hitStop=Math.max(0,hitStop-rawDt);
+  accidentAlpha=Math.max(0,accidentAlpha-rawDt*1.4);
+  accidentFlash.style.opacity=String(accidentAlpha);
+  if(trauma>.01){const s=trauma*trauma;camera.rotation.z+=Math.sin(now*.06)*.012*s;}
+  renderer.render(scene,camera);return;
+ }
+ const dt=rawDt;time+=dt;
  if(arena?.active){arena.tick(dt,time);return}
  if(visit?.active){visit.tick(now,dt,time);return}
  if(joined&&software&&(!$('drawer').hidden||!$('atlas').hidden||!$('people').hidden||!$('dialog').classList.contains('hidden')||!$('strangerChat').classList.contains('hidden')||!$('settingsPanel').classList.contains('hidden')))return;
@@ -769,23 +814,31 @@ function animate(now){if(software)requestAnimationFrame(animate);if(document.hid
    const nx=p.x+velX*dt/steps,nz=p.z+velZ*dt/steps;
    if(driving){
     const sign=Math.sign(engine.speed),reach=ride.ride==='truck'?1.96:1.04;
-    if(!pass(nx,nz)||!pass(nx+sign*reach*Math.sin(engine.angle),nz+sign*reach*Math.cos(engine.angle))){
+    const frontX=nx+sign*reach*Math.sin(engine.angle),frontZ=nz+sign*reach*Math.cos(engine.angle);
+    if(!pass(nx,nz)||!pass(frontX,frontZ)){
+     const tree=hitTreeAt(frontX,frontZ,world.obstacles,spec.radius+.22)||hitTreeAt(nx,nz,world.obstacles,spec.radius+.22);
+     const hitKind=tree?'tree':'metal';
      const n=estimateWallNormal(p.x,p.z,pass,.55);
      if(n){
       const b=resolveStaticWall(velX,velZ,n.nx,n.nz,spec.restitution,.22);
       velX=b.vx;velZ=b.vz;
       const fwdX=Math.sin(engine.angle),fwdZ=Math.cos(engine.angle);
       engine.speed=velX*fwdX+velZ*fwdZ;
-      if(b.impactSpeed>2.4)triggerImpact(p.x+fwdX*reach*sign,.78,p.z+fwdZ*reach*sign,n.nx,n.nz,b.impactSpeed,true);
+      if(b.impactSpeed>2.0)triggerImpact(p.x+fwdX*reach*sign,.78,p.z+fwdZ*reach*sign,n.nx,n.nz,b.impactSpeed,hitKind);
      }else{
-      if(Math.abs(engine.speed)>2.4)triggerImpact(p.x,.78,p.z,-Math.sin(engine.angle),-Math.cos(engine.angle),Math.abs(engine.speed),true);
+      if(Math.abs(engine.speed)>2.0)triggerImpact(p.x,.78,p.z,-Math.sin(engine.angle),-Math.cos(engine.angle),Math.abs(engine.speed),hitKind);
       engine.speed=velX=velZ=0;
      }
      break;
     }
     p.x=nx;p.z=nz;continue;
    }
-   if(pass(nx,p.z))p.x=nx;if(pass(p.x,nz))p.z=nz;
+   const hitX=pass(nx,p.z),hitZ=pass(p.x,nz);
+   if(hitX)p.x=nx;if(hitZ)p.z=nz;
+   if((!hitX||!hitZ)&&!ride&&curSpeed>6&&performance.now()-lastImpactSfx>450){
+    const tree=hitTreeAt(nx,nz,world.obstacles,.75);
+    if(tree)triggerImpact(tree.x,.6,tree.z,0,1,curSpeed*.55,'tree');
+   }
   }
   if(!driving){
   const targetAngle=Math.atan2(velX,velZ);
@@ -816,12 +869,36 @@ function animate(now){if(software)requestAnimationFrame(animate);if(document.hid
    if(software)renderer.last=-100;
    previewStamp=key;
  }else if(jumpY>0&&atBuilding(pos.x,pos.z,.5)){jumpY=jumpVelocity=0}
- if(ride){ride.root.position.set(pos.x,.11,pos.z);ride.root.rotation.y=player.root.rotation.y;ride.x=pos.x;ride.z=pos.z}
+ if(ride){
+  ride.root.position.set(pos.x,.11,pos.z);ride.root.rotation.order='YXZ';
+  if(driving){
+   const longAccel=THREE.MathUtils.clamp((engine.speed-prevDriveSpeed)/Math.max(.008,dt),-22,22);
+   prevDriveSpeed=engine.speed;
+   // Spring-damped suspension: squat back on accel (-rotX), dive forward on brake (+rotX), lean on turn (rotZ)
+   const pitchT=THREE.MathUtils.clamp(-longAccel*.0042,-.06,.06);
+   const rollT=THREE.MathUtils.clamp(-engine.steer*Math.abs(engine.speed)*.0056,-.07,.07);
+   vehPitchVel+=((pitchT-vehPitch)*68-vehPitchVel*9.5)*dt;vehPitch+=vehPitchVel*dt;
+   vehRollVel+=((rollT-vehRoll)*62-vehRollVel*8.8)*dt;vehRoll+=vehRollVel*dt;
+   vehWobbleVel+=((-vehWobble)*90-vehWobbleVel*6.2)*dt;vehWobble+=vehWobbleVel*dt;
+   const buzz=Math.sin(time*(18+Math.abs(engine.speed)*1.9))*Math.min(.006,Math.abs(engine.speed)*.0004);
+   ride.root.rotation.set(vehPitch+vehWobble*.65+buzz,player.root.rotation.y,vehRoll+vehWobble);
+   // Tire-skid dust plumes behind rear wheels when braking hard or drifting with Space
+   if((engine.braking||keyboard.has('Space'))&&Math.abs(engine.speed)>3.5&&now-lastSkid>65){
+    lastSkid=now;
+    const fx=Math.sin(engine.angle),fz=Math.cos(engine.angle),rx=Math.cos(engine.angle),rz=-Math.sin(engine.angle);
+    impactFX.dust(pos.x-fx*1.45+rx*.7,.18,pos.z-fz*1.45+rz*.7,.48);
+    impactFX.dust(pos.x-fx*1.45-rx*.7,.18,pos.z-fz*1.45-rz*.7,.48);
+   }
+  }else{
+   ride.root.rotation.set(0,player.root.rotation.y,0);
+  }
+  ride.x=pos.x;ride.z=pos.z;
+ }
  if(sipStart&&now-sipStart>1380){item='';sipStart=0}
  const sip=sipStart?Math.max(0,Math.sin((now-sipStart)/1380*Math.PI)):0;
  const stageWave=!joined&&stageWaveUntil>now;
  const speedRatio=isRunning?curSpeed/13:curSpeed/4.3;
- player.update(time,walking||curSpeed>.45,!joined?stageBounce:jumpY,joined?waveUntil>now:stageWave,sitting,item,ride?.ride,sip,isRunning,turnRate,speedRatio,petUntil>now,ride?.root.userData.travel);
+ player.update(time,walking||curSpeed>.45,!joined?stageBounce:jumpY,joined?waveUntil>now:stageWave,sitting,item,ride?.ride,sip,isRunning,turnRate,speedRatio,petUntil>now,ride?.root.userData.travel,stumbleT>.15);
  if(activeRoute.length>1){
   wayPaint.opacity=.58+Math.sin(time*4.5)*.22;
   destBeacon.scale.setScalar(1+Math.sin(time*3.2)*.14);
@@ -860,7 +937,7 @@ function animate(now){if(software)requestAnimationFrame(animate);if(document.hid
      stumbleZ=res.nx*Math.min(.42,res.impactSpeed*.05);
     }
    }
-   if(res.impactSpeed>1.1)triggerImpact(res.cx,otherMetallic&&ride?.82:1.05,res.cz,-res.nx,-res.nz,res.impactSpeed,otherMetallic);
+   if(res.impactSpeed>1.1)triggerImpact(res.cx,otherMetallic&&ride?.82:1.05,res.cz,-res.nx,-res.nz,res.impactSpeed,otherMetallic?'metal':'body');
   };
   // 1. Moving traffic vehicles (auto, car, SUV, van, pickup, truck, sportbike, scooter)
   for(const v of activity.traffic){
@@ -947,6 +1024,8 @@ function animate(now){if(software)requestAnimationFrame(animate);if(document.hid
  }
  impactFX.tick(dt);
  trauma=Math.max(0,trauma-dt*1.9);
+ accidentAlpha=Math.max(0,accidentAlpha-dt*2.4);
+ accidentFlash.style.opacity=String(accidentAlpha);
  if(!software&&renderer.shadowMap.enabled&&Math.hypot(lastShadow.x-p.x,lastShadow.z-p.z)>20){
   lastShadow={x:p.x,z:p.z};aimSun(p);renderer.shadowMap.needsUpdate=true
  }
@@ -996,7 +1075,7 @@ function animate(now){if(software)requestAnimationFrame(animate);if(document.hid
  if(collecting)trail(p);
  if(++frame%(software?1:5)===0){
    drawMap(getStrangers());near=findNearby();syncStrangerUI();
-   const action=trials.mode==='fetch'?'':ride?'Park':sitting?'Stand':near?.type==='game'?'Play':near?.type==='arena'?'Battle Arena':near?.type==='uno'?'Play UNO':near?.type==='ludo'?'Play Ludo':near?.type==='hideseek'?'Hide & Seek':near?.type==='hs_tag'?'Tag!':near?.type==='entrance'?'Enter':near?.type==='bin'?(item?'Toss trash':'Dustbin'):near?.type==='pet'?(near.petRef?.follow?'Stay':'Pet'):near?.type==='shop'?'Shop':near?.type==='bench'?'Sit':near?.type==='ride'?'Ride':(near&&near.type!=='stranger'&&near.type!=='player')?'Meet':'';
+   const action=trials.mode==='fetch'?'':ride?'Park':sitting?'Stand':near?.type==='game'?'Play':near?.type==='arena'?'Battle Arena':near?.type==='uno'?'Play UNO':near?.type==='ludo'?'Play Ludo':near?.type==='hideseek'?'Hide & Seek':near?.type==='hs_tag'?'Tag!':near?.type==='entrance'?'Enter':near?.type==='bin'?(item?'Toss trash':'Dustbin'):near?.type==='pet'?(near.petRef?.follow?'Stay':'Pet'):near?.type==='shop'?'Shop':near?.type==='bench'?'Sit':(near?.type==='ride'||near?.type==='traffic_ride'||near?.type==='parked_ride')?(near?.type==='ride'?'Ride':'Drive'):(near&&near.type!=='stranger'&&near.type!=='player')?'Meet':'';
    const use=$('interact');use.hidden=!action;
    if(use.getAttribute('aria-label')!==action){
     use.querySelector('small').textContent=action;use.setAttribute('aria-label',action);
