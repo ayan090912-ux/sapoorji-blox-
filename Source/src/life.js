@@ -2,7 +2,8 @@ import * as T from 'three';
 import {makeAvatar,skinTones} from './avatar.js';
 import {station,north,south} from './pond.js';
 import {rides,roads,minor,island,crossings} from './layout.js';
-import {isTwoWheeler,isCycleKind} from './vehicles.js';
+import {isTwoWheeler,isCycleKind,specOf} from './vehicles.js';
+import {testCircleCircle,testOBBOBB,resolveImpulse} from './physics.js';
 const cube=new T.BoxGeometry(),drum=new T.CylinderGeometry(.5,.5,1,12);
 const materials=new Map();
 function piece(group,c,x,y,z,w,h,d,geo=cube,a=0,b=0){
@@ -178,9 +179,16 @@ export function life(scene,world,coarse){
  const create=(kind,color,hero)=>model(scene,kind,color,world.software,hero);
  const fleetColors=['#2a8f88','#c54835','#fcce6b','#f79638','#4775af','#34495e','#c0392b','#f3f4f6','#27ae60','#e67e22','#1d6f5c','#d93025','#2c3e50','#8e44ad','#2980b9','#e89e2e'];
  const fleet=rides.map((v,i)=>{
+  const sp=specOf(v.ride);
   const root=create(v.ride,v.ride==='car'?'#9c2833':fleetColors[i%fleetColors.length],true);
-  root.position.set(v.x,.11,v.z);root.rotation.y=!isTwoWheeler(v.ride)?-Math.PI/2:0;
-  const point={...v,root,type:'ride'};world.points.push(point);return point
+  const ang=!isTwoWheeler(v.ride)?-Math.PI/2:0;
+  root.position.set(v.x,.11,v.z);root.rotation.y=ang;
+  const point={
+   ...v,root,type:'ride',
+   mass:sp.mass,halfW:sp.halfW,halfL:sp.halfL,restitution:sp.restitution,friction:.34,
+   vx:0,vz:0,angVel:0,angle:ang,
+  };
+  world.points.push(point);return point
  });
  const strangerNames=['Rohan','Ananya','Kabir','Zoya','Vikram','Meera','Arjun','Sana','Dev','Tara','Ishaan','Riya','Nikhil','Aditi','Karan','Pooja','Siddharth','Neha','Aryan','Diya'];
  const walkers=Array.from({length:coarse?16:22},(_,i)=>{
@@ -190,15 +198,22 @@ export function life(scene,world,coarse){
   a.root.scale.setScalar(i===5||i===6?.69:.92);
   a.strangerName=strangerNames[i%strangerNames.length];
   a.strangerId='npc-'+i;
+  a.phys={x:0,z:0,ox:0,oz:0,vx:0,vz:0,mass:i===5||i===6?48:72,radius:i===5||i===6?.36:.46,restitution:.25,friction:.24,stumble:0,stX:0,stZ:0};
   return a
  });
  const cyclists=[create('cycle','#2c635d'),create('cycle','#e38f37')];
  const trafficTypes=['auto','suv','car','van','pickup','truck','hatchback','sportbike','scooter'];
  const trafficColors=['#236650','#9baebb','#d34c37','#e9e1d6','#3b6e8c','#d8dde2','#2c786c','#c0392b','#d3a33a'];
- const traffic=Array.from({length:36},(_,i)=>({
-  g:create(trafficTypes[i%trafficTypes.length],trafficColors[i%trafficColors.length]),
-  speed:8,x:99+i*33.6,z:i%2?431:409,dir:i%2?-1:1
- }));
+ const traffic=Array.from({length:36},(_,i)=>{
+  const kind=trafficTypes[i%trafficTypes.length],sp=specOf(kind),dir=i%2?-1:1;
+  return {
+   kind,g:create(kind,trafficColors[i%trafficColors.length]),
+   speed:8,x:99+i*33.6,z:i%2?431:409,laneZ:i%2?431:409,dir,
+   angle:dir*Math.PI/2,
+   mass:sp.mass,halfW:sp.halfW,halfL:sp.halfL,restitution:sp.restitution,friction:.36,
+   vx:dir*8,vz:0,angVel:0,hitYaw:0,hitTimer:0,
+  };
+ });
  const flock=Array.from({length:7},(_,i)=>{
   let bird=new T.Group();scene.add(bird);
   for(let j of [-1,1])piece(bird,'#364641',j*.47,0,0,1,.071,.33);
@@ -219,6 +234,18 @@ export function life(scene,world,coarse){
   peers(remote);
   for(const f of fleet){
    const m=f.root,u=m.userData;
+   // Integrate parked-vehicle sliding & yaw recoil after a collision
+   if(Math.hypot(f.vx,f.vz)>.04||Math.abs(f.angVel)>.01){
+    const nx=f.x+f.vx*dt,nz=f.z+f.vz*dt;
+    if(nx>40&&nx<1325&&nz>35&&nz<1055){f.x=nx;f.z=nz;}
+    else{f.vx*=-.3;f.vz*=-.3;}
+    f.angle=(f.angle??m.rotation.y)+f.angVel*dt;
+    const damp=Math.exp(-5.8*dt);
+    f.vx*=damp;f.vz*=damp;f.angVel*=Math.exp(-6.5*dt);
+    if(Math.hypot(f.vx,f.vz)<.04){f.vx=0;f.vz=0;}
+    if(Math.abs(f.angVel)<.01)f.angVel=0;
+    m.position.set(f.x,.11,f.z);m.rotation.y=f.angle;
+   }
    m.visible=!racer||f===racer||f.z<424||f.z>439||f.x<340||f.x>1025;
    if(!u.roll)continue;
    u.travel=(u.travel||0)+(m.position.x-(u.prevX??m.position.x))*Math.sin(m.rotation.y)+(m.position.z-(u.prevZ??m.position.z))*Math.cos(m.rotation.y);
@@ -226,7 +253,7 @@ export function life(scene,world,coarse){
   }
   const daylight=phase!=='night';
   for(let i=0;i<walkers.length;i++){
-   const w=walkers[i],r=i%4,d=i%2?1:-1;
+   const w=walkers[i],r=i%4,d=i%2?1:-1,ph=w.phys;
    let x,z,angle,atRest=false;
    if(i===0||i===1){
     const k=(t*(i===1?3.84:2.24)+i*38+15)%128;
@@ -248,32 +275,97 @@ export function life(scene,world,coarse){
     let u=547+(i*67+t*(2.16+r*.58))%610,dir=u>852?-1:1;if(dir<0)u=1704-u;
     const q=station(u,r<2?north:south,d*.38);x=q.x;z=q.z;angle=Math.PI/2*dir-q.a
    }
-   w.root.visible=(daylight||i%3===0)&&Math.hypot(x-p.x,z-p.z)<78&&Math.hypot(x-p.x,z-p.z)>1.27;
+   // Apply dynamic knockback displacement + smooth spring recovery to route
+   if(i!==4){
+    ph.ox+=ph.vx*dt;ph.oz+=ph.vz*dt;
+    const damp=Math.exp(-5.5*dt);
+    ph.vx*=damp;ph.vz*=damp;
+    const rec=Math.exp(-1.4*dt);
+    ph.ox*=rec;ph.oz*=rec;
+    const mag=Math.hypot(ph.ox,ph.oz);
+    if(mag>6){ph.ox*=6/mag;ph.oz*=6/mag;}
+   }else{ph.ox=ph.oz=ph.vx=ph.vz=0;}
+   ph.x=x+ph.ox;ph.z=z+ph.oz;
+   ph.stumble=Math.max(0,ph.stumble-dt*2.4);
+   w.root.visible=(daylight||i%3===0)&&Math.hypot(ph.x-p.x,ph.z-p.z)<78;
    const cycle=i===7||i===8;
    if(cycle){
-    const c=cyclists[i-7];c.visible=w.root.visible;c.userData.roll?.(t*4);c.position.set(x,.09,z);c.rotation.y=angle
+    const c=cyclists[i-7];c.visible=w.root.visible;c.userData.roll?.(t*4);c.position.set(ph.x,.09,ph.z);c.rotation.y=angle
    }
    w.shadow.visible=w.root.visible;
    if(!w.root.visible)continue;
-   w.root.position.set(x,0,z);w.root.rotation.y=angle;w.update(t*(i===1?1.26:.71)+i,!atRest,0,atRest&&i!==4&&Math.sin(t+i)>.89,i===4,'',cycle?'cycle':'',0,false,0,1,false,cycle?t*4:undefined)
+   w.root.position.set(ph.x,0,ph.z);w.root.rotation.y=angle;
+   w.update(t*(i===1?1.26:.71)+i,!atRest,0,atRest&&i!==4&&Math.sin(t+i)>.89,i===4,'',cycle?'cycle':'',0,false,0,1,false,cycle?t*4:undefined);
+   if(w.body&&ph.stumble>0.01){w.body.rotation.x=ph.stX*ph.stumble;w.body.rotation.z=ph.stZ*ph.stumble;}
+   else if(w.body){w.body.rotation.x=0;w.body.rotation.z=0;}
+  }
+  // Solid pedestrian-vs-pedestrian separation so two NPCs never walk straight through each other
+  for(let i=0;i<walkers.length;i++){
+   const a=walkers[i];if(!a.root.visible||i===4)continue;
+   for(let j=i+1;j<walkers.length;j++){
+    const b=walkers[j];if(!b.root.visible||j===4)continue;
+    const hit=testCircleCircle(a.phys.x,a.phys.z,a.phys.radius,b.phys.x,b.phys.z,b.phys.radius);
+    if(!hit)continue;
+    const res=resolveImpulse(a.phys,b.phys,hit);
+    if(res){
+     a.phys.ox+=a.phys.x-a.root.position.x;a.phys.oz+=a.phys.z-a.root.position.z;
+     b.phys.ox+=b.phys.x-b.root.position.x;b.phys.oz+=b.phys.z-b.root.position.z;
+     a.root.position.set(a.phys.x,0,a.phys.z);b.root.position.set(b.phys.x,0,b.phys.z);
+    }
+   }
   }
   for(let i=0;i<traffic.length;i++){
-   const v=traffic[i],{g,dir,z}=v;
-   const front=(p.x-v.x)*dir;
-   const stop=(front>-2&&front<9&&Math.abs(p.z-z)<3)||Array.from(remote.values()).some(r=>Math.abs(r.target.z-z)<3&&(r.target.x-v.x)*dir>0&&(r.target.x-v.x)*dir<9);
-   // Ease into crossings, leave braking distance and match the car ahead.
-   const slow=[178,393,704,864,1116,1230].some(x=>Math.abs(x-v.x)<16);
-   let gap=front>=0&&Math.abs(p.z-z)<3?front-6:Infinity;
-   for(const other of traffic)if(other!==v&&other.dir===dir){
-    const dx=((other.x-v.x)*dir+1222)%1222;
-    gap=Math.min(gap,dx-7.5)
+   const v=traffic[i],{g,dir}=v;
+   if(v.hitTimer>0){
+    // Post-collision Newtonian free-slide physics before regaining lane control
+    v.hitTimer=Math.max(0,v.hitTimer-dt);
+    v.x=99+(v.x-99+v.vx*dt+1222)%1222;
+    v.z+=v.vz*dt;
+    v.hitYaw+=v.angVel*dt;
+    v.angVel*=Math.exp(-5.2*dt);
+    v.vx*=Math.exp(-2.8*dt);
+    v.vz*=Math.exp(-3.4*dt);
+    v.speed=Math.max(0,v.vx*dir);
+   }else{
+    const z=v.z;
+    const front=(p.x-v.x)*dir;
+    const stop=(front>-2&&front<9&&Math.abs(p.z-z)<3)||Array.from(remote.values()).some(r=>Math.abs(r.target.z-z)<3&&(r.target.x-v.x)*dir>0&&(r.target.x-v.x)*dir<9);
+    const slow=[178,393,704,864,1116,1230].some(x=>Math.abs(x-v.x)<16);
+    let gap=front>=0&&Math.abs(p.z-z)<3?front-6:Infinity;
+    for(const other of traffic)if(other!==v&&other.dir===dir&&Math.abs(other.z-z)<3){
+     const dx=((other.x-v.x)*dir+1222)%1222;
+     gap=Math.min(gap,dx-7.5)
+    }
+    const target=stop?0:Math.min(slow?5.5:12,Math.sqrt(15*Math.max(0,gap)));
+    v.speed+=T.MathUtils.clamp(target-v.speed,-dt*8,dt*3.4);
+    const step=stop?0:Math.min(dt*v.speed,Math.max(0,gap));
+    v.x=99+(v.x-99+dir*step+1222)%1222;
+    // Gently pull back toward lane centerline & straight heading after a bump
+    v.z+=(v.laneZ-v.z)*(1-Math.exp(-dt*1.6));
+    v.hitYaw*=Math.exp(-dt*3.5);
+    v.angVel=0;
+    v.vx=dir*v.speed;
+    v.vz=0;
+    g.userData.control?.(0,stop||target<v.speed);
    }
-   const target=stop?0:Math.min(slow?5.5:12,Math.sqrt(15*Math.max(0,gap)));
-   v.speed+=T.MathUtils.clamp(target-v.speed,-dt*8,dt*3.4);
-   const step=stop?0:Math.min(dt*v.speed,Math.max(0,gap));
-   v.x=99+(v.x-99+dir*step+1222)%1222;
-   g.visible=!(racer&&dir<0)&&(daylight||i%3===0)&&Math.hypot(p.x-v.x,p.z-z)<160;
-   g.userData.control?.(0,stop||target<v.speed);g.userData.roll?.(v.x*dir);g.position.set(v.x,.09,z);g.rotation.y=dir*Math.PI/2
+   v.angle=dir*Math.PI/2+v.hitYaw;
+   g.visible=!(racer&&dir<0)&&(daylight||i%3===0)&&Math.hypot(p.x-v.x,p.z-v.z)<160;
+   g.userData.roll?.(v.x*dir);g.position.set(v.x,.09,v.z);g.rotation.y=v.angle
+  }
+  // Chain-reaction traffic-vs-traffic collisions whenever a bumped vehicle slides into another lane
+  for(let i=0;i<traffic.length;i++){
+   const a=traffic[i];if(a.hitTimer<=0)continue;
+   for(let j=0;j<traffic.length;j++){
+    if(i===j)continue;
+    const b=traffic[j];if(Math.abs(a.x-b.x)>6.5||Math.abs(a.z-b.z)>6.5)continue;
+    const hit=testOBBOBB(a.x,a.z,a.angle,a.halfW,a.halfL,b.x,b.z,b.angle,b.halfW,b.halfL);
+    if(!hit)continue;
+    const res=resolveImpulse(a,b,hit);
+    if(res&&res.impactSpeed>.8){
+     b.hitTimer=Math.max(b.hitTimer,Math.min(1.4,.4+res.impactSpeed*.08));
+     a.hitTimer=Math.max(a.hitTimer,.35);
+    }
+   }
   }
   for(let i=0;i<flock.length;i++){
    const g=flock[i],a=t*.13+i*.085;
@@ -281,5 +373,5 @@ export function life(scene,world,coarse){
    g.rotation.y=-a;g.children.forEach((m,j)=>m.rotation.z=(j?1:-1)*(.14+.38*Math.sin(t*5+i)))
   }
  }
- return {fleet,tick,walkers}
+ return {fleet,traffic,tick,walkers}
 }

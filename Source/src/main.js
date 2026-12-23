@@ -31,7 +31,8 @@ import {createArenaController} from './arena.js';
 import {createClubsController} from './clubs.js';
 import {sfx} from './roblox.js';
 import {signage} from './signs.js';
-import {specOf,isEnclosed} from './vehicles.js';
+import {specOf,isEnclosed,PERSON_MASS,PERSON_RADIUS} from './vehicles.js';
+import {testCircleCircle,testCircleOBB,testOBBOBB,resolveImpulse,estimateWallNormal,resolveStaticWall,createImpactFX} from './physics.js';
 import {skyline} from './horizon.js';
 import {atBuilding} from './garden.js';
 import {skyAt} from './sky.js';
@@ -76,6 +77,19 @@ const air=atmosphere(scene,coarse,software);
 const activity=life(scene,world,coarse||software);
 const fauna=wildlife(scene,world,(x,z)=>canMove(x,z,world.obstacles,.22));
 const hygiene=sanitation(scene,world);
+const impactFX=createImpactFX(scene,software);
+let trauma=0,lastImpactSfx=0,kbX=0,kbZ=0,stumbleT=0,stumbleX=0,stumbleZ=0;
+function triggerImpact(cx,cy,cz,nx,nz,speed,metallic){
+ if(speed<1.1)return;
+ const s=Math.min(2.2,speed/9.5);
+ trauma=Math.min(1,Math.max(trauma,Math.min(.92,.14+speed/26)));
+ if(metallic){impactFX.sparks(cx,cy,cz,nx,nz,s);impactFX.dust(cx,.28,cz,s*.65);}
+ else{impactFX.dust(cx,.65,cz,s*.8);}
+ if(performance.now()-lastImpactSfx>110){
+  lastImpactSfx=performance.now();
+  sfx.play(metallic&&speed>3.5?'crash':'bump');
+ }
+}
 let ride=null,item='',sipStart=0,petUntil=0,bagCount=0;
 const snacks={chai:['Masala chai','Sip chai'],lime:['Nimbu pani','Drink nimbu pani'],singara:['Singara','Eat singara'],cake:['Chocolate cake','Eat cake']};
 function consume(){
@@ -756,7 +770,18 @@ function animate(now){if(software)requestAnimationFrame(animate);if(document.hid
    if(driving){
     const sign=Math.sign(engine.speed),reach=ride.ride==='truck'?1.96:1.04;
     if(!pass(nx,nz)||!pass(nx+sign*reach*Math.sin(engine.angle),nz+sign*reach*Math.cos(engine.angle))){
-     engine.speed=velX=velZ=0;break;
+     const n=estimateWallNormal(p.x,p.z,pass,.55);
+     if(n){
+      const b=resolveStaticWall(velX,velZ,n.nx,n.nz,spec.restitution,.22);
+      velX=b.vx;velZ=b.vz;
+      const fwdX=Math.sin(engine.angle),fwdZ=Math.cos(engine.angle);
+      engine.speed=velX*fwdX+velZ*fwdZ;
+      if(b.impactSpeed>2.4)triggerImpact(p.x+fwdX*reach*sign,.78,p.z+fwdZ*reach*sign,n.nx,n.nz,b.impactSpeed,true);
+     }else{
+      if(Math.abs(engine.speed)>2.4)triggerImpact(p.x,.78,p.z,-Math.sin(engine.angle),-Math.cos(engine.angle),Math.abs(engine.speed),true);
+      engine.speed=velX=velZ=0;
+     }
+     break;
     }
     p.x=nx;p.z=nz;continue;
    }
@@ -806,6 +831,122 @@ function animate(now){if(software)requestAnimationFrame(animate);if(document.hid
  const p=player.root.position;trials.tick(dt,isUI());world.lighting.follow(p);scene.userData.marketUpdate?.(time,scene.userData.lightLevel||0);world.leaves(p);cull(p);
  scene.userData.rest=!trials.mode&&curSpeed<.12&&!walking&&!camPointer&&!jumpY&&!sipStart&&now>waveUntil;
  activity.tick(p,time,dt,phase,remotes,trials.mode==='race'?ride:null);fauna.tick(p,time,dt,phase,driving);hygiene.tick(p,time,dt,phase,msg=>{if(!trials.mode&&!ride&&!isUI())toast(msg)});clubs.tick(dt,time);air.tick(p,time,phase);
+ // Apply real 2D SAT / Newtonian impulse collisions across player, traffic cars, parked fleet, walkers & residents
+ if(joined&&!isUI()){
+  const pSpec=ride?specOf(ride.ride):null;
+  const pBody=ride?{
+   x:p.x,z:p.z,vx:velX,vz:velZ,angle:player.root.rotation.y,angVel:0,
+   mass:pSpec.mass,halfW:pSpec.halfW,halfL:pSpec.halfL,restitution:pSpec.restitution,friction:.32
+  }:{
+   x:p.x,z:p.z,vx:velX+kbX,vz:velZ+kbZ,mass:PERSON_MASS,radius:PERSON_RADIUS,restitution:.25,friction:.24
+  };
+  const applyPlayerBody=(res,otherMetallic)=>{
+   if(!res)return;
+   if(canMove(pBody.x,pBody.z,world.obstacles,pSpec?pSpec.radius:.55)){p.x=pBody.x;p.z=pBody.z;}
+   if(ride){
+    velX=pBody.vx;velZ=pBody.vz;
+    if(driving){
+     engine.angle+=pBody.angVel*.08;
+     player.root.rotation.y=engine.angle;
+     engine.speed=velX*Math.sin(engine.angle)+velZ*Math.cos(engine.angle);
+    }
+   }else{
+    kbX=pBody.vx-velX;kbZ=pBody.vz-velZ;
+    const kbMag=Math.hypot(kbX,kbZ);
+    if(kbMag>16){kbX*=16/kbMag;kbZ*=16/kbMag;}
+    if(res.impactSpeed>1.6){
+     stumbleT=Math.min(1,stumbleT+Math.min(1,res.impactSpeed/8));
+     stumbleX=-res.nz*Math.min(.42,res.impactSpeed*.05);
+     stumbleZ=res.nx*Math.min(.42,res.impactSpeed*.05);
+    }
+   }
+   if(res.impactSpeed>1.1)triggerImpact(res.cx,otherMetallic&&ride?.82:1.05,res.cz,-res.nx,-res.nz,res.impactSpeed,otherMetallic);
+  };
+  // 1. Moving traffic vehicles (auto, car, SUV, van, pickup, truck, sportbike, scooter)
+  for(const v of activity.traffic){
+   if(!v.g.visible||Math.hypot(pBody.x-v.x,pBody.z-v.z)>6.5)continue;
+   const hit=ride
+    ?testOBBOBB(pBody.x,pBody.z,pBody.angle,pBody.halfW,pBody.halfL,v.x,v.z,v.angle,v.halfW,v.halfL)
+    :testCircleOBB(pBody.x,pBody.z,pBody.radius,v.x,v.z,v.angle,v.halfW,v.halfL);
+   if(!hit)continue;
+   const res=resolveImpulse(pBody,v,hit);
+   if(res){
+    v.x=Math.max(99,Math.min(1321,v.x));
+    if(res.impactSpeed>.9)v.hitTimer=Math.max(v.hitTimer,Math.min(1.6,.45+res.impactSpeed*.08));
+    v.g.position.set(v.x,.09,v.z);v.g.rotation.y=v.angle;
+    applyPlayerBody(res,true);
+   }
+  }
+  // 2. Parked/drivable fleet vehicles (solid, pushable, spinning with mass ratios!)
+  for(const f of activity.fleet){
+   if(f===ride||!f.root.visible||Math.hypot(pBody.x-f.x,pBody.z-f.z)>6.5)continue;
+   const ang=f.angle??f.root.rotation.y;
+   const hit=ride
+    ?testOBBOBB(pBody.x,pBody.z,pBody.angle,pBody.halfW,pBody.halfL,f.x,f.z,ang,f.halfW,f.halfL)
+    :testCircleOBB(pBody.x,pBody.z,pBody.radius,f.x,f.z,ang,f.halfW,f.halfL);
+   if(!hit)continue;
+   const res=resolveImpulse(pBody,f,hit);
+   if(res){
+    f.root.position.set(f.x,.11,f.z);
+    applyPlayerBody(res,Boolean(ride));
+   }
+  }
+  // 3. Pedestrian walkers (shoulder bumps, stumble lean, knockback on vehicle impact!)
+  for(const w of activity.walkers){
+   if(!w.root.visible||Math.hypot(pBody.x-w.phys.x,pBody.z-w.phys.z)>4.2)continue;
+   const hit=ride
+    ?testCircleOBB(w.phys.x,w.phys.z,w.phys.radius,pBody.x,pBody.z,pBody.angle,pBody.halfW,pBody.halfL)
+    :testCircleCircle(pBody.x,pBody.z,pBody.radius,w.phys.x,w.phys.z,w.phys.radius);
+   if(!hit)continue;
+   const res=ride?resolveImpulse(w.phys,pBody,hit):resolveImpulse(pBody,w.phys,hit);
+   if(res){
+    w.phys.ox+=w.phys.x-w.root.position.x;w.phys.oz+=w.phys.z-w.root.position.z;
+    w.root.position.set(w.phys.x,0,w.phys.z);
+    if(res.impactSpeed>1.2){
+     w.phys.stumble=Math.min(1,w.phys.stumble+Math.min(1,res.impactSpeed/6));
+     w.phys.stX=(ride?res.nz:-res.nz)*.38;w.phys.stZ=(ride?-res.nx:res.nx)*.38;
+    }
+    applyPlayerBody(ride?{...res,nx:-res.nx,nz:-res.nz}:res,false);
+   }
+  }
+  // 4. Static Garden Walk residents & animated cleaning staff (solid shoulder bumps)
+  for(const r of residents){
+   if(Math.hypot(pBody.x-r.x,pBody.z-r.z)>4)continue;
+   const rBody={x:r.x,z:r.z,vx:0,vz:0,mass:PERSON_MASS,radius:PERSON_RADIUS,restitution:.25,friction:.24,static:true};
+   const hit=ride
+    ?testCircleOBB(r.x,r.z,PERSON_RADIUS,pBody.x,pBody.z,pBody.angle,pBody.halfW,pBody.halfL)
+    :testCircleCircle(pBody.x,pBody.z,pBody.radius,r.x,r.z,PERSON_RADIUS);
+   if(!hit)continue;
+   const res=ride?resolveImpulse(rBody,pBody,hit):resolveImpulse(pBody,rBody,hit);
+   if(res)applyPlayerBody(ride?{...res,nx:-res.nx,nz:-res.nz}:res,false);
+  }
+  for(const c of hygiene.cleaners){
+   if(!c.av.root.visible||Math.hypot(pBody.x-c.x,pBody.z-c.z)>4)continue;
+   const cBody={x:c.x,z:c.z,vx:0,vz:0,mass:PERSON_MASS,radius:PERSON_RADIUS,restitution:.25,friction:.24};
+   const hit=ride
+    ?testCircleOBB(c.x,c.z,PERSON_RADIUS,pBody.x,pBody.z,pBody.angle,pBody.halfW,pBody.halfL)
+    :testCircleCircle(pBody.x,pBody.z,pBody.radius,c.x,c.z,PERSON_RADIUS);
+   if(!hit)continue;
+   const res=ride?resolveImpulse(cBody,pBody,hit):resolveImpulse(pBody,cBody,hit);
+   if(res){
+    if(canMove(cBody.x,cBody.z,world.obstacles,.48)){c.x=cBody.x;c.z=cBody.z;c.av.root.position.set(c.x,0,c.z);}
+    applyPlayerBody(ride?{...res,nx:-res.nx,nz:-res.nz}:res,false);
+   }
+  }
+  // Integrate player knockback decay & stumble lean
+  if(!ride&&(Math.hypot(kbX,kbZ)>.08||stumbleT>.01)){
+   const nx=p.x+kbX*dt,nz=p.z+kbZ*dt;
+   if(canMove(nx,p.z,world.obstacles,.55))p.x=nx;
+   if(canMove(p.x,nz,world.obstacles,.55))p.z=nz;
+   kbX*=Math.exp(-7.5*dt);kbZ*=Math.exp(-7.5*dt);
+   stumbleT=Math.max(0,stumbleT-dt*2.8);
+   if(player.body){player.body.rotation.x=stumbleX*stumbleT;player.body.rotation.z=stumbleZ*stumbleT;}
+  }else if(player.body&&!ride){
+   player.body.rotation.x=0;player.body.rotation.z=0;
+  }
+ }
+ impactFX.tick(dt);
+ trauma=Math.max(0,trauma-dt*1.9);
  if(!software&&renderer.shadowMap.enabled&&Math.hypot(lastShadow.x-p.x,lastShadow.z-p.z)>20){
   lastShadow={x:p.x,z:p.z};aimSun(p);renderer.shadowMap.needsUpdate=true
  }
@@ -843,6 +984,12 @@ function animate(now){if(software)requestAnimationFrame(animate);if(document.hid
  const targetFov=baseFov+(spec?.enclosed?Math.min(9,curSpeed*.32):spec?.motor?5:isRunning?4:0);
  if(Math.abs(targetFov-camera.fov)>.05){curFov=camera.fov+(targetFov-camera.fov)*Math.min(1,dt*6);camera.fov=curFov;camera.updateProjectionMatrix()}
  look.set(p.x-Math.sin(yaw)*3+velX*.05,1.29+jumpY*.35+(covered?0:Math.max(0,-pitch)*8),p.z-Math.cos(yaw)*3+velZ*.05);camera.lookAt(look);
+ }
+ if(trauma>.01){
+  const shake=trauma*trauma;
+  camera.rotation.x+=Math.sin(time*47)*.048*shake;
+  camera.rotation.y+=Math.cos(time*53)*.042*shake;
+  camera.rotation.z+=Math.sin(time*61)*.036*shake;
  }
  horizon.move(camera.position);renderer.render(scene,camera);
 

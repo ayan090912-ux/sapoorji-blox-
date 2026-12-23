@@ -267,6 +267,30 @@ export const sfx = {
       g.gain.setValueAtTime(0.05, t);
       g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
       osc.start(t); osc.stop(t + 0.23);
+    } else if (type === 'crash') {
+      // Metallic crunch noise burst + heavy low-end chassis thud
+      const len = Math.floor(ac.sampleRate * 0.24);
+      const buf = ac.createBuffer(1, len, ac.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.8);
+      const src = ac.createBufferSource(); src.buffer = buf;
+      const flt = ac.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.setValueAtTime(520, t); flt.Q.value = 1.1;
+      const ng = ac.createGain(); ng.gain.setValueAtTime(0.18, t); ng.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+      src.connect(flt).connect(ng).connect(ac.destination); src.start(t);
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(118, t);
+      osc.frequency.exponentialRampToValueAtTime(32, t + 0.20);
+      g.gain.setValueAtTime(0.20, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      osc.start(t); osc.stop(t + 0.23);
+    } else if (type === 'bump') {
+      // Soft cloth/shoulder bump or light tyre tap
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(145, t);
+      osc.frequency.exponentialRampToValueAtTime(58, t + 0.085);
+      g.gain.setValueAtTime(0.075, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.095);
+      osc.start(t); osc.stop(t + 0.10);
     }
   }
 };
