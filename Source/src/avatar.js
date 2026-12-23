@@ -1,3 +1,4 @@
+import {person} from './person.js';
 import {pavement} from './pond.js';
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -12,7 +13,7 @@ export const presets={male:0,female:1,other:2};
 export const skinTones=['#f3c59f','#dc9b70','#b87552','#834a35','#563124'];
 export const styles=['Short','Ponytail','Cap','Bob','Spiky','Curls','Helmet Lv.3','Headphones','Beanie'];
 export const bodyStyles=['Classic','Compact','Athletic'];
-export const outfitStyles=['Hoodie','Tactical Vest','T-Shirt','Kurta','Tracksuit'];
+export const outfitStyles=['Field jacket','Tactical Vest','T-Shirt','Button-down','Track top'];
 export const bagStyles=['None','School Bag','Lv.2 Pack','Tote Bag'];
 export const hairColors=['#241a1d','#101014','#5a3624','#8c3b28','#c9974c','#a9b0b8'];
 export const pantColors=['#202c3d','#25272b','#39473a','#8f7e63','#355175'];
@@ -162,6 +163,7 @@ function getClips(){
 }
 
 export function makeAvatar(scene,color='#3b7fca',skin=skinTones[1],style=0){
+ if(!scene.userData.software)return person(scene,color,skin,style,getClips());
  const root=new THREE.Group(),body=new THREE.Group();root.add(body);scene.add(root);
 
  const paint=(c,r=.38,m=.05)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
@@ -252,7 +254,7 @@ export function makeAvatar(scene,color='#3b7fca',skin=skinTones[1],style=0){
  // 3: Casual Canvas Tote Bag (slung on shoulder)
  rPart(paint('#d9c7a6',.86),[0.46,.22,-.06],[.16,.44,.38],bagGroups[3],.03,1);
 
- // BGMI Tactical Vest & Outfit overlays (on spine)
+ // Classic Vest & Outfit overlays (on spine)
  const vestGroup=new THREE.Group();spine.add(vestGroup);
  rPart(paint('#3b4036',.78,.08),[0,.42,0],[.95,.54,.54],vestGroup,.07,2);
  for(const k of [-1,0,1])rPart(paint('#2b2f28',.85),[k*.24,.30,.28],[.19,.18,.07],vestGroup,.02,1); // ammo/utility pouches
@@ -447,14 +449,14 @@ export function makeAvatar(scene,color='#3b7fca',skin=skinTones[1],style=0){
   // Bag style (default School Bag = 1)
   const bg=typeof extras.bag==='number'?extras.bag:1;
   bagGroups.forEach((g,i)=>g.visible=i===bg);
-  // Outfit style (0 Hoodie, 1 Tactical Vest, 2 T-Shirt, 3 Kurta, 4 Tracksuit)
+  // Outfit style (0 Field jacket, 1 Tactical Vest, 2 T-Shirt, 3 Button-down, 4 Track top)
   const os=typeof extras.outfit==='number'?extras.outfit:0;
   vestGroup.visible=os===1;
   for(const sleeve of sleeves)sleeve.material=os===2?skinM:shirt;
   hood.visible=os===0;zip.visible=os===0||os===4;
   kurtaHem.visible=os===3;
   trackStripe.visible=os===4;
-  // Body style (0 BGMI Tactical, 1 Roblox R15 compact, 2 GTA 5 Smooth athletic)
+  // Body style (0 Classic, 1 Roblox R15 compact, 2 GTA 5 Smooth athletic)
   const bs=typeof extras.body==='number'?extras.body:0;
   if(bs===2){baseScaleX=.45;baseScaleY=.80;baseScaleZ=.40;head.scale.set(.50,.33,.56);sh.material.opacity=.34;}
   else if(bs===0){baseScaleX=.42;baseScaleY=.77;baseScaleZ=.39;head.scale.set(.546,.357,.59);sh.material.opacity=.26;}

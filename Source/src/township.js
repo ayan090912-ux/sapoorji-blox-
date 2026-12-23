@@ -1,15 +1,16 @@
 import * as T from 'three';
+import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import packed from './facade.json' with {type:'json'};
 import {buildings} from './layout.js';
 import {roofPlan,heightOf,high} from './plans.js';
 
 // Local coordinates use the footprint basis. Each opening is set into a
 // deeper plaster bay. The small metal parts only exist near the viewer.
-const ivory='#ebe8dd',cream='#d8bb86',trim='#ded2af',dark='#434642';
+const ivory='#eeeae1',cream='#dcc291',trim='#e2d3b7',dark='#434642';
 export function elevations(b,id,box,software,details){
  const {x,z,a,w,d,t,floors}=b,c=Math.cos(a),s=Math.sin(a),base=3.85,H=floors*2.75,Y=base+H,mid=base+H/2;
  const tall=high(b),F=d/2;
- const sand=(tall?['#d5b991','#e3d7b8','#d2bb94','#d4c89e']:['#dfc28e','#e1bf85','#e1cc99','#dfc391'])[Math.floor(b.z/30+id/5)%4];
+ const sand=(tall?['#d7c6a8','#e4d6bc','#d4c2a5','#ded2b0']:['#e1c895','#e6cd9e','#e0cfa9','#e1cc9c'])[Math.floor(b.z/30+id/5)%4];
  function B(u,y,v,W,h,D,col){box(x+c*u-s*v,y,z+s*u+c*v,W,h,D,col,-a)}
  function fit(name,u,y,v,dir,scale=1,sy=1){
   details.push({name,x:x+c*u-s*v,y,z:z+s*u+c*v,angle:-a+(dir<0?Math.PI:0),scale,sy})
@@ -51,6 +52,14 @@ export function elevations(b,id,box,software,details){
    }
    B(sign*(w/2+.028),mid, k*d*.3,.076,H,.119,'#b29c75')
   }
+  // End elevations have a rendered service chase and drip caps.
+  const end=sign*(w/2+.06);
+  B(end,mid,0,.164,H,d*.226,ivory);
+  for(const k of [-1,1]){
+   B(end+sign*.126,mid,k*d*.093,.096,H,.097,'#afa794');
+   B(end,mid,k*d*.402,.151,H,.196,trim)
+  }
+  B(end,Y+.11,0,.52,.21,d*.252,ivory);
   P(0,Y+.64,.545,throat+.49,.322,1.31,sand);
   P(0,Y+.856,.566,throat+.56,.111,1.34,ivory);
   for(let f=0;f<floors;f++){
@@ -86,13 +95,16 @@ export function elevations(b,id,box,software,details){
      P(bx+.3,y+.961,1.578,.657,.821,.043,n%2?'#916858':'#586f7d');
      P(bx-.32,y+.948,1.565,.52,.764,.036,'#beb8ad')
     }
-    if(tall&&n%4===1){
+    if(n%7===1)fit('PottedPalm',bx+opening*.29*sign,y+.17,sign*(F+1.07),sign,.9+(n%3)*.09,.73+(n%5)*.13);
+    if((tall&&n%4===1)||(!tall&&f>0&&n%6===2)){
+     fit('Condenser',u+.07,y+.385,sign*(F+1.84),sign);
      P(u+.07,y+.38,1.539,.91,.517,.528,'#bebaae');
      P(u+.07,y+.385,1.81,.717,.367,.037,'#555950')
     }
-    if(Math.abs(Math.sin(a))>.1||id%3===0||tall){
+    if(tall||id%3!==1||k===1){
      B(sign*(w/2+.058),y+1.52,k*d*.272,.139,1.294,1.421,'#44565e');
-     B(sign*(w/2+.158),y+2.248,k*d*.272,.37,.092,1.632,ivory)
+     B(sign*(w/2+.158),y+2.248,k*d*.272,.37,.092,1.632,ivory);
+     if(n%3!==2)B(sign*(w/2+.109),y+.824,k*d*.272,.247,.081,1.514,trim)
     }
    }
   }
@@ -100,7 +112,7 @@ export function elevations(b,id,box,software,details){
  }
  // Common terrace. These coordinates also drive walkable area and collision.
  const deck=heightOf(b);
- B(0,Y+.058,0,w,.164,d,'#aba596');
+ B(0,Y+.058,0,w,.164,d,'#ada698');
  for(const side of [-1,1]){
   B(0,deck+.493,side*(F-.071),w,.992,.163,'#ded8c3');
   B(0,deck+1.012,side*(F-.071),w+.043,.09,.25,'#f3f1e6');
@@ -137,15 +149,65 @@ function decode(name){
  for(const [k,a,n] of [['position',pos,3],['color',color,3],['finish',rough,1]])g.setAttribute(k,new T.Float32BufferAttribute(a,n));
  g.computeVertexNormals();return g
 }
+// A single instanced shell keeps the distant streets inhabited past the
+// high-detail draw distance. It fits inside the near facade at every LOD.
+function distantWings(scene){
+ const mat=new T.MeshStandardMaterial({color:'#e2d5ba',roughness:.91});
+ mat.onBeforeCompile=s=>{
+  s.vertexShader='varying vec2 bayUV;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+   #include <begin_vertex>
+   float count=abs(normal.x)>.9?2.:length(instanceMatrix[0].xyz)>24.?9.:6.;
+   bayUV=vec2(uv.x*count,uv.y*round(length(instanceMatrix[1].xyz)/2.75));
+  `);
+  s.fragmentShader='varying vec2 bayUV;\n'+s.fragmentShader.replace('#include <color_fragment>',`
+   #include <color_fragment>
+   vec2 q=abs(fract(bayUV)-.5);
+   float win=(1.-smoothstep(.168,.245,q.x))*(1.-smoothstep(.21,.31,q.y));
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.084,.113,.12),win);
+  `)
+ };
+ const shell=new T.InstancedMesh(new T.BoxGeometry(),mat,buildings.length),d=new T.Object3D();
+ buildings.forEach((b,i)=>{
+  d.position.set(b.x,3.85+b.floors*1.375,b.z);d.rotation.y=-b.a;
+  d.scale.set(b.w-.12,2.75*b.floors-.12,b.d-.12);d.updateMatrix();shell.setMatrixAt(i,d.matrix)
+ });
+ shell.name='Distant wings';scene.add(shell)
+}
+function fixture(name){
+ const parts=[];
+ function add(g,x,y,z,hex,r=.65){
+  g.translate(x,y,z);g.deleteAttribute('uv');
+  const n=g.attributes.position.count,c=new T.Color(hex),colors=new Float32Array(n*3);
+  for(let i=0;i<n;i++)c.toArray(colors,i*3);
+  g.setAttribute('color',new T.BufferAttribute(colors,3));
+  g.setAttribute('finish',new T.BufferAttribute(new Float32Array(n).fill(r),1));parts.push(g)
+ }
+ if(name==='Condenser'){
+  add(new T.CylinderGeometry(.18,.18,.034,22).rotateX(Math.PI/2),.115,0,.007,'#282e2e');
+  for(let i=1;i<=5;i++)add(new T.TorusGeometry(i*.035,.005,4,24),.115,0,.032,'#b2b5ab',.37);
+  for(let i=-3;i<=3;i++)add(new T.BoxGeometry(.181,.017,.05),-.219,.04*i,.005,'#96978b');
+  for(const s of [-1,1])add(new T.BoxGeometry(.054,.069,.59),s*.331,-.277,-.319,'#777669')
+ }else{
+  add(new T.CylinderGeometry(.198,.127,.357,14),0,.178,0,'#ad6845');
+  add(new T.CylinderGeometry(.212,.212,.047,14),0,.347,0,'#c88a63');
+  for(let i=0;i<12;i++){
+   const t=i*2.4,dist=i%2?.174:.116;
+   add(new T.SphereGeometry(1,7,5).scale(.077,.327,.037).rotateZ(i%2?-.79:-.49).rotateY(-t),
+    Math.cos(t)*dist,.569+(i%2?.008:.091),Math.sin(t)*dist,['#637d34','#375738','#749148'][i%3])
+  }
+ }
+ const g=mergeGeometries(parts);parts.forEach(p=>p.dispose());return g
+}
 export function fittings(scene,items,mobile){
+ distantWings(scene);
  const groups=[],dummy=new T.Object3D();
- for(const name of Object.keys(packed)){
+ for(const name of [...Object.keys(packed),'PottedPalm','Condenser']){
   const mat=new T.MeshStandardMaterial({vertexColors:true});
   mat.onBeforeCompile=s=>{
    s.vertexShader='attribute float finish; varying float wear;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nwear=finish;');
    s.fragmentShader='varying float wear;\n'+s.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=wear;')
   };
-  const mesh=new T.InstancedMesh(decode(name),mat,name==='SM_StairHead'?90:(mobile?150:390));
+  const mesh=new T.InstancedMesh(packed[name]?decode(name):fixture(name),mat,name==='SM_StairHead'?90:(mobile?150:390));
   mesh.name=name;mesh.frustumCulled=false;mesh.castShadow=false;mesh.receiveShadow=true;mesh.count=0;scene.add(mesh);
   groups.push([mesh,items.filter(p=>p.name===name)])
  }

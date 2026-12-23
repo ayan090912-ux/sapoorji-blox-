@@ -1,3 +1,4 @@
+import {finish as photo} from './finishes.js';
 // Local, seamless noise tile in world coordinates: no network texture dependencies.
 import * as T from 'three';
 import textures from './tiles.json' with {type:'json'};
@@ -103,7 +104,9 @@ export function surface(material,color,foliage,scene){
     float skyBand=smoothstep(-.12,.06,normalize(paneRay).y+.1*sin(flatSeed*60.));
     cool=mix(cool*.64,cool*1.22,backWall)*(.72+.28*smoothstep(0.,.3,rear.y));
     cool=mix(cool,vec3(.45,.59,.69),(.11+reflectance*.46)*skyBand*(1.-dusk*.89));
+    float grille=step(.79,flatSeed)*step(front.y,.77)*max(step(.935,fract(front.y*6.)),step(.935,fract(front.x*7.)));
     cool+=vec3(.09,.076,.054)*(slats+cornice*backWall);
+    cool*=1.-.53*grille;
     totalEmissiveRadiance*=(.31+.69*backWall)*(.82+flatSeed*.28)*(1.-slats*.6);
     vec3 glassCol=mix(cool,vec3(.44,.36,.28)*silk,curtain*.63);
     diffuseColor.rgb=mix(glassCol,vec3(.052,.067,.07),border)*(.66+.34*smoothstep(.0,.18,1.-heightW));
@@ -112,6 +115,7 @@ export function surface(material,color,foliage,scene){
    return;
   }
   if(road||finish||lawn)s.uniforms.surfTile={value:lawn?cutGrass():sample(road?'asphalt_02':'concrete_floor_worn_001')};
+  if(road||lawn||finish)s.uniforms.surfacePhoto={value:photo(road?'asphalt_02':lawn?'grass_ground':'grey_plaster')};
   s.uniforms.clock=clock;s.uniforms.grain={value:noise()};
   s.vertexShader='varying vec3 localPos;varying vec2 extent; uniform float clock; varying vec3 parkPos;\n'+s.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
@@ -119,11 +123,14 @@ export function surface(material,color,foliage,scene){
    parkPos=obj;localPos=position;extent=vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[2].xyz));
    ${foliage?'transformed.x += 0.022 * smoothstep(2.5,5.,obj.y)*sin(1.6*clock+obj.x*.52+obj.z*.38);':''}
   `);
-  s.fragmentShader='varying vec3 localPos;varying vec2 extent;uniform float wet;uniform float dusk;uniform float clock;uniform sampler2D surfTile;uniform sampler2D grain;varying vec3 parkPos;\n'+s.fragmentShader.replace('#include <color_fragment>',`
+  s.fragmentShader='varying vec3 localPos;varying vec2 extent;uniform float wet;uniform float dusk;uniform float clock;uniform sampler2D surfacePhoto;uniform sampler2D surfTile;uniform sampler2D grain;varying vec3 parkPos;\n'+s.fragmentShader.replace('#include <color_fragment>',`
     #include <color_fragment>
     vec2 uvPark=parkPos.xz + parkPos.y*vec2(.5,.68);
     ${finish?`
       vec2 facade=vec2(parkPos.x+parkPos.z,parkPos.y);
+      vec2 finishUV=abs(localPos.y)>.49999?parkPos.xz:facade;
+      float plaster=texture2D(surfacePhoto,finishUV*.28).g;
+      diffuseColor.rgb*=clamp(.78+.96*plaster,.73,1.32);
       float streak=texture2D(grain,facade*vec2(.021,.0016)).r-.5;
       float grime=texture2D(grain,uvPark*.16).r-.5;
       float damp=1.-smoothstep(0.,1.14,parkPos.y);
@@ -179,7 +186,9 @@ export function surface(material,color,foliage,scene){
      diffuseColor.rgb*=.95+.21*specks+.35*patches+.22*(leach-.5)-.31*puddles-.058*path;
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.208,.16,.097)*variation,dirt*(.15+leach*.32));
      diffuseColor.rgb*=1.-.48*gutter;
-     float relief=.0048*grit+.0028*aggregate+.0015*grainFine;
+     float aggregatePhoto=texture2D(surfacePhoto,asphalt*.217+drift*.063).g;
+     float relief=.0048*grit+.0028*aggregate+.0015*grainFine+.004*aggregatePhoto;
+     diffuseColor.rgb*=clamp(.62+5.23*aggregatePhoto,.58,1.42);
      diffuseColor.rgb+=mix(vec3(.27,.36,.46),vec3(.06,.10,.18),dusk)*puddles*(.28+.72*grazing);
     `:''}
     ${lawn?`
@@ -188,6 +197,8 @@ export function surface(material,color,foliage,scene){
       float grass=texture2D(surfTile,parkPos.xz*.38).r;
       float fine=texture2D(surfTile,parkPos.zx*.65).r;
       diffuseColor.rgb*=.99+.86*(fine-.5);
+      float groundDetail=texture2D(surfacePhoto,parkPos.xz*.216).g;
+      diffuseColor.rgb*=clamp(.53+4.1*groundDetail,.58,1.53);
       float faded=smoothstep(.38,.9,soil+.43*patches);
       diffuseColor.rgb*=mix(vec3(.32,.41,.25),vec3(.68,.59,.39),faded)*(.74+herb*.46+.56*patches+1.55*(grass-.5));
     `:''}

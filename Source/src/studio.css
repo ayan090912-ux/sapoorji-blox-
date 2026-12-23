@@ -79,3 +79,9 @@
  #game .stage-bottom{padding-bottom:13px;gap:6px}
  #game .stage-brand{margin-top:-10px}
 }
+
+#welcome .gender-options input{width:100%;height:100%}
+#welcome .gender-options input:checked+span{background:#ffbf93;color:#191b23}
+#welcome .gender-options input:focus-visible+span{outline:2px solid white}
+#welcome .gender-options span{font-size:12px}
+#welcome legend.field-label{padding:0;margin-bottom:6px}

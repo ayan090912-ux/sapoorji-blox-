@@ -7,7 +7,7 @@
   <button id="quickMap" class="glass" aria-label="Open map" title="Map (M)"><svg viewBox="0 0 24 24"><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3ZM9 3v15m6-12v15"/></svg></button>
  </div>
  <div id="rbxTopbar" role="toolbar" aria-label="Game toolbar">
-  <button id="rbxMenu" class="rbx-pill icon-only" type="button" title="Menu (Esc)" aria-label="Open menu"><span class="rbx-logo"></span></button>
+  <button id="rbxMenu" class="rbx-pill icon-only" type="button" title="Menu (Esc)" aria-label="Open menu"><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4H18M2 10H18M2 16H13" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
   <button id="rbxChat" class="rbx-pill" type="button" title="Chat (T)">Chat</button>
   <button id="rbxMap" class="rbx-pill" type="button" title="Map (M)">Map</button>
   <button id="gamesBtn" class="rbx-pill" type="button">Games</button>
@@ -116,14 +116,7 @@
   <button type="button" id="randomName" class="inline-dice" title="Suggest a name" aria-label="Suggest a name">↻</button>
  </div>
 
- <fieldset class="field-group" hidden>
-  <legend class="sr-only">Preset</legend>
-  <div class="gender-options">
-   <label><input type="radio" name="gender" aria-label="Male" value="male" required><span>Male</span></label>
-   <label><input type="radio" name="gender" aria-label="Female" value="female"><span>Female</span></label>
-   <label><input type="radio" name="gender" aria-label="Other" value="other"><span>Other</span></label>
-  </div>
- </fieldset>
+
 
  <div class="creator-tabs" role="tablist" aria-label="Customize sections">
   <button type="button" class="c-tab active" role="tab" aria-selected="true" data-ctab="looks">Looks</button>
@@ -135,6 +128,14 @@
  </div>
 
  <div class="creator-pane" data-cpane="looks">
+ <fieldset class="field-group">
+  <legend class="field-label">Character model</legend>
+  <div class="gender-options">
+   <label><input type="radio" name="gender" aria-label="Masculine" value="male" required><span>Masculine</span></label>
+   <label><input type="radio" name="gender" aria-label="Feminine" value="female"><span>Feminine</span></label>
+   <label><input type="radio" name="gender" aria-label="Neutral" value="other"><span>Neutral</span></label>
+  </div>
+ </fieldset>
   <div class="field-label"><span>Starter looks</span><span class="field-val">Customise any look</span></div>
   <div id="starterLooks"></div>
   <div class="field-label"><span>Companion</span><span class="field-val" id="petName">Solo</span></div>
@@ -206,13 +207,13 @@
    </div>
   </div>
   <div class="field-group">
-   <div class="field-label"><span>Outfit Style</span><span class="field-val" id="outfitStyleVal">Hoodie</span></div>
+   <div class="field-label"><span>Outfit Style</span><span class="field-val" id="outfitStyleVal">Field jacket</span></div>
    <div class="chip-grid" id="outfitCards" role="group" aria-label="Outfit style">
-    <button type="button" class="glass-chip" data-outfit="0" aria-pressed="true">Hoodie</button>
+    <button type="button" class="glass-chip" data-outfit="0" aria-pressed="true">Field jacket</button>
     <button type="button" class="glass-chip" data-outfit="1" aria-pressed="false">Tactical Vest</button>
     <button type="button" class="glass-chip" data-outfit="2" aria-pressed="false">T-Shirt</button>
-    <button type="button" class="glass-chip" data-outfit="3" aria-pressed="false">Kurta</button>
-    <button type="button" class="glass-chip" data-outfit="4" aria-pressed="false">Tracksuit</button>
+    <button type="button" class="glass-chip" data-outfit="3" aria-pressed="false">Button-down</button>
+    <button type="button" class="glass-chip" data-outfit="4" aria-pressed="false">Track top</button>
    </div>
   </div>
   <div class="field-group">
@@ -225,8 +226,8 @@
    </div>
   </div>
   <div class="field-group">
-   <div class="field-label"><span>Jacket</span><span class="field-val" id="outfitVal">Cobalt</span></div>
-   <div class="palette" id="shirts" role="group" aria-label="Jacket color"></div>
+   <div class="field-label"><span>Top colour</span><span class="field-val" id="outfitVal">Cobalt</span></div>
+   <div class="palette" id="shirts" role="group" aria-label="Top colour"></div>
   </div>
   <div class="field-group">
    <div class="field-label"><span>Trousers</span><span class="field-val" id="pantVal">Navy</span></div>
@@ -300,7 +301,7 @@
  <div id="scMessages" class="sc-messages"></div>
  <form id="scForm"><input id="scInput" placeholder="Message stranger…" maxlength="180" autocomplete="off"><button type="submit">Send</button></form>
 </div>
-<div id="settingsPanel" class="settings panel hidden"><div class="dialog-top"><b>Game settings</b><button id="settingsClose" class="icon-btn small" aria-label="Close settings">×</button></div><label>Display name<input required id="editName" maxlength="18"></label><label>Gender<select id="editGender"><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select></label><label>Hairstyle<select id="editHair"><option value="0">Short</option><option value="1">Ponytail</option><option value="2">Cap</option></select></label><label>Skin tone</label><div id="editSkin" class="palette"></div><label>Outfit</label><div id="outfits" class="palette"></div><label>Graphics<select id="graphics"><option value="low">Smooth · mobile</option><option value="high">High · desktop</option></select></label><label>Time of day<select id="time"><option value="auto">Kolkata time</option><option value="day">Day</option><option value="evening">Golden hour</option><option value="night">Night</option></select></label><label>Weather<select id="weather"><option value="season">Seasonal</option><option value="clear">Clear</option><option value="rain">Rain</option></select></label>
+<div id="settingsPanel" class="settings panel hidden"><div class="dialog-top"><b>Game settings</b><button id="settingsClose" class="icon-btn small" aria-label="Close settings">×</button></div><label>Display name<input required id="editName" maxlength="18"></label><label>Character model<select id="editGender"><option value="male">Masculine</option><option value="female">Feminine</option><option value="other">Neutral</option></select></label><label>Hairstyle<select id="editHair"><option value="0">Short</option><option value="1">Ponytail</option><option value="2">Cap</option></select></label><label>Skin tone</label><div id="editSkin" class="palette"></div><label>Outfit</label><div id="outfits" class="palette"></div><label>Graphics<select id="graphics"><option value="low">Smooth · mobile</option><option value="high">High · desktop</option></select></label><label>Time of day<select id="time"><option value="auto">Kolkata time</option><option value="day">Day</option><option value="evening">Golden hour</option><option value="night">Night</option></select></label><label>Weather<select id="weather"><option value="season">Seasonal</option><option value="clear">Clear</option><option value="rain">Rain</option></select></label>
 <label>Ambient sound<select id="ambience"><option value="off">Off</option><option value="on">On</option></select></label>
 <button id="reset"  class="secondary">Return to garden</button><button id="saveSettings" class="primary">Apply settings</button></div>
 <section id="atlas" class="atlas-pro" hidden aria-label="World map">
@@ -386,10 +387,11 @@
  <div id="gardenRoutes"></div>
  <div id="clubRoutes" aria-label="Club directions"></div></section>
  <section><h3>Boulevard Sprint</h3><p>Race through 9 gates. Each miss costs 3 seconds. Steer with A / D, accelerate with W, brake or reverse with S. Space pulls the handbrake.</p>
- <div><select id="vehiclePick" aria-label="Race vehicle"><option value="hatchback">GT hatch</option><option value="car">Sedan</option><option value="suv">SUV</option><option value="pickup">Pickup</option><option value="truck">Truck</option><option value="van">Van</option></select><button id="runRace">Start race</button></div></section>
+ <div><select id="vehiclePick" aria-label="Race vehicle"><option value="hatchback">GT hatch</option><option value="car" selected>GT Coupé</option><option value="suv">SUV</option><option value="pickup">Pickup</option><option value="truck">Truck</option><option value="van">Van</option></select><button id="runRace">Start race</button></div></section>
  <section><h3>Fetch at Garden Walk</h3><p>Time five throws. Tap Throw or Space when the marker hits the green band. Land in the ring for up to 100 points.</p>
  <div><select id="petPick" aria-label="Play fetch with"><option value="1">Bruno · Dog</option><option value="2">Milo · Cat</option></select><button id="runFetch">Play fetch</button></div></section>
  <section><h3>Battle Arena</h3><p>Team up or play solo in six neighbourhood zones.</p><button id="playArena">Choose loadout</button></section>
+ <footer class="credit"><a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" target="_blank" rel="noopener">CarConcept</a> by Eric Chadwick © 2024 Darmstadt Graphics Group GmbH · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Exterior adapted with new paint, simplified geometry and animated wheels.</footer>
 </dialog>
 <dialog id="gardenGame" class="city-dialog" aria-labelledby="gardenTitle">
  <form method="dialog"><button aria-label="Leave game">×</button></form>

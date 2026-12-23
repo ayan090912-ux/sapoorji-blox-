@@ -24,7 +24,7 @@ export function resident(player){
   const lift=p.jump||0,base=p.y||0;
   player.update(time,!!p.moving,lift,!!p.wave,!!p.sitting,'','',0,!!p.running);
   player.root.visible=player.shadow.visible=false;
-  player.body.position.y=lift-.099;
+  player.body.position.y=lift+.018;
   actor.position.set(p.x,base,p.z);actor.rotation.y=p.facing;
   shadow.position.set(p.x,(p.step??base)+.025,p.z);
   shadow.material.opacity=1-lift*.65;

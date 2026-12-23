@@ -9,7 +9,7 @@ export const VEHICLE_SPECS = {
   sportbike:      { label: 'Sports Bike',    speed: 34, radius: 0.75, camDist: 7.6,  dismount: 1.9, motor: true,  enclosed: false, cycle: true },
   auto:           { label: 'Auto Rickshaw',  speed: 22, radius: 1.05, camDist: 10.5, dismount: 2.3, motor: true,  enclosed: true,  cycle: false },
   hatchback:      { label: 'Hatchback',      speed: 31, radius: 1.18, camDist: 12.2, dismount: 2.6, motor: true,  enclosed: true,  cycle: false },
-  car:            { label: 'Sedan',          speed: 33, radius: 1.24, camDist: 13.0, dismount: 2.7, motor: true,  enclosed: true,  cycle: false },
+  car:            { label: 'GT Coupé',          speed: 33, radius: 1.24, camDist: 13.0, dismount: 2.7, motor: true,  enclosed: true,  cycle: false },
   suv:            { label: 'SUV',            speed: 30, radius: 1.32, camDist: 14.2, dismount: 2.9, motor: true,  enclosed: true,  cycle: false },
   van:            { label: 'Cargo Van',      speed: 26, radius: 1.34, camDist: 14.8, dismount: 3.0, motor: true,  enclosed: true,  cycle: false },
   pickup:         { label: 'Pickup Truck',   speed: 28, radius: 1.38, camDist: 15.2, dismount: 3.1, motor: true,  enclosed: true,  cycle: false },

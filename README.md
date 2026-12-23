@@ -4,6 +4,16 @@
 
 Start with a look, enter a display name, and choose **Enter New Town**. Open **Games** in the top bar to play.
 
+## New in the browser edition
+
+Choose a character model in **Looks**, try on outfits and switch between daylight, sunset and night. Drive the GT Coupé from **Games → Boulevard Sprint** or ride a bicycle, scooter or motorcycle around town. Open **My flat** to see the revised Spandan, Sparsh and Spriha layouts.
+
+| Character creator | Boulevard Sprint | Sparsh flat |
+| --- | --- | --- |
+| ![Model selector on Spriha walk](Previews/city-creator.jpg) | ![Driving the GT Coupé](Previews/city-drive.jpg) | ![A two-bedroom flat with its floor plan](Previews/city-flat.jpg) |
+
+The full visuals require WebGL. The compatibility renderer uses simpler models. See [art sources and credits](ART.md) for the character, vehicle and surface assets.
+
 ## Explore the township
 
 Open **Games → Garden passport** and pick a route. Walk or ride to the arch, park with **E** if needed, then press **E** or tap **Play**. Finish each challenge for a stamp. You can also find Ludo Club, Hide & Seek Club and Battle Arena through **Map → Games**.

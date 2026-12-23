@@ -1,17 +1,26 @@
+import {finish} from './finishes.js';
+import streetViews from './portraitSet.json' with {type:'json'};
 import * as T from 'three';
 
 // A separate, lightweight portrait set keeps the street simulation out of
 // the wardrobe and lets the key light stay fixed as the player turns.
 export function studio(player,spawn,fauna){
  const scene=new T.Scene();
+ // Three renders of the playable Spriha walk. Cache them so the wardrobe
+ // can keep animating the character without redrawing the whole township.
+ const views={};
+ for(const [phase,uri] of Object.entries(streetViews)){
+  const photo=views[phase]=new Image();photo.src=uri
+ }
  const backdrop=document.createElement('canvas'),ctx=backdrop.getContext('2d',{willReadFrequently:true});
  let map=new T.CanvasTexture(backdrop);map.colorSpace=T.SRGBColorSpace;
  scene.background=map;
+ scene.environment=finish('lighting');scene.environmentIntensity=.24;
  const sky=new T.HemisphereLight(0xfff7eb,0xb6bbc5,1.53);
  const light=(color,n,x,y,z)=>{
   const l=new T.DirectionalLight(color,n);l.position.set(x,y,z);scene.add(l);return l
  };
- const key=light(0xffe4cb,2.12,3,4,-4);
+ const key=light(0xfff4eb,1.83,3,4,-4);
  light(0xbddcff,.83,-3,2,-2);
  const edge=light(0xffc681,3,-3,3,3);
  scene.add(sky,player.root);
@@ -36,7 +45,8 @@ export function studio(player,spawn,fauna){
    }
   }
   if(selected)next.tail.rotation.y=Math.sin(performance.now()*.005)*.49;
-  const id=[innerWidth,innerHeight,mood].join('.');
+  const source=views[mood]||views.evening;
+  const id=[innerWidth,innerHeight,mood,zoom,source.naturalWidth].join('.');
   if(stamp===id)return;
   stamp=id;
   map.dispose();map=new T.CanvasTexture(backdrop);map.colorSpace=T.SRGBColorSpace;scene.background=map;
@@ -45,33 +55,20 @@ export function studio(player,spawn,fauna){
   edge.color.set(night?'#7faaff':day?'#fff4dc':'#ffb162');
   const w=backdrop.width=Math.min(2304,innerWidth*1.5),h=backdrop.height=Math.min(2100,innerHeight*1.5);
   const small=innerWidth<=740&&innerHeight>innerWidth||innerWidth/innerHeight<=.8;
-  const floor=small?.35:.756;
-  const g=ctx.createLinearGradient(0,0,0,h);
-  const colors=night?['#0d1527','#344670','#707b9b','#263451','#0e151e']:day?
-   ['#305e77','#9cd0df','#ffefc8','#84959d','#152737']:['#292b45','#b96f6b','#ffcc8a','#976b64','#191b27'];
-  [0,floor*.52,floor,floor+.01,1].forEach((v,i)=>g.addColorStop(v,colors[i]));
-  ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-  const x=w*(small?.79:.827),y=h*floor*.589,r=h*floor*(night?.066:.125);
-  const bloom=ctx.createRadialGradient(x,y,0,x,y,r*3.7);
-  bloom.addColorStop(0,night?'#adc8ffaa':'#ffda8cdd');bloom.addColorStop(1,'#ffffdd00');
-  ctx.fillStyle=bloom;ctx.fillRect(0,0,w,h);
-  ctx.fillStyle=night?'#e2f1ff':'#fff0bd';ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
-  let seed=14;
-  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-  for(let i=0;i<3;i++){
-   const scale=h*floor/680;
-   ctx.save();ctx.scale(scale,scale);
-   for(let a=-10;a<w/scale+80;){
-    const width=24+random()*81,top=664-(random()**2*260+56)*(1-i*.21);
-    ctx.fillStyle=['#30314c38','#232a4159','#161e30a6'][i];
-    ctx.fillRect(a,top,width,680-top);ctx.fillRect(a+width*.3,top-12,width*.28,12);
-    for(let b=top+6;b<672;b+=13)for(let u=a+5;u<a+width-7;u+=10){
-     ctx.fillStyle=random()<(night?.37:.13)?'#ffd79aab':'#12203244';ctx.fillRect(u,b,5,7);
-    }
-    a+=width+random()*20;
-   }
-   ctx.restore();
+  const hView=small?h*.486:h;
+  ctx.fillStyle=night?'#0e1623':day?'#5e8195':'#493741';ctx.fillRect(0,0,w,h);
+  if(source.naturalWidth){
+   const scale=Math.max(hView*1.09/820,w*(small?1.12:1.44)/1360);
+   const dw=scale*1360,dh=scale*820;
+   ctx.save();
+   ctx.filter='blur('+Math.max(3,Math.round(hView*(zoom?.012:.006)))+'px)';
+   ctx.drawImage(source,w*(small?.495:.648)-dw*.5,hView*.49-dh*.5,dw,dh);
+   ctx.restore()
   }
+  const g=ctx.createLinearGradient(0,0,0,hView);
+  g.addColorStop(0,'#0d111c75');g.addColorStop(.47,'#16182729');
+  g.addColorStop(.85,'#0c101b2b');g.addColorStop(1,small?'#121420':'#12142082');
+  ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
   const vignette=ctx.createLinearGradient(0,0,w,0);
   vignette.addColorStop(0,'#090f1da8');vignette.addColorStop(.66,'#11142600');vignette.addColorStop(1,'#090d202b');
   ctx.fillStyle=vignette;ctx.fillRect(0,0,w,h);

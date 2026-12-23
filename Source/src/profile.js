@@ -63,7 +63,7 @@ function palette(id,label,colors,labels,onPick){
  return index=>buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===index?'true':'false'));
 }
 export function profileExtras(p){
- return {
+ return {gender:p.gender,
   hairColor:hairColors[p.hairColor??0],
   pantColor:pantColors[p.pantColor??0],
   shoeColor:shoeColors[p.shoeColor??0],
@@ -115,7 +115,7 @@ export function profileForm(p,avatar,enter,apply,onChange){
  pets.forEach(b=>b.onclick=()=>{p.pet=Number(b.dataset.pet);show();ping()});
 
  const skin=palette('skin','Skin tone',skinTones,tones,i=>{p.tone=i;show();ping()});
- const colors=palette('shirts','Jacket',outfitColors,names,i=>{p.color=outfitColors[i];show();ping()});
+ const colors=palette('shirts','Top colour',outfitColors,names,i=>{p.color=outfitColors[i];show();ping()});
  const hairs=palette('hairPalette','Hair color',hairColors,hairNames,i=>{p.hairColor=i;show();ping()});
  const pants=palette('pantsPalette','Trousers',pantColors,pantNames,i=>{p.pantColor=i;show();ping()});
  const shoes=palette('shoesPalette','Sneakers',shoeColors,shoeNames,i=>{p.shoeColor=i;show();ping()});
@@ -149,8 +149,8 @@ export function profileForm(p,avatar,enter,apply,onChange){
   bodyCards.forEach(btn=>btn.setAttribute('aria-pressed',String(Number(btn.dataset.body)===p.body)));
   outfitCards.forEach(btn=>btn.setAttribute('aria-pressed',String(Number(btn.dataset.outfit)===p.outfit)));
   bagCards.forEach(btn=>btn.setAttribute('aria-pressed',String(Number(btn.dataset.bag)===p.bag)));
-  if($('bodyVal'))$('bodyVal').textContent=bodyStyles[p.body]||'BGMI Tactical';
-  if($('outfitStyleVal'))$('outfitStyleVal').textContent=outfitStyles[p.outfit]||'Hoodie';
+  if($('bodyVal'))$('bodyVal').textContent=bodyStyles[p.body]||'Classic';
+  if($('outfitStyleVal'))$('outfitStyleVal').textContent=outfitStyles[p.outfit]||'Field jacket';
   if($('bagVal'))$('bagVal').textContent=bagStyles[p.bag]||'School Bag';
   if($('hairVal'))$('hairVal').textContent=styles[p.style]||'Short';
   if($('hairColorVal'))$('hairColorVal').textContent=hairNames[p.hairColor]||'Espresso';
@@ -236,7 +236,7 @@ export function profileForm(p,avatar,enter,apply,onChange){
  };
 
  form.onchange=e=>{
-  if(e.target.name==='gender'){p.gender=e.target.value;p.style=presets[p.gender];show();ping()}
+  if(e.target.name==='gender'){p.gender=e.target.value;show();ping()}
  };
  $('hair').onchange=()=>{p.style=Number($('hair').value);show();ping()};
  function validate(input){

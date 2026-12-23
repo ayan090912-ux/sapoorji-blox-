@@ -46,7 +46,8 @@ renderer.shadowMap.enabled=!coarse;renderer.shadowMap.type=THREE.PCFShadowMap;re
 const scene=new THREE.Scene();scene.background=new THREE.Color('#5ea8ea');scene.fog=new THREE.FogExp2('#c9e4f7',0.0022);
 const hemi=new THREE.HemisphereLight('#e6f3ff','#7d8f66',1.95);scene.add(hemi);
 const sun=new THREE.DirectionalLight('#fff2d4',3.1);sun.position.set(-48,75,23);sun.target.position.set(710,0,552);scene.add(sun.target);sun.position.set(662,75,575);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-62,right:62,top:62,bottom:-62,near:1,far:180});sun.shadow.bias=-.00024;sun.shadow.normalBias=.022;sun.shadow.radius=2.0;scene.add(sun);
-const camera=new THREE.PerspectiveCamera(coarse?66:58,innerWidth/innerHeight,.15,270);
+const camera=new THREE.PerspectiveCamera(coarse?66:58,innerWidth/innerHeight,.15,coarse?335:485);
+scene.userData.software=software;
 const world=createWorld(scene,software,coarse);
 const paintSigns=signage(scene,software,world.signs);
 const horizon=skyline(scene,software);
@@ -104,6 +105,7 @@ function drive(v){
 function dismount(){
  trials?.cancel();
  if(!ride)return;
+ ride.root.userData.control?.(0,false);
  const spec=specOf(ride.ride),p=player.root.position;
  ride.x=p.x;ride.z=p.z;ride.root.position.set(ride.x,.11,ride.z);ride.root.rotation.y=player.root.rotation.y;
  for(let a=0;a<Math.PI*2;a+=Math.PI/6){
@@ -414,9 +416,9 @@ function viewProfile(){
  const right=portrait?(profile.pet&&!stageClose?.425:.5):Math.min(.76,Math.max(.64,(1+panel.right/w)*.5));
  // Off-axis portrait view keeps the full avatar framed cleanly beside the creator dock.
  camera.fov=portrait?(stageClose?44:56):(stageClose?34:42);
- const d=portrait?(stageClose?1.39/available:2.71/available):(stageClose?1.52:3.74);
- const focusY=stageClose?1.497:.991;
- const camY=stageClose?1.61:(portrait?1.94:1.55);
+ const d=portrait?(stageClose?1.39/available:2.71/available):(stageClose?1.17:3.39);
+ const focusY=stageClose?1.707:1.015;
+ const camY=stageClose?1.75:(portrait?1.94:1.55);
  camera.position.set(spawn.x+(portrait?0:.118),camY,spawn.z-d);
  camera.lookAt(spawn.x,focusY,spawn.z);
  camera.setViewOffset(w,h,(.5-right)*w,(.5-available*.5)*h,w,h);
@@ -491,7 +493,7 @@ function setTime(mode){
  const sky=skyAt(),t=liveClock?sky.phase:mode;
  previewStamp='';
  if(t===phase&&liveClock){$('clock').textContent=sky.time;return}
- phase=t;world.lighting.setTime(t);const presets={day:['#5ea8ea','#e6f3ff','#fff2d4',1.88,3.65,'14:00',.0022],evening:['#e29768','#f3c9a4','#ffbb72',1.58,3.55,'17:30',.0036],night:['#0f1d38','#7b96c8','#c8dcff',1.18,1.45,'21:30',.0038]};const p=presets[t]||presets.day;scene.background.set(p[0]);scene.fog.color.set(p[0]);if(scene.fog.density!==undefined)scene.fog.density=p[6];horizon.phase(t);hemi.color.set(p[1]);hemi.groundColor.set(t==='night'?'#44524a':t==='evening'?'#967360':'#8b9c72');sun.color.set(p[2]);hemi.intensity=p[3];sun.intensity=p[4];aimSun(player.root.position);const clk=liveClock?sky.time:p[5];$('clock').textContent=clk;if($('rbxClock'))$('rbxClock').textContent=clk;if($('rbxTimeCycle'))$('rbxTimeCycle').textContent=t==='day'?'Day':t==='evening'?'Sunset':'Night';renderer.shadowMap.needsUpdate=true;}
+ phase=t;world.lighting.setTime(t);const presets={day:['#5ea8ea','#e6f3ff','#fff2d4',1.88,3.65,'14:00',.0042],evening:['#e29768','#f3c9a4','#ffbb72',1.58,3.55,'17:30',.0036],night:['#0f1d38','#7b96c8','#c8dcff',1.18,1.45,'21:30',.0038]};const p=presets[t]||presets.day;scene.background.set(p[0]);scene.fog.color.set(p[0]);if(scene.fog.density!==undefined)scene.fog.density=p[6];horizon.phase(t);hemi.color.set(p[1]);hemi.groundColor.set(t==='night'?'#44524a':t==='evening'?'#967360':'#8b9c72');sun.color.set(p[2]);hemi.intensity=p[3];sun.intensity=p[4];aimSun(player.root.position);const clk=liveClock?sky.time:p[5];$('clock').textContent=clk;if($('rbxClock'))$('rbxClock').textContent=clk;if($('rbxTimeCycle'))$('rbxTimeCycle').textContent=t==='day'?'Day':t==='evening'?'Sunset':'Night';renderer.shadowMap.needsUpdate=true;}
 setInterval(()=>{if(joined&&liveClock&&!document.hidden)setTime('auto')},15000);
 $('chatToggle').onclick=()=>{$('chat').classList.toggle('hidden');keyboard.clear();if(!$('chat').classList.contains('hidden'))$('messages').scrollTop=$('messages').scrollHeight};
 $('chatClose').onclick=()=>{$('chat').classList.add('hidden');$('chatInput').blur()};
@@ -785,7 +787,7 @@ function animate(now){if(software)requestAnimationFrame(animate);if(document.hid
  const sip=sipStart?Math.max(0,Math.sin((now-sipStart)/1380*Math.PI)):0;
  const stageWave=!joined&&stageWaveUntil>now;
  const speedRatio=isRunning?curSpeed/13:curSpeed/4.3;
- player.update(time,walking||curSpeed>.45,!joined?stageBounce:jumpY,joined?waveUntil>now:stageWave,sitting,item,ride?.ride,sip,isRunning,turnRate,speedRatio,petUntil>now);
+ player.update(time,walking||curSpeed>.45,!joined?stageBounce:jumpY,joined?waveUntil>now:stageWave,sitting,item,ride?.ride,sip,isRunning,turnRate,speedRatio,petUntil>now,ride?.root.userData.travel);
  if(activeRoute.length>1){
   wayPaint.opacity=.58+Math.sin(time*4.5)*.22;
   destBeacon.scale.setScalar(1+Math.sin(time*3.2)*.14);

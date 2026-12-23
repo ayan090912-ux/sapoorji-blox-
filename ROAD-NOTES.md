@@ -12,7 +12,15 @@ We used public highway geometry in [the township area](https://www.openstreetmap
 
 ## Apartments and gardens
 
-The [developer’s descriptions](https://www.shukhobrishti.com/features) and [FAQ](https://www.shukhobrishti.com/my-faq) describe the unit families. The Spriha example follows the arrangement on [page 10 of the published brochure](https://housing-is-01.s3.amazonaws.com/6a32315a/7fd89baa87170eb5d526a441e5dfa5b2/original.pdf#page=10). Room dimensions, interior fixtures and circulation allow space for the game camera and avatar. Each family shares an example plan. Actual apartments can differ. Floor counts and block labels retain the assumptions in [the research notes](Source/SHUKHOBRISHTI-RESEARCH.md).
+[Shapoorji Pallonji’s published typical floor plans](https://shapoorjirealestate.com/residential/shukhobrishti) informed the three game layouts in [flats.js](Source/src/flats.js). Each type has a mirrored version for paired entries.
+
+| Home | Arrangement in the game |
+| --- | --- |
+| [Spandan, 1 BHK](https://shapoorjirealestate.com/files/assets/jpegs/Floor-Plans/Shukobrishti/Shukobrishti-%5B1-BHK%5D.jpg) | Offset kitchenette beside the landing, a bathroom beside the bedroom and an inset balcony off the living area |
+| [Sparsh, 2 BHK](https://shapoorjirealestate.com/files/assets/jpegs/Floor-Plans/Shukobrishti/Shukobrishti-%5B2-BHK%5D.jpg) | Separate WC and shower, staggered bedrooms and a balcony at the end of the hall |
+| [Spriha, 3 BHK](https://shapoorjirealestate.com/files/assets/jpegs/Floor-Plans/Shukobrishti/Shukobrishti-%5B3-BHK%5D.jpg) | Two baths, a kitchen projecting beyond the bath wall, dining space and a balcony between bedrooms |
+
+The walkable rooms, address preview and in-flat map share a single plan. Room sizes and openings allow space for the camera and character. Mirroring alternates by game unit number. Actual flats and block-specific variations can differ. Floor counts and block labels retain the assumptions in [the research notes](Source/SHUKHOBRISHTI-RESEARCH.md).
 
 The central pond, brick walks and island crossing remain. Rose Court, Lotus Grove, Lantern Garden and Marigold Square are fictional play spaces. Their passport and scores are saved locally in the browser when storage is available.
 

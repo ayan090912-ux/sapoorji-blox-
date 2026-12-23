@@ -1,3 +1,5 @@
+import {coupe} from './transport.js';
+import {finish} from './finishes.js';
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
@@ -164,7 +166,7 @@ function shell(kind,paint){
  for(const [key,a,size] of [['position',pos,3],['normal',nrm,3],['color',rgb,3],['finish',props,2],['axle',axes,2]])g.setAttribute(key,new T.Float32BufferAttribute(a,size));
  g.setIndex(index);g.computeBoundingSphere();cache.set(key,g);return g
 }
-const shader=new T.MeshStandardMaterial({vertexColors:true,roughness:.34,metalness:.18});
+const shader=new T.MeshStandardMaterial({vertexColors:true,roughness:.32,metalness:.35,envMap:finish('lighting'),envMapIntensity:.71});
 shader.onBeforeCompile=function(s){
  s.vertexShader='attribute vec2 finish,axle; varying vec2 coat; uniform float rollAngle,steering;\n'+s.vertexShader.replace('#include <beginnormal_vertex>',`
   #include <beginnormal_vertex>
@@ -209,6 +211,7 @@ function attach(mesh){
  mesh.receiveShadow=true;
  mesh.onBeforeRender=(renderer,scene,cam,g,mat)=>{
   const u=mat.userData.program?.uniforms;
+  mat.envMapIntensity=.78-.64*(scene.userData.lightLevel||0);
   if(u){u.brake.value=mesh.userData.brake||0;u.steering.value=mesh.userData.steer||0;u.darkness.value=scene.userData.lightLevel||0;u.rollAngle.value=mesh.userData.roll||0;mat.uniformsNeedUpdate=true}
  }
 }
@@ -218,8 +221,9 @@ contact.onBeforeCompile=s=>{
  s.fragmentShader='varying vec2 uvFoot;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.a*=1.-smoothstep(.32,.5,max(abs(uvFoot.x),abs(uvFoot.y)));')
 };
 const shadow=new T.PlaneGeometry(2.82,5.72).rotateX(-Math.PI/2);
-export function motor(scene,kind,paint){
- const body=new T.MeshStandardMaterial({vertexColors:true,roughness:.34,metalness:.18});
+export function motor(scene,kind,paint,hero=false){
+ if(hero&&kind==='car')return coupe(scene,paint,new T.Mesh(shadow,contact));
+ const body=new T.MeshStandardMaterial({vertexColors:true,roughness:.32,metalness:.35,envMap:finish('lighting'),envMapIntensity:.71});
  body.onBeforeCompile=shader.onBeforeCompile;
  const g=new T.Group(),m=new T.Mesh(shell(kind,paint),body),base=new T.Mesh(shadow,contact);
  attach(m);base.position.y=.027;g.add(m,base);scene.add(g);

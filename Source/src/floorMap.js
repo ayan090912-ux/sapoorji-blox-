@@ -9,9 +9,9 @@ export function floorMap(cv,q,player=null){
  function box(x,z,W,D,color){
   g.fillStyle=color;g.fillRect(x-W/2,z-D/2,W,D)
  }
- box(0,0,q.w,q.d,'#fcf1da');
+ for(const s of q.slab?.length?q.slab:[{x:0,z:0,w:q.w,d:q.d}])box(s.x,s.z,s.w,s.d,'#fcf1da');
  for(const a of q.areas){
-  const c=a.name.startsWith('Bath')?'#cbe1ec':a.name.startsWith('Bedroom')?'#f3dcc3':
+  const c=a.name.startsWith('Bath')||a.name==='WC'?'#cbe1ec':a.name.startsWith('Bedroom')?'#f3dcc3':
    a.name==='Balcony'?'#cbe0b1':a.name==='Kitchen'?'#ceded8':'#fcf1da';
   box(a.x,a.z,a.w,a.d,c)
  }
@@ -31,19 +31,28 @@ export function floorMap(cv,q,player=null){
  for(const door of q.doors)if(door.label==='Landing')box(door.x,door.z,.26,1.24,'#c77236');
  for(const t of q.targets){
   if(t.kind!=='room'&&t.kind!=='back')continue;
+  if(t.kind==='back'){
+   // The player spawns just inside this door. Align the text with the
+   // jamb so the marker can remain at its true position on both plans.
+   const side=q.mirrored?-1:1;
+   g.save();g.translate(t.x+side*.593,t.z);g.rotate(side*Math.PI/2);
+   g.textAlign='center';g.textBaseline='middle';g.font='bold .36px system-ui';
+   box(0,0,1.54,.46,'#ffe0c2');g.fillStyle='#6d3d1b';g.fillText('Entry',0,0,1.37);g.restore();
+   continue
+  }
   const area=q.areas.find(a=>a.name===t.name);
   const width=area?Math.min(3.9,area.w-.21):1.8;
-  const text=t.kind==='back'?'Entry':t.name;
+  const text=t.name;
   const sz=Math.min(.48,30/k);
   g.textAlign='center';g.textBaseline='middle';g.font='bold '+sz+'px system-ui';
-  const x=area&&text.startsWith('Bedroom')?area.x:t.x;
-  const y=t.z;
+  const x=area&&(text.startsWith('Bedroom')||text==='Kitchen')?area.x:t.x;
+  const y=text==='Kitchen'&&q.b.bhk===1?t.z+.25:t.z;
   const pad=Math.min(width,g.measureText(text).width+.26);
   box(x,y,pad,sz*1.38,'#fffdf2ed');
   g.fillStyle='#19362f';g.fillText(text,x,y,width-.12)
  }
  if(player){
-  g.translate(player.x,player.z);g.rotate(-player.yaw);
+  g.translate(player.x,player.z);g.rotate(-player.yaw);g.scale(.78,.78);
   g.fillStyle='#00875c';g.strokeStyle='#fff';g.lineWidth=.085;
   g.beginPath();g.moveTo(0,-.51);g.lineTo(-.35,.33);g.lineTo(0,.22);g.lineTo(.35,.33);g.closePath();g.fill();g.stroke()
  }

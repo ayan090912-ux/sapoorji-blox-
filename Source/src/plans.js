@@ -1,3 +1,4 @@
+import {apartment} from './flats.js';
 // Original, walkable game plans. See INTERIORS-AND-TERRACES.md for scope.
 export const high=b=>b.t===1||b.t===2;
 export const nameOf=(b,floor,unit)=>b.cluster?String(floor*100+unit).padStart(4,'0'):
@@ -15,10 +16,11 @@ export function roofPlan(b){
 export function plan(b,floor,unit=0){
  const roof=floor===b.floors+1,publicRoom=!b.cluster;
  const bhk=publicRoom?0:b.bhk,n=publicRoom?2:b.perFloor;
- const [w,d]=roof?[b.w,b.d]:unit?[[12,9.6],[9.4,8.8],[12.4,10.4],[15.4,11.4]][bhk]:
+ const [w,d]=roof?[b.w,b.d]:unit?[[12,9.6],[9.6,10.3],[12.4,10.4],[15.4,11.4]][bhk]:
   [publicRoom?14:high(b)?18:13,high(b)?7.6:6.6];
  const a=w/2,h=d/2,CEIL=3.45;
- const solids=[],parts=[],targets=[],areas=[],doors=[];
+ const mirrored=!!unit&&!publicRoom&&!roof&&unit%2===0;
+ const slab=[],solids=[],parts=[],targets=[],areas=[],doors=[];
  const color=['#d8c09a','#d7c6a1','#adbbb0','#b2c0c6'][(unit+floor+(b.number||0))%4];
  function part(x,y,z,w,h,d,c,m='paint',solid=false,rotate=0){
   parts.push({x,y,z,w,h,d,c,m,rotate});
@@ -56,6 +58,17 @@ export function plan(b,floor,unit=0){
   target('room','Viewpoint',0,h-1,Math.PI);
   target('room','Far side',0,-h+1,0);
   target('room','East edge',a-1,0,-Math.PI/2);
+ }else if(unit&&!publicRoom){
+  start=apartment({a,h,bhk,unit,color,wall,door,room,part,prop,target,top,areas,slab});
+  if(mirrored){
+   // Alternate the handedness at paired entries. Reflect navigation and
+   // interactive anchors together with the rendered walls and furniture.
+   for(const list of [parts,areas,slab,solids,doors,targets,[start]])for(const obj of list)obj.x=-obj.x;
+   for(const t of targets)t.yaw=-t.yaw;
+   for(const d of doors)d.angle=-d.angle;
+   for(const o of parts)if(o.r)o.r=-o.r;
+   start.yaw=-start.yaw
+  }
  }else{
   part(0,-.064,0,w,.128,d,unit?['#b99872','#dbcdb7','#d4c9b8','#e3dccc'][bhk]:'#c6c0b4','tile');
   part(0,CEIL+.07,0,w,.14,d,'#f4efe7');
@@ -116,9 +129,8 @@ export function plan(b,floor,unit=0){
    // opens onto a wide balcony through a full-height sliding-door opening.
    const passage=1.0,bedDepth=h-passage;
    wall(-a,0,.16,d);wall(a,0,.16,d,color);
-   const inset=bhk===3;
-   door(inset?a:-a,0,inset?2:-2,'Landing','back',unit);
-   start={x:(inset?1:-1)*(a-1.8),z:0,yaw:(inset?1:-1)*Math.PI/2};
+   door(-a,0,-2,'Landing','back',unit);
+   start={x:-a+1.8,z:0,yaw:-Math.PI/2};
    function opening(l,r,z,mid,width=1.32){
     wall((l+mid-width/2)/2,z,mid-width/2-l,.12);
     wall((r+mid+width/2)/2,z,r-mid-width/2,.12);
@@ -134,105 +146,30 @@ export function plan(b,floor,unit=0){
     part(x,.45,z,W,.9,.14,'#ded6c8','paint',true);
     part(x,CEIL-.46,z,W,.92,.14,'#f7f3ed')
    }
-   if(inset){
-    // Spriha example, rotated into game axes. Service rooms on one side,
-    // three bedrooms opposite, recessed verandah off the dining area.
-    for(const x of [-5.55,-3.4,0])wall(x,-h+bedDepth/2,.12,bedDepth);
-    for(const [l,r] of [[-a,-5.55],[-5.55,-3.4],[-3.4,0],[0,a]]){
-     const m=(l+r)/2;
-     if(r<=-3.4){
-      wall(m,-h,r-l,.14);
-      part(m,2.45,-h+.08,1.1,.49,.05,'#9db2ba','glass');
-      opening(l,r,-1,m,1.13);
-      const id=l===-a?1:2;
-      room('Bath '+id,m,-3.35,r-l,bedDepth,m,-2);
-      prop('bath',m,-h+.62,.68,.88,Math.PI);
-      target('bath','Freshen up',m,-h+1.56,0,id);
-     }else{
-      windowBay(m,-h,r-l-.8);
-      for(const x of [l+.2,r-.2])wall(x,-h,.4,.14)
-     }
-    }
-    opening(-3.4,0,-1,-1.22,1.48);
-    room('Kitchen',-1.7,-3.35,3.4,bedDepth,-1.22,-2);
-    prop('kitchen',-1.7,-h+.49,2.84,.78);
-    target('kitchen','Make chai',-1.7,-h+1.5);
-    room('Hall',4.91,-3.35,5.58,bedDepth,4.5,-1.8);
-    prop('sofa',a-.65,-3.15,.96,2.59,-Math.PI/2);
-    target('sofa','Sit on sofa',a-1.85,-3.15,Math.PI/2);
-    room('Dining',1.06,-3.35,2.12,bedDepth,1.12,-1.65);
-    prop('table',1.24,-3.63,1.15,1.85);
-    target('desk','Dining table',2.35,-3.63,-Math.PI/2);
-    for(const x of [-3.35,.6,3.35])wall(x,h-bedDepth/2,.12,bedDepth);
-    for(const [l,r,id] of [[-a,-3.35,1],[-3.35,.6,3],[3.35,a,2]]){
-     const m=(l+r)/2;
-     opening(l,r,1,l+1.28);
-     windowBay(m,h,r-l-.9);
-     for(const x of [l+.225,r-.225])wall(x,h,.45,.14);
-     room('Bedroom '+id,m,3.35,r-l,bedDepth,l+1.28,2.14,Math.PI);
-     prop('bed',r-1.2,h-1.41,1.82,2.14,Math.PI);
-     target('bed','Sleep in bed',r-1.45,h-3.05,0,id);
-     const study=id===3;
-     prop(study?'desk':'wardrobe',l+.59,h-.82,.72,.67);
-     target(study?'desk':'wardrobe',study?'Sit & work':'Change outfit',l+.86,h-1.82,Math.PI,id);
-    }
-    opening(.6,3.35,2.52,1.975,2.22);
-    room('Balcony',1.975,4.11,2.75,3.18,1.975,3.74,Math.PI);
-    part(1.975,.23,h,2.75,.46,.14,'#d1bc9e','paint',true);
-    for(let i=0;i<12;i++)part(.72+i*.23,.75,h,.042,.68,.043,'#515451');
-    part(1.975,1.1,h,2.75,.08,.12,'#544e46');
-    areas.push({name:'Passage',x:0,z:0,w,d:2});
-   }else{
-   const count=bhk===1?2:bhk||2,span=w/count;
-   for(let j=0;j<count;j++){
+   const span=w/2;
+   for(let j=0;j<2;j++){
     const l=-a+j*span,r=l+span,mid=(l+r)/2;
     if(j)wall(l,-h+bedDepth/2,.12,bedDepth);
     windowBay(mid,-h,span-.68);
     for(const t of [-1,1])wall(mid+t*(span/2-.17),-h,.34,.14);
     const openingX=l+1.05;
     opening(l,r,-passage,openingX);
-    const isKitchen=bhk===1&&j===0;
-    room(publicRoom?(j?'Office':'Studio'):isKitchen?'Kitchen':'Bedroom '+(bhk===1?1:j+1),mid,-h+bedDepth/2,span,bedDepth,openingX,-passage-.95,-.67);
-    if(isKitchen){
-     prop('kitchen',mid,-h+.48,span-.38,.78);
-     target('kitchen','Make chai',mid,-h+1.45,Math.PI,0);
-    }else if(publicRoom){
-     prop(j?'desk':'sofa',mid,-h+.62,span-1.2,.9);
-     target(j?'desk':'sofa',j?'Sit & work':'Sit on sofa',mid,-h+1.55,Math.PI,0);
-    }else{
-     const bedX=r-1.22,bedZ=-h+1.32;
-     prop('bed',bedX,bedZ,1.82,2.14);
-     target('bed','Sleep in bed',bedX-.35,bedZ+1.65,Math.PI,j+1);
-     if(bedDepth>3.0){
-      const px=l+.56,pz=-h+.55;
-      prop(j===2?'desk':'wardrobe',px,pz,.72,.62);
-      target(j===2?'desk':'wardrobe',j===2?'Sit & work':'Change outfit',px+.92,pz+.35,Math.PI/2,j+1);
-     }
-    }
+    room(j?'Office':'Studio',mid,-h+bedDepth/2,span,bedDepth,openingX,-passage-.95,-.67);
+    prop(j?'desk':'sofa',mid,-h+.62,span-1.2,.9);
+    target(j?'desk':'sofa',j?'Sit & work':'Sit on sofa',mid,-h+1.55,Math.PI,0);
    }
-   const left=bhk>1?-a+3.0:-a,right=a-(bhk>1?3.0:2.25);
-   if(bhk>1){
-    wall(left,h-bedDepth/2,.12,bedDepth);
-    opening(-a,left,passage,-a+1.25);
-    room('Kitchen',-a+1.5,h-bedDepth/2,2.95,bedDepth,-a+1.25,passage+1.05,Math.PI);
-    prop('kitchen',-a+1.5,h-.48,2.55,.78,Math.PI);
-    target('kitchen','Make chai',-a+1.5,h-1.45,0,0);
-   }
+   const left=-a,right=a-2.25;
    wall(right,h-bedDepth/2,.12,bedDepth);
-   const bathrooms=bhk>1?2:1;
-   if(bathrooms===2)wall(right+(a-right)/2,h-bedDepth/2,.1,bedDepth);
-   for(let j=0;j<bathrooms;j++){
-    const bspan=(a-right)/bathrooms,x=right+bspan*(j+.5);
-    opening(x-bspan/2,x+bspan/2,passage,x,1.09);
-    room(bathrooms>1?'Bath '+(j+1):'Bath',x,h-bedDepth/2,bspan,bedDepth,x,passage+.9,Math.PI);
-    prop('bath',x,h-.58,.68,.88);
-    target('bath','Freshen up',x,h-1.45,0,j+1);
-   }
+   const mid=(a+right)/2;
+   opening(right,a,passage,mid,1.09);
+   room('Bath',mid,h-bedDepth/2,a-right,bedDepth,mid,passage+.9,Math.PI);
+   prop('bath',mid,h-.58,.68,.88);
+   target('bath','Freshen up',mid,h-1.45,0,1);
    const center=(left+right)/2,W=right-left;
-   room(publicRoom?(b.t===3?'Lounge':'Showroom'):'Hall',center,h/2,W,h,center,passage+.45,Math.PI);
+   room(b.t===3?'Lounge':'Showroom',center,h/2,W,h,center,passage+.45,Math.PI);
    const sofaX=right-.65,sofaZ=h-bedDepth*.52;
-   prop(publicRoom?'desk':'sofa',sofaX,sofaZ,.96,Math.min(2.6,bedDepth-.65),-Math.PI/2);
-   target(publicRoom?'desk':'sofa',publicRoom?'Sit & work':'Sit on sofa',sofaX-1.05,sofaZ,Math.PI/2,0);
+   prop('desk',sofaX,sofaZ,.96,Math.min(2.6,bedDepth-.65),-Math.PI/2);
+   target('desk','Sit & work',sofaX-1.05,sofaZ,Math.PI/2,0);
    if(W>4.4){
     prop('table',left+.85,h-1.35,1.1,1.6);
     target('desk','Dining table',left+1.75,h-1.35,-Math.PI/2,0);
@@ -250,15 +187,14 @@ export function plan(b,floor,unit=0){
    part(center,.5,h+1.82,3.5,1.0,.14,'#d9ceba','paint',true);
    part(center,1.04,h+1.82,3.5,.08,.16,'#544e46');
    room('Balcony',center,h+.9,3.4,1.76,center,h+.85,Math.PI);
-   if(bhk>1)for(const side of [-1,1])part(a-.086,1.91,h-1.4+side*.32,.031,.48,.48,'#778887','glass');
    areas.push({name:'Passage',x:0,z:0,w,d:2.0})
-   }
   }
  }
  const clear=(x,z)=>{
-  if(Math.abs(x)>a-.35||z< -h+.35||z>h-(unit&&bhk!==3?-1.55:.35))return false;
-  if(unit&&z>h-.25&&Math.abs(x-targets.find(t=>t.kind==='room'&&t.name==='Balcony').x)>1.12)return false;
+  if(Math.abs(x)>a-.35||z< -h+.35||z>h-(unit&&publicRoom?-1.55:.35))return false;
+  if(slab.length&&!slab.some(s=>Math.abs(x-s.x)<=s.w/2&&Math.abs(z-s.z)<=s.d/2))return false;
+  if(unit&&publicRoom&&z>h-.25&&Math.abs(x-targets.find(t=>t.kind==='room'&&t.name==='Balcony').x)>1.12)return false;
   return !solids.some(q=>Math.abs(x-q.x)<q.w/2+.217&&Math.abs(z-q.z)<q.d/2+.217)
  };
- return {b,floor,unit,w,d,parts,areas,doors,solids,targets,start,clear,roof}
+ return {b,floor,unit,w,d,mirrored,slab,parts,areas,doors,solids,targets,start,clear,roof}
 }

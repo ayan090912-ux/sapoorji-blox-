@@ -9,9 +9,11 @@ function piece(group,c,x,y,z,w,h,d,geo=cube,a=0,b=0){
  if(!materials.has(c))materials.set(c,new T.MeshStandardMaterial({color:c,roughness:.58,metalness:.1}));
  const m=new T.Mesh(geo,materials.get(c));m.position.set(x,y,z);m.rotation.set(a,0,b);m.scale.set(w,h,d);group.add(m);return m
 }
+import {twoWheeler} from './transport.js';
 import {motor} from './motor.js';
-function model(scene,kind,color,software){
- if(!software&&['car','suv','van','auto','pickup','truck','hatchback'].includes(kind))return motor(scene,kind,color);
+function model(scene,kind,color,software,hero){
+ if(!software&&isTwoWheeler(kind))return twoWheeler(scene,kind,color);
+ if(!software&&['car','suv','van','auto','pickup','truck','hatchback'].includes(kind))return motor(scene,kind,color,hero);
  return vehicle(scene,kind,color)
 }
 function vehicle(scene,kind,color){
@@ -173,16 +175,18 @@ export function onStreet(x,z,car=false){
  return false
 }
 export function life(scene,world,coarse){
- const create=(kind,color)=>model(scene,kind,color,world.software);
+ const create=(kind,color,hero)=>model(scene,kind,color,world.software,hero);
  const fleetColors=['#2a8f88','#c54835','#fcce6b','#f79638','#4775af','#34495e','#c0392b','#f3f4f6','#27ae60','#e67e22','#1d6f5c','#d93025','#2c3e50','#8e44ad','#2980b9','#e89e2e'];
  const fleet=rides.map((v,i)=>{
-  const root=create(v.ride,fleetColors[i%fleetColors.length]);
+  const root=create(v.ride,v.ride==='car'?'#9c2833':fleetColors[i%fleetColors.length],true);
   root.position.set(v.x,.11,v.z);root.rotation.y=!isTwoWheeler(v.ride)?-Math.PI/2:0;
   const point={...v,root,type:'ride'};world.points.push(point);return point
  });
  const strangerNames=['Rohan','Ananya','Kabir','Zoya','Vikram','Meera','Arjun','Sana','Dev','Tara','Ishaan','Riya','Nikhil','Aditi','Karan','Pooja','Siddharth','Neha','Aryan','Diya'];
  const walkers=Array.from({length:coarse?16:22},(_,i)=>{
-  const a=makeAvatar(scene,['#c86644','#559786','#f1a850','#8498cd','#814759','#b385bd'][i%6],skinTones[1+i%4],i%3);
+  const color=['#a65a43','#49776c','#cf985b','#6779a1','#814759','#594956','#e7e3d6'][i%7],tone=skinTones[i%5],style=[0,1,4,3,2,5,7,0][i%8];
+  const a=makeAvatar(scene,color,tone,style);
+  if(!world.software)a.dress(color,style,tone,{gender:i%2?'female':'male',body:i%3,outfit:[3,4,2,0,1][i%5],pantColor:['#31333b','#314064','#695e52'][i%3],eyewear:i%6===2?1:0});
   a.root.scale.setScalar(i===5||i===6?.69:.92);
   a.strangerName=strangerNames[i%strangerNames.length];
   a.strangerId='npc-'+i;
@@ -247,11 +251,11 @@ export function life(scene,world,coarse){
    w.root.visible=(daylight||i%3===0)&&Math.hypot(x-p.x,z-p.z)<78&&Math.hypot(x-p.x,z-p.z)>1.27;
    const cycle=i===7||i===8;
    if(cycle){
-    const c=cyclists[i-7];c.visible=w.root.visible;c.position.set(x,.09,z);c.rotation.y=angle
+    const c=cyclists[i-7];c.visible=w.root.visible;c.userData.roll?.(t*4);c.position.set(x,.09,z);c.rotation.y=angle
    }
    w.shadow.visible=w.root.visible;
    if(!w.root.visible)continue;
-   w.root.position.set(x,0,z);w.root.rotation.y=angle;w.update(t*(i===1?1.26:.71)+i,!atRest,0,atRest&&i!==4&&Math.sin(t+i)>.89,i===4,'',cycle?'cycle':'')
+   w.root.position.set(x,0,z);w.root.rotation.y=angle;w.update(t*(i===1?1.26:.71)+i,!atRest,0,atRest&&i!==4&&Math.sin(t+i)>.89,i===4,'',cycle?'cycle':'',0,false,0,1,false,cycle?t*4:undefined)
   }
   for(let i=0;i<traffic.length;i++){
    const v=traffic[i],{g,dir,z}=v;
