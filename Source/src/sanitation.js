@@ -82,24 +82,22 @@ export function makeGroceryBag(){
 
 function makeTwinBin(scene,x,z,ry=0){
   const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;
-  const pad=new T.Mesh(new T.BoxGeometry(1.65,.12,.86),new T.MeshStandardMaterial({color:'#9ea4a0',roughness:.88}));
-  pad.position.set(0,.06,0);g.add(pad);
-  const frame=new T.Mesh(new T.BoxGeometry(1.48,.12,.10),new T.MeshStandardMaterial({color:'#2c3236',roughness:.55,metalness:.35}));
-  frame.position.set(0,.55,0);g.add(frame);
-  for(const [ox,col,lbl] of [[-.38,'#247a43','wet'],[.38,'#2668a8','dry']]){
-    // Cylindrical bin body + slight rim + dome lid + side opening
-    const body=new T.Mesh(new T.CylinderGeometry(.27,.23,.82,14),new T.MeshStandardMaterial({color:col,roughness:.46,metalness:.08}));
-    body.position.set(ox,.53,0);g.add(body);
-    const band=new T.Mesh(new T.CylinderGeometry(.28,.28,.07,14),new T.MeshStandardMaterial({color:'#eef2f5',roughness:.5}));
-    band.position.set(ox,.82,0);g.add(band);
-    const lid=new T.Mesh(new T.SphereGeometry(.27,12,8,0,Math.PI*2,0,Math.PI*.5),new T.MeshStandardMaterial({color:col,roughness:.42,metalness:.1}));
-    lid.position.set(ox,.93,0);g.add(lid);
-    // Swing flap dark recess
-    const flap=new T.Mesh(new T.BoxGeometry(.24,.15,.08),new T.MeshStandardMaterial({color:'#181c20',roughness:.7}));
-    flap.position.set(ox,1.02,.18);g.add(flap);
-    // Stand post
-    const post=new T.Mesh(new T.CylinderGeometry(.035,.035,.88,8),new T.MeshStandardMaterial({color:'#2b3035',roughness:.5,metalness:.4}));
-    post.position.set(ox,.44,-.30);g.add(post);
+  const pad=new T.Mesh(new T.BoxGeometry(1.62,.10,.84),new T.MeshStandardMaterial({color:'#8b8d87',roughness:.94}));
+  pad.position.set(0,.05,0);g.add(pad);
+  const frame=new T.Mesh(new T.BoxGeometry(1.44,.09,.08),new T.MeshStandardMaterial({color:'#23282b',roughness:.62,metalness:.55}));
+  frame.position.set(0,.52,0);g.add(frame);
+  for(const [ox,col] of [[-.37,'#2c5740'],[.37,'#2e5070']]){
+    // Muted matte powder-coated municipal steel bins (wet dark-green / dry slate-blue)
+    const body=new T.Mesh(new T.CylinderGeometry(.25,.22,.78,16),new T.MeshStandardMaterial({color:col,roughness:.68,metalness:.28}));
+    body.position.set(ox,.50,0);g.add(body);
+    const band=new T.Mesh(new T.CylinderGeometry(.258,.258,.055,16),new T.MeshStandardMaterial({color:'#c9cdc8',roughness:.62,metalness:.18}));
+    band.position.set(ox,.78,0);g.add(band);
+    const lid=new T.Mesh(new T.SphereGeometry(.25,14,9,0,Math.PI*2,0,Math.PI*.5),new T.MeshStandardMaterial({color:col,roughness:.62,metalness:.3}));
+    lid.position.set(ox,.88,0);g.add(lid);
+    const flap=new T.Mesh(new T.BoxGeometry(.22,.13,.07),new T.MeshStandardMaterial({color:'#16191c',roughness:.85}));
+    flap.position.set(ox,.96,.17);g.add(flap);
+    const post=new T.Mesh(new T.CylinderGeometry(.032,.032,.84,8),new T.MeshStandardMaterial({color:'#252a2e',roughness:.58,metalness:.5}));
+    post.position.set(ox,.42,-.28);g.add(post);
   }
   scene.add(g);
   return g;
@@ -126,13 +124,19 @@ function makeLitterMesh(kind=0){
 }
 
 function makeBroom(){
+  // Slim realistic bamboo-handle Indian street broom (jharu) with flat splayed bristle fan
   const g=new T.Group();
-  const handle=new T.Mesh(new T.CylinderGeometry(.026,.026,1.42,8),new T.MeshStandardMaterial({color:'#b5864c',roughness:.72}));
-  handle.position.set(0,.12,0);g.add(handle);
-  const head=new T.Mesh(new T.ConeGeometry(.17,.42,8),new T.MeshStandardMaterial({color:'#c9a959',roughness:.92}));
-  head.position.set(0,-.62,0);g.add(head);
-  const band=new T.Mesh(new T.CylinderGeometry(.06,.06,.08,8),new T.MeshStandardMaterial({color:'#c93a2b',roughness:.6}));
-  band.position.set(0,-.46,0);g.add(band);
+  const handle=new T.Mesh(new T.CylinderGeometry(.018,.020,1.48,8),new T.MeshStandardMaterial({color:'#8c6c43',roughness:.84}));
+  handle.position.set(0,.14,0);g.add(handle);
+  const collar=new T.Mesh(new T.CylinderGeometry(.038,.055,.11,8),new T.MeshStandardMaterial({color:'#2c2f33',roughness:.72}));
+  collar.position.set(0,-.52,0);g.add(collar);
+  const bristleMat=new T.MeshStandardMaterial({color:'#8f7848',roughness:.96});
+  for(let i=-2;i<=2;i++){
+    const sprig=new T.Mesh(new T.BoxGeometry(.055,.38,.028),bristleMat);
+    sprig.position.set(i*.048,-.72,0);
+    sprig.rotation.z=i*.14;
+    g.add(sprig);
+  }
   return g;
 }
 
@@ -166,8 +170,8 @@ export function sanitation(scene,world){
   const cleaners=staffData.map(([name,x,z,route],i)=>{
     // Hi-vis neon lime/orange safety vests!
     const av=makeAvatar(scene,i%2===0?'#8de028':'#f58220',skinTones[1+i%3],i%2?2:0);
-    av.dress(i%2===0?'#8de028':'#f58220',i%2?2:0,skinTones[1+i%3],{pantColor:'#202c3d',shoeColor:'#1f2228',mood:0});
-    av.setLabel(name+' · Staff',i%2===0?'#8de028':'#f58220');
+    av.dress(i%2===0?'#6e9e35':'#c97228',i%2?2:0,skinTones[1+i%3],{pantColor:'#202c3d',shoeColor:'#1f2228',mood:0});
+    av.setLabel(name,'#d4dfd6');
     const broom=makeBroom();
     broom.position.set(0,-.35,.22);broom.rotation.x=.52;
     av.bones.forearmR.add(broom);

@@ -112,35 +112,35 @@ export function makeNameplate(text, accent = '#ffffff') {
   const g = c.getContext('2d');
   g.clearRect(0, 0, 512, 112);
 
-  g.font = '700 44px -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif';
-  const tw = Math.min(460, g.measureText(text).width);
-  const w = tw + 60, h = 72, x = (512 - w) / 2, y = 20, r = 20;
+  g.font = '600 36px -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif';
+  const tw = Math.min(440, g.measureText(text).width);
+  const w = tw + 52, h = 58, x = (512 - w) / 2, y = 27, r = 16;
 
-  g.fillStyle = 'rgba(18, 22, 28, 0.72)';
+  g.fillStyle = 'rgba(14, 18, 22, 0.62)';
   g.beginPath();
   g.roundRect(x, y, w, h, r);
   g.fill();
 
   g.strokeStyle = accent;
-  g.globalAlpha = 0.55;
-  g.lineWidth = 4;
+  g.globalAlpha = 0.32;
+  g.lineWidth = 2;
   g.beginPath();
-  g.roundRect(x + 2, y + 2, w - 4, h - 4, r - 2);
+  g.roundRect(x + 1, y + 1, w - 2, h - 2, r - 1);
   g.stroke();
   g.globalAlpha = 1;
 
-  g.fillStyle = '#ffffff';
+  g.fillStyle = 'rgba(248, 250, 252, 0.94)';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.shadowColor = 'rgba(0,0,0,0.45)';
-  g.shadowBlur = 4;
-  g.fillText(text, 256, 57, 450);
+  g.shadowColor = 'rgba(0,0,0,0.4)';
+  g.shadowBlur = 3;
+  g.fillText(text, 256, 57, 430);
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: true, depthWrite: false });
   const sprite = new THREE.Sprite(mat);
-  sprite.scale.set(2.35, 0.52, 1);
+  sprite.scale.set(1.62, 0.35, 1);
   return sprite;
 }
 

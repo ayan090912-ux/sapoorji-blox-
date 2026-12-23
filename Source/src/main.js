@@ -1,4 +1,5 @@
 import {challenges} from './challenges.js';
+import {finish} from './finishes.js';
 import {accelerate} from './driving.js';
 import {visits} from './visit.js';
 import './visit.css';
@@ -44,8 +45,16 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,coarse?1.4:1.8));renderer.setSi
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;
 renderer.shadowMap.enabled=!coarse;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
 const scene=new THREE.Scene();scene.background=new THREE.Color('#5ea8ea');scene.fog=new THREE.FogExp2('#c9e4f7',0.0022);
+if(!software){
+ const pmrem=new THREE.PMREMGenerator(renderer);pmrem.compileEquirectangularShader();
+ const envTex=finish('lighting');
+ const applyEnv=()=>{try{scene.environment=pmrem.fromEquirectangular(envTex).texture;scene.environmentIntensity=.42;}catch{}};
+ if(envTex.image?.complete||envTex.image?.width)applyEnv();
+ else envTex.onUpdate=applyEnv;
+ setTimeout(()=>{if(!scene.environment&&(envTex.image?.complete||envTex.image?.width))applyEnv()},900);
+}
 const hemi=new THREE.HemisphereLight('#e6f3ff','#7d8f66',1.95);scene.add(hemi);
-const sun=new THREE.DirectionalLight('#fff2d4',3.1);sun.position.set(-48,75,23);sun.target.position.set(710,0,552);scene.add(sun.target);sun.position.set(662,75,575);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-62,right:62,top:62,bottom:-62,near:1,far:180});sun.shadow.bias=-.00024;sun.shadow.normalBias=.022;sun.shadow.radius=2.0;scene.add(sun);
+const sun=new THREE.DirectionalLight('#fff2d4',3.1);sun.position.set(-48,75,23);sun.target.position.set(710,0,552);scene.add(sun.target);sun.position.set(662,75,575);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-62,right:62,top:62,bottom:-62,near:1,far:180});sun.shadow.bias=-.00024;sun.shadow.normalBias=.022;sun.shadow.radius=2.3;scene.add(sun);
 const camera=new THREE.PerspectiveCamera(coarse?66:58,innerWidth/innerHeight,.15,coarse?335:485);
 scene.userData.software=software;
 const world=createWorld(scene,software,coarse);
@@ -493,7 +502,7 @@ function setTime(mode){
  const sky=skyAt(),t=liveClock?sky.phase:mode;
  previewStamp='';
  if(t===phase&&liveClock){$('clock').textContent=sky.time;return}
- phase=t;world.lighting.setTime(t);const presets={day:['#5ea8ea','#e6f3ff','#fff2d4',1.88,3.65,'14:00',.0042],evening:['#e29768','#f3c9a4','#ffbb72',1.58,3.55,'17:30',.0036],night:['#0f1d38','#7b96c8','#c8dcff',1.18,1.45,'21:30',.0038]};const p=presets[t]||presets.day;scene.background.set(p[0]);scene.fog.color.set(p[0]);if(scene.fog.density!==undefined)scene.fog.density=p[6];horizon.phase(t);hemi.color.set(p[1]);hemi.groundColor.set(t==='night'?'#44524a':t==='evening'?'#967360':'#8b9c72');sun.color.set(p[2]);hemi.intensity=p[3];sun.intensity=p[4];aimSun(player.root.position);const clk=liveClock?sky.time:p[5];$('clock').textContent=clk;if($('rbxClock'))$('rbxClock').textContent=clk;if($('rbxTimeCycle'))$('rbxTimeCycle').textContent=t==='day'?'Day':t==='evening'?'Sunset':'Night';renderer.shadowMap.needsUpdate=true;}
+ phase=t;world.lighting.setTime(t);if(!software&&scene.environment)scene.environmentIntensity=t==='night'?.14:t==='evening'?.34:.42;const presets={day:['#5ea8ea','#e6f3ff','#fff2d4',1.88,3.65,'14:00',.0042],evening:['#e29768','#f3c9a4','#ffbb72',1.58,3.55,'17:30',.0036],night:['#0f1d38','#7b96c8','#c8dcff',1.18,1.45,'21:30',.0038]};const p=presets[t]||presets.day;scene.background.set(p[0]);scene.fog.color.set(p[0]);if(scene.fog.density!==undefined)scene.fog.density=p[6];horizon.phase(t);hemi.color.set(p[1]);hemi.groundColor.set(t==='night'?'#44524a':t==='evening'?'#967360':'#8b9c72');sun.color.set(p[2]);hemi.intensity=p[3];sun.intensity=p[4];aimSun(player.root.position);const clk=liveClock?sky.time:p[5];$('clock').textContent=clk;if($('rbxClock'))$('rbxClock').textContent=clk;if($('rbxTimeCycle'))$('rbxTimeCycle').textContent=t==='day'?'Day':t==='evening'?'Sunset':'Night';renderer.shadowMap.needsUpdate=true;}
 setInterval(()=>{if(joined&&liveClock&&!document.hidden)setTime('auto')},15000);
 $('chatToggle').onclick=()=>{$('chat').classList.toggle('hidden');keyboard.clear();if(!$('chat').classList.contains('hidden'))$('messages').scrollTop=$('messages').scrollHeight};
 $('chatClose').onclick=()=>{$('chat').classList.add('hidden');$('chatInput').blur()};
@@ -794,7 +803,7 @@ function animate(now){if(software)requestAnimationFrame(animate);if(document.hid
  }for(let i=0;i<residents.length;i++)residents[i].avatar.update(time+i*.7,false,0,Math.floor((time+i*2)%13)===0);
  for(const r of remotes.values()){r.avatar.root.position.lerp(r.target,1-Math.exp(-dt*6));r.avatar.root.rotation.y=lerpAngle(r.avatar.root.rotation.y,r.angle,1-Math.exp(-dt*9));r.avatar.update(time,r.walking,r.jump,r.wave,r.sitting,r.item,r.ride)}
  if(!joined){if(wardrobe){wardrobe.lightSet(stageMood,profile.pet,stageClose);renderer.render(wardrobe.scene,camera)}else{horizon.move(camera.position);renderer.render(scene,camera)}return}
- const p=player.root.position;trials.tick(dt,isUI());world.lighting.follow(p);world.leaves(p);cull(p);
+ const p=player.root.position;trials.tick(dt,isUI());world.lighting.follow(p);scene.userData.marketUpdate?.(time,scene.userData.lightLevel||0);world.leaves(p);cull(p);
  scene.userData.rest=!trials.mode&&curSpeed<.12&&!walking&&!camPointer&&!jumpY&&!sipStart&&now>waveUntil;
  activity.tick(p,time,dt,phase,remotes,trials.mode==='race'?ride:null);fauna.tick(p,time,dt,phase,driving);hygiene.tick(p,time,dt,phase,msg=>{if(!trials.mode&&!ride&&!isUI())toast(msg)});clubs.tick(dt,time);air.tick(p,time,phase);
  if(!software&&renderer.shadowMap.enabled&&Math.hypot(lastShadow.x-p.x,lastShadow.z-p.z)>20){

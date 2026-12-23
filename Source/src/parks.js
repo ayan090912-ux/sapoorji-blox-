@@ -51,12 +51,12 @@ export function grounds({borders,software,box,ball,part,cyl,tree,shadow,rand,blo
   occupied.push({x,z,r:1.64})
  }
  function flowers(x,z,i){
-  const bloom=['#e2404e','#f59479','#ffd153','#fff5e3','#e75181'][Math.floor(i/5)%5];
-  ball(x,.35,z,1.11,.61+rand()*.29,1.05,i%3?'#407540':'#739937');
+  const bloom=['#c9494e','#d98972','#deb548','#e8e0cf','#c4557a'][Math.floor(i/5)%5];
+  ball(x,.30,z,1.16,.50+rand()*.22,1.10,i%3?'#3b6939':'#5d7e32');
   for(let k of [-1,1]){
-   const y=.68+rand()*.16;
-   ball(x+k*.19,y,z-k*.13,.31,.27,.35,k<0&&i%5===0?'#fff3bd':bloom);
-   if(i%2)ball(x+k*.19,y+.11,z-k*.13,.14,.08,.16,'#ffcf66')
+   const y=.54+rand()*.12;
+   ball(x+k*.22,y,z-k*.16,.24,.15,.26,k<0&&i%5===0?'#ebe1b6':bloom);
+   if(i%2)ball(x+k*.22,y+.07,z-k*.16,.11,.06,.12,'#deb548')
   }
  }
  for(let {x,z,r} of courts)for(let k of [-1,1]){
@@ -167,7 +167,9 @@ export function kiosks({box,cyl,part,ball,bench,block,points,lighting}){
   B(0,.058,1.3,14,.19,7.8,'#d8c9aa');
   if(kind==='smoking'){
    for(let k of [-1,1]){seat(k*2,-1.4,0,'Smoking area bench');lighting.install(x+k*5,z+2)}
-   B(0,1.45,-2,3.7,.69,.16,'#386156');continue
+   // Raised signboard on twin steel posts so the backrest never overlaps the text
+   for(const px of [-1.45,1.45])B(px,1.25,-2.0,.10,2.5,.10,'#2b3432');
+   B(0,2.35,-2,3.7,.74,.16,'#264d42');continue
   }
   block(x,z,7.9,4.3);
   B(0,1.61,-1.96,7.9,3,.32,paint);

@@ -19,19 +19,24 @@ html, body, #game {
   top: auto !important;
   left: auto !important;
   width: 224px !important;
-  height: 142px !important;
+  height: 146px !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column !important;
   padding: 0 !important;
   border-radius: 3px !important;
   border: 2px solid #0e1012 !important;
-  background: #666b66 !important;
+  background: #0e1012 !important;
   overflow: visible !important;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.16) !important;
   z-index: 26 !important;
   cursor: pointer;
 }
 #game.playing #radar #minimap {
   width: 100% !important;
-  height: calc(100% - 9px) !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: calc(100% - 10px) !important;
   display: block !important;
   border-radius: 1px 1px 0 0 !important;
 }
@@ -39,8 +44,9 @@ html, body, #game {
   display: grid !important;
   grid-template-columns: 1fr 0.72fr 0.45fr;
   gap: 2px;
-  height: 9px;
-  padding: 1px 0 0;
+  flex: 0 0 10px;
+  height: 10px;
+  padding: 2px 0 0;
   background: #0e1012;
   pointer-events: none;
 }

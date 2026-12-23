@@ -183,6 +183,12 @@ export function surface(material,color,foliage,scene){
      vec3 warm=vec3(.111,.104,.092);
      vec3 cool=vec3(.087,.088,.084);
      diffuseColor.rgb=mix(cool,warm,drift.y)*variation;
+     // Subtle asphalt repair patches & hairline tar cracks for lived-in GTA road realism
+     float patchMask=smoothstep(.66,.72,texture2D(grain,asphalt*.011+vec2(.31,.17)).r);
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.062,.064,.066)*variation,patchMask*.42);
+     float crackNoise=abs(texture2D(grain,asphalt*.082+drift*.05).r-.5);
+     float crackLine=(1.-smoothstep(.0,.012,crackNoise))*smoothstep(.54,.68,distress);
+     diffuseColor.rgb*=1.-crackLine*.45;
      diffuseColor.rgb*=.95+.21*specks+.35*patches+.22*(leach-.5)-.31*puddles-.058*path;
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.208,.16,.097)*variation,dirt*(.15+leach*.32));
      diffuseColor.rgb*=1.-.48*gutter;
@@ -203,11 +209,16 @@ export function surface(material,color,foliage,scene){
       diffuseColor.rgb*=mix(vec3(.32,.41,.25),vec3(.68,.59,.39),faded)*(.74+herb*.46+.56*patches+1.55*(grass-.5));
     `:''}
     ${water?`
-      float ripple=texture2D(grain,uvPark*vec2(.038,.23)+vec2(clock*.013,clock*.025)).r;
-      float glint=smoothstep(.68,.92,ripple)*(.52+.45*sin(parkPos.z*1.4+clock));
-      float fresnel=pow(1.-clamp(dot(normalize(vViewPosition),normalize(vNormal)),0.,1.),3.);
-      vec3 waterBase=diffuseColor.rgb*(.59+patches*.47+ripple*.45);
-      diffuseColor.rgb=mix(mix(waterBase,vec3(.32,.57,.64),fresnel*.76),vec3(.86,.97,.9),glint*.6);
+      // Multi-directional crossing capillary ripples + deeper pond absorption + crisp sky Fresnel
+      float rA=texture2D(grain,uvPark*vec2(.046,.19)+vec2(clock*.014,clock*.026)).r;
+      float rB=texture2D(grain,uvPark*vec2(.13,-.07)+vec2(-clock*.019,clock*.012)).r;
+      float ripple=(rA*.58+rB*.42);
+      float glint=smoothstep(.66,.88,ripple)*(.45+.55*sin(parkPos.x*.7+parkPos.z*1.1+clock*1.4));
+      float fresnel=pow(1.-clamp(dot(normalize(vViewPosition),normalize(vNormal)),0.,1.),2.6);
+      vec3 deepCol=diffuseColor.rgb*mix(vec3(.24,.46,.48),vec3(.56,.78,.74),ripple);
+      vec3 skyRefl=mix(vec3(.52,.72,.86),vec3(.12,.18,.30),dusk);
+      vec3 waterCol=mix(deepCol*(.68+patches*.42),skyRefl,clamp(fresnel*.85+.16,0.,1.));
+      diffuseColor.rgb=mix(waterCol,mix(vec3(.96,.98,.92),vec3(.55,.68,.88),dusk),glint*.68);
     ` :finish?'':`diffuseColor.rgb*=1.+specks*${foliage?'.37':'.29'}+patches*${lawn?'.32':'.13'};`}
   `);
   if(road||concrete||garage)s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',`

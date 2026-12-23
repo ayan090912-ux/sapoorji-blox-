@@ -12,10 +12,10 @@ const rGeo=(w,h,d,r=.04)=>{
  return _rCache.get(k);
 };
 const _mCache=new Map();
-const mat=(c,r=.68,emissive=null,ei=0)=>{
+const mat=(c,r=.9,emissive=null,ei=0)=>{
  const k=c+'|'+r+'|'+(emissive||'')+'|'+ei;
  if(!_mCache.has(k)){
-  const o=new T.MeshStandardMaterial({color:c,roughness:r,metalness:.03});
+  const o=new T.MeshStandardMaterial({color:c,roughness:r,metalness:0});
   if(emissive){o.emissive=new T.Color(emissive);o.emissiveIntensity=ei;}
   _mCache.set(k,o);
  }
@@ -39,52 +39,53 @@ function contact(root,cat){
 const coneGeo=new T.ConeGeometry(.5,1,6);
 const cylGeo=new T.CylinderGeometry(.5,.5,1,8);
 
-function addPart(parent,geo,color,x,y,z,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0,rough=.65){
+function addPart(parent,geo,color,x,y,z,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0,rough=.91){
  const m=new T.Mesh(geo,mat(color,rough));
  m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.scale.set(sx,sy,sz);
+ m.castShadow=true;m.receiveShadow=true;
  parent.add(m);return m;
 }
 function addBox(parent,color,x,y,z,w,h,d,r=.04,rx=0,ry=0,rz=0){
- const m=new T.Mesh(rGeo(w,h,d,r),mat(color,.62));
+ const m=new T.Mesh(rGeo(w,h,d,r),mat(color,.91));
  m.position.set(x,y,z);m.rotation.set(rx,ry,rz);
+ m.castShadow=true;m.receiveShadow=true;
  parent.add(m);return m;
 }
 
-function makeDog(color='#d49b5a',accent='#f2e6d5'){
+function makeDog(color='#c48c4f',accent='#e6d8c3'){
  const g=new T.Group(),body=new T.Group();g.add(body);
- // Organic multi-segment Indian Indie dog anatomy (tapered chest, waist, haunches)
- addPart(body,sphereGeo,color,0,.46,.16,.38,.36,.44); // chest/shoulders
- addPart(body,sphereGeo,color,0,.43,-.14,.32,.30,.46); // arched loin
- addPart(body,sphereGeo,accent,0,.405,.272,.296,.304,.282); // pale belly/chest fur
- // Tapered neck leading smoothly to head
- addBox(body,color,0,.56,.34,.22,.24,.22,.08,-.38,0,0);
- const head=new T.Group();head.position.set(0,.66,.46);body.add(head);
- addPart(head,sphereGeo,color,0,.04,0,.28,.26,.30); // cranium
- addPart(head,sphereGeo,accent,0,-.026,.152,.169,.128,.246); // natural muzzle
- addPart(head,sphereGeo,'#18181b',0,.01,.27,.072,.058,.06); // wet dark nose
- addBox(head,'#d95c68',0,-.08,.19,.07,.04,.10,.02,.25); // tiny happy tongue
+ // Continuous organic Indian Indie torso (smooth bridged ribcage + waist + haunches, matte fur)
+ addPart(body,cylGeo,color,0,.44,.01,.28,.54,.31,Math.PI/2);
+ addPart(body,sphereGeo,color,0,.46,.19,.34,.34,.38); // chest/shoulders
+ addPart(body,sphereGeo,color,0,.43,-.18,.30,.30,.38); // rounded haunches
+ addPart(body,sphereGeo,accent,0,.39,.25,.24,.24,.25); // soft pale brisket
+ // Tapered neck smoothly joined into skull
+ addPart(body,cylGeo,color,0,.56,.34,.19,.24,.20,-.42);
+ const head=new T.Group();head.position.set(0,.66,.44);body.add(head);
+ addPart(head,sphereGeo,color,0,.04,0,.26,.24,.28); // cranium
+ addPart(head,cylGeo,accent,0,-.02,.14,.11,.19,.13,Math.PI/2); // sleek muzzle
+ addPart(head,sphereGeo,'#18181b',0,.01,.24,.062,.05,.052,.0,.0,.0,.28); // slightly glossy nose
  for(const s of [-1,1]){
-  addPart(head,sphereGeo,accent,s*.078,.121,.096,.069,.028,.031);
-  addPart(head,sphereGeo,'#482819',s*.073,.072,.113,.058,.06,.039);
-  addPart(head,sphereGeo,'#141418',s*.073,.072,.13,.042,.046,.028);
-  addPart(head,sphereGeo,'#ffffff',s*.082,.085,.143,.016,.016,.012); // eye catchlight
-  // Soft rounded folded Indie ears
-  addPart(head,sphereGeo,'#5e3e24',s*.15,.08,-.02,.08,.18,.12,.15,0,s*.32);
+  // Natural dark brown almond eyes (eliminating cartoon anime dots)
+  addPart(head,sphereGeo,'#2b1a12',s*.078,.075,.11,.040,.036,.030,0,0,0,.22);
+  addPart(head,sphereGeo,'#0e0e10',s*.080,.076,.122,.022,.024,.018,0,0,0,.15);
+  // Folded Indian Pariah ears
+  addPart(head,sphereGeo,'#5e3e24',s*.13,.09,-.01,.065,.15,.11,.18,0,s*.40);
  }
- // Curved natural collar with tiny brass ID tag
- addPart(body,cylGeo,'#08787d',0,.57,.355,.292,.067,.273,.5);
- addPart(body,sphereGeo,'#f0c250',0,.468,.435,.072,.072,.032);
+ // Muted woven collar + brass tag
+ addPart(body,cylGeo,'#215c5a',0,.56,.35,.26,.055,.24,.5);
+ addPart(body,sphereGeo,'#c99c38',0,.47,.42,.055,.055,.025,0,0,0,.35);
  // Curved feathered Indie tail
- const tail=new T.Group();tail.position.set(0,.50,-.38);body.add(tail);
+ const tail=new T.Group();tail.position.set(0,.49,-.36);body.add(tail);
  plumage(tail,false,color,accent);contact(g,false);
- // 4 articulated tapered legs + paws
+ // 4 articulated tapered legs + grounded paws
  const legs=[];
- for(const [lx,lz,rear] of [[-.11,.24,false],[.11,.24,false],[-.11,-.25,true],[.11,-.25,true]]){
+ for(const [lx,lz,rear] of [[-.10,.22,false],[.10,.22,false],[-.10,-.23,true],[.10,-.23,true]]){
   const leg=new T.Group();leg.position.set(lx,.36,lz);body.add(leg);
-  if(rear)addPart(leg,sphereGeo,color,0,-.06,0,.13,.22,.16); // muscular thigh
-  addPart(leg,sphereGeo,color,0,-.079,.019,.126,.248,.132,-.18);
-  addPart(leg,sphereGeo,color,0,-.23,0,.076,.233,.084,.11);
-  addPart(leg,sphereGeo,accent,0,-.33,.03,.098,.065,.13); // soft paw
+  if(rear)addPart(leg,sphereGeo,color,0,-.06,0,.115,.20,.14);
+  addPart(leg,cylGeo,color,0,-.10,0,.092,.21,.095,-.10);
+  addPart(leg,cylGeo,color,0,-.23,0,.068,.20,.072,.08);
+  addPart(leg,sphereGeo,accent,0,-.33,.025,.088,.055,.115);
   legs.push(leg);
  }
  return {root:g,body,head,tail,legs};
@@ -123,27 +124,31 @@ function makeCat(color='#e68a3e',accent='#fff5e6'){
  return {root:g,body,head,tail,legs};
 }
 
-function makeCow(color='#f2ede4',spot='#4a3b32'){
+function makeCow(color='#e6dfd3',spot='#4d3c31'){
  const g=new T.Group(),body=new T.Group();g.add(body);
- addBox(body,color,0,1.02,0,.78,.72,1.62,.16);
- addBox(body,spot,.20,1.12,.22,.42,.38,.52,.08);
- addBox(body,spot,-.18,.98,-.34,.44,.40,.58,.08);
- const head=new T.Group();head.position.set(0,1.22,.88);body.add(head);
- addBox(head,color,0,.02,0,.44,.44,.52,.10);
- addBox(head,'#e0b8a8',0,-.08,.28,.34,.22,.20,.06);
+ addPart(body,cylGeo,color,0,1.02,0,.68,1.18,.70,Math.PI/2);
+ addPart(body,sphereGeo,color,0,1.06,.48,.74,.74,.68);
+ addPart(body,sphereGeo,color,0,1.02,-.52,.72,.70,.68);
+ addPart(body,sphereGeo,spot,.24,1.12,.16,.38,.36,.52);
+ addPart(body,sphereGeo,spot,-.22,1.00,-.36,.40,.38,.52);
+ addPart(body,cylGeo,color,0,1.18,.76,.38,.42,.38,-.55);
+ const head=new T.Group();head.position.set(0,1.24,.94);body.add(head);
+ addPart(head,sphereGeo,color,0,.02,0,.40,.38,.46);
+ addPart(head,sphereGeo,'#cfa999',0,-.09,.22,.28,.22,.24);
  for(const s of [-1,1]){
-  addPart(head,sphereGeo,'#18181b',s*.14,.08,.24,.06,.06,.04);
-  addBox(head,color,s*.28,.04,.02,.18,.09,.12,.03,0,0,-s*.25); // ears
-  addPart(head,coneGeo,'#d6cbb5',s*.16,.28,-.02,.08,.20,.08,0,0,-s*.35); // horns
+  addPart(head,sphereGeo,'#18181b',s*.14,.08,.20,.05,.046,.035,0,0,0,.22);
+  addPart(head,sphereGeo,color,s*.24,.04,.02,.18,.08,.11,0,0,-s*.25);
+  addPart(head,coneGeo,'#c4b9a3',s*.15,.25,-.02,.06,.18,.06,0,0,-s*.35);
  }
- const tail=new T.Group();tail.position.set(0,1.18,-.80);body.add(tail);
- addBox(tail,color,0,-.28,-.04,.07,.54,.07,.025,.12,0,0);
- addPart(tail,sphereGeo,spot,0,-.56,-.06,.13,.16,.13);
+ const tail=new T.Group();tail.position.set(0,1.14,-.82);body.add(tail);
+ addPart(tail,cylGeo,color,0,-.26,-.04,.055,.52,.055,.12);
+ addPart(tail,sphereGeo,spot,0,-.54,-.06,.11,.14,.11);
+ const shade=new T.Mesh(pawsShadow,soft);shade.rotation.x=-Math.PI/2;shade.scale.set(.52,.98,1);shade.position.y=.018;g.add(shade);
  const legs=[];
- for(const [lx,lz] of [[-.26,.54],[.26,.54],[-.26,-.54],[.26,-.54]]){
+ for(const [lx,lz] of [[-.24,.50],[.24,.50],[-.24,-.50],[.24,-.50]]){
   const leg=new T.Group();leg.position.set(lx,.70,lz);body.add(leg);
-  addBox(leg,color,0,-.34,0,.17,.66,.17,.04);
-  addBox(leg,'#2d2926',0,-.66,0,.19,.10,.19,.02);
+  addPart(leg,cylGeo,color,0,-.34,0,.15,.66,.15);
+  addPart(leg,cylGeo,'#2d2926',0,-.66,0,.16,.10,.16);
   legs.push(leg);
  }
  return {root:g,body,head,tail,legs};
@@ -243,7 +248,7 @@ export function wildlife(scene,world,clear=()=>true){
  const dogData=[
   ['Bruno',702,554,'#d49b5a','#f2e6d5'],
   ['Tiger',721,563,'#b8763e','#e8d5b7'],
-  ['Moti',1156,580,'#ede5d8','#8c5e3a'],
+  ['Moti',1156,580,'#d4c2a8','#8a6342'],
   ['Sheru',1182,580,'#2e2a27','#c9935a'],
   ['Rani',1174,572,'#c9935a','#f5efe6'],
   ['Chintu',748,616,'#8c5e3a','#e8d8c0'],
