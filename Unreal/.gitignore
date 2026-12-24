@@ -19,3 +19,4 @@ __pycache__/
 *.pyc
 /SourceArt/Resident/*.fbx
 /SourceArt/Neighbour/*.fbx
+/SourceArt/Runner/*.fbx

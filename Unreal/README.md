@@ -4,7 +4,11 @@
 
 ![Spriha Walk in the running game](Previews/02Avenue.jpg)
 
-This single-player C++ prototype opens at C Gate in New Town, Kolkata. Walk up to the tea stall, grocer and pharmacy to collect three stamps. Visit an apartment, cross the island bridge or take the sports car down the boulevard.
+Start at C Gate in New Town, Kolkata. Press **Tab** to see the controls, tune exposure and shadow detail, set the camera distance, switch characters and choose a car. Use the arrow keys and Enter or click a row. Press Tab again to resume.
+
+## Tea run
+
+Collect sweets at Amrit Sudha and tea at Nitu Grocery. Go to Spencer’s outside the township for milk. Brew chai at Jahangir Tea Stall and deliver it at J Gate. Follow the distance indicator and press **E** near each counter. Travel shortcuts count as an Explorer run. Finish without shortcuts to save your best road time. [Map references and placement notes](LOCATION-NOTES.md) explain which locations are approximate.
 
 ## Play on an Apple silicon Mac
 
@@ -30,13 +34,18 @@ This is a development project that launches through Unreal Editor. The editor an
 | WASD, mouse, Shift, Space | Walk, look, run and jump |
 | E | Visit a shop, enter a block, return outside or get in and out of the sports car |
 | 1 / 2 / 3 / 4 | Travel to C Gate, Spriha Walk, the bridge or the car |
-| V | Cycle two resident models and eight model and outfit combinations on foot |
+| 5 / 6 / 7 | J Gate, Spencer’s, Jahangir Tea Stall |
+| Tab / P / F1 | Options and controls |
+| B / G | Call your car to a nearby bay / change cars while stopped |
+| M | Show or hide the tea run guide |
+| Arrow keys | Walk and turn without using a mouse |
+| V | Cycle three resident models and eight model and outfit combinations on foot |
 | T | Switch between afternoon and golden hour |
-| C | Start or stop the four-camera tour |
+| C | Start or stop the five-camera tour |
 | WASD, Space in the car | Accelerate, brake or reverse, steer and use the handbrake |
 | R in the car | Start the nine-gate sprint while stopped or cancel it |
 
-In the market, stand in front of each sign until its **E** prompt appears. At a block, approach the central entrance. The block determines whether the flat has one, two or three bedrooms. The three interiors are shared sets. Brake before exiting or travelling from the car.
+Walk up to a counter until the **E** prompt appears. At a block, approach the central entrance. The block determines whether the flat has one, two or three bedrooms. The three interiors are shared sets. Brake before exiting or travelling from the car.
 
 | C Gate | Island Bridge |
 | --- | --- |
@@ -46,15 +55,15 @@ In the market, stand in front of each sign until its **E** prompt appears. At a 
 
 ## What is in the project
 
-- The saved level is `/Game/NewTown/Shukhobrishti`. The district has 662 Spandan, 48 Sparsh and 72 Spriha residential blocks, five club buildings, six shopfronts, 306 trees, 164 lamps and 48 benches. The road and footprint coordinates come from the existing game. The shops, apartment details and street dressing are interpretations.
-- The player and pedestrians use two fitted character meshes, Unreal's local third-person animation assets and dynamic clothing colours. Nine pedestrians follow short routes. Shopkeepers stay at the counters.
-- The playable car uses Chaos Vehicles. Sixteen parked coupés are scenery. Four moving camera shots use Unreal Cine Camera. Lighting uses Sky Atmosphere, real-time sky capture, Lumen, virtual shadow maps and local lights.
+- The saved level is `/Game/NewTown/Shukhobrishti`. The district has 662 Spandan, 48 Sparsh and 72 Spriha residential blocks, five club buildings, six shopfronts, 426 trees, 187 lamps and 60 benches. The road and footprint coordinates come from the existing game. The shops, apartment details and street dressing are interpretations.
+- The player and pedestrians use three fitted character meshes, Unreal's local third-person animation assets and dynamic clothing colours. Thirteen pedestrians follow short routes. Shopkeepers stay at the counters.
+- The playable car uses Chaos Vehicles. Two car bodies are selectable in four finishes. Twenty-four parked coupés are scenery. Five moving camera shots use Unreal Cine Camera. Lighting uses Sky Atmosphere, real-time sky capture, Lumen, virtual shadow maps and local lights.
 - The browser edition retains its character studio, companion animals, additional vehicles, arena and other mini-games. These systems have not yet been ported to Unreal. This build has no online service, persistent profile or standalone installer.
 - Current limits include repeated facades, visible distant scenery transitions, a simple lake surface without swimming, and occasional first-load shader or shadow hitches. The modular mesh review flagged possible coplanar surfaces on shop fittings, flats, the club and parked car. It also flagged separate trim, props and furnishings. Tiled materials deliberately reuse UV space. Some seams, lighting and clothing deformation still need work.
 
 ## Editing and tests
 
-The editable map, meshes, two residents and materials live in `Content/NewTown`. `Tools/provision.py` copies only missing Unreal template dependencies from your local installation. Those dependencies, game module binaries, caches and extracted reference poses stay out of Git. The small Finder launcher is included with its build script.
+The editable map, meshes, three residents and materials live in `Content/NewTown`. `Tools/provision.py` copies only missing Unreal template dependencies from your local installation. Those dependencies, game module binaries, caches and extracted reference poses stay out of Git. The small Finder launcher is included with its build script.
 
 The authored art is under `SourceArt`. The map build reads `plan.json` from the browser layout exported by `Tools/layout.mjs`. Blender scripts create the modular kit, roads, water and residents. To refit a resident, run `Tools/export_rig.py` in Unreal Editor Python, then run `Tools/resident.py` in Blender background mode with the optional `-- --neighbour` argument for the second character. The local reference file stays in `Saved/Art`. The plant converter expects original glTF downloads in `PH_MODELS`. The import and level scripts are authoring tools. The level generator refuses to overwrite an existing level.
 
@@ -68,7 +77,7 @@ python3 Tools/check_project.py Saved/audit.log
 ./"Play Shukhobrishti.command" -TownRoadCheck -RenderOffscreen -NoSound -unattended
 ```
 
-The audit writes eight gameplay screenshots under `Saved/Screenshots`. The separate road check drives the car and logs gate crossings. The local Mac run crossed all nine gates in 18.58 seconds of game time. To record a fresh silent preview, use a new output filename. Add `-TownShot=1` through `-TownShot=4` to refresh an individual shot.
+The audit writes eight gameplay screenshots under `Saved/Screenshots`. The separate road check drives the car and logs gate crossings. The local Mac run crossed all nine gates in 18.58 seconds of game time. To record a fresh silent preview, use a new output filename. Add `-TownShot=1` through `-TownShot=5` to refresh an individual shot.
 
 ```zsh
 ./"Play Shukhobrishti.command" -TownFilm -UseFixedTimeStep -FPS=24 -RenderOffscreen -NoSound -unattended

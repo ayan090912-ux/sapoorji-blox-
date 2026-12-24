@@ -3,7 +3,7 @@ import bpy as b,sys,base64,json,numpy as np,os
 from mathutils import Vector
 from pathlib import Path
 R=Path(__file__).resolve().parents[1]
-variant='Neighbour' if '--neighbour' in sys.argv else 'Resident'
+variant='Runner' if '--runner' in sys.argv else 'Neighbour' if '--neighbour' in sys.argv else 'Resident'
 A=R/'SourceArt';out=A/variant;out.mkdir(exist_ok=True)
 temp=R/'Saved'/'Art';temp.mkdir(exist_ok=True,parents=True)
 b.ops.wm.read_factory_settings(use_empty=True)
@@ -43,6 +43,13 @@ if variant=='Neighbour':
  outfit[3]=('ponytail01','ponytail01','251712')
  outfit[4]=('shirt3','shirt3','a94339')
  outfit[5]=('pants','shirt2','334449')
+if variant=='Runner':
+ outfit[0]=('skin','skinmale','d2a587')
+ outfit[3]=('short02','short02','50332b')
+ outfit[4]=('shirt6','shirt6','ebe0cf')
+ outfit[5]=('pants','shirt2','8b959e')
+ outfit[6]=('shoes','shoes','f1e6d2')
+ outfit.append(('arms','skinmale','d2a587'))
 for i,(key,tex,tint) in enumerate(outfit):
  n,buf=P[key];d=base64.b64decode(buf)
  v=np.frombuffer(d,'<i2',3*n).reshape(-1,3)*.0001

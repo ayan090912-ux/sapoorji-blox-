@@ -144,60 +144,6 @@ def tower(name,w,d,n,bays):
   rod('Deep',(x,0,start+H+2.18),(x,0,start+H+2.37),1.1,20,.65)
  save(name)
 for arg in [('Spandan',15.3,14,4,4),('Sparsh',30,22,14,8),('Spriha',40,22,14,10),('Club',38,32,3,10)]:tower(*arg)
-# Shopfronts are open to walk into. Bins and trays sit on the street side.
-for idx,(title,label,hue) in enumerate([('KOLKATA  CHAI','TEA    /    COFFEE    /    SINGARA','Teal'),('NEW TOWN  FRESH','FRUIT    &    VEGETABLES','Red'),('C-GATE  PHARMACY','MEDICINES     +     DAILY CARE','Blue')]):
- box('Paving',0,0,.064,7.91,6.8,.142)
- box('Ivory',0,-3.28,1.91,7.91,.19,3.77)
- box('Concrete',0,0,3.96,7.98,6.9,.25)
- for s in [-1,1]:
-  box('Saffron',s*3.846,0,1.88,.211,6.61,3.65)
-  box('Rail',s*3.694,3.174,1.78,.19,.24,3.36)
-  box('Concrete',s*3.584,3.23,.43,.31,.32,.56)
-  rod('Deep',(s*3.66,3.24,2.99),(s*3.66,5.073,2.485),.025)
-  box('Light',s*1.58,1,3.818,1.89,.12,.046)
- box(hue,0,3.39,3.56,7.88,.26,1.236)
- for v in [3.014,4.115]:box('Brass',0,3.522,v,7.81,.04,.052)
- sign(title,0,3.522,3.73,6.33,.433,'Ice');sign(label,0,3.522,3.239,4.685,.135,'White')
- for i in range(24):
-  m=hue if i%2==0 else 'Linen';x=(i-11.5)*.31
-  for k in range(5):box(m,x,3.61+k*.315,2.938-k*.091,.309,.312,.058)
-  box(m,x,5.023,2.427,.309,.041,.218)
- for x in [-2.35,0,2.35]:
-  box('Timber',x,-2.743,1.56,2.18,.52,2.74)
-  for j in range(5):
-   z=.412+.49*j;box('Linen',x,-2.385,z,2.179,.42,.049)
-   for k in range(10):
-    h=rng.uniform(.204,.39);c=rng.choice(['Ochre','Teal','White','Red','Leaf','Linen','Blue'])
-    box(c,x+(k-4.5)*.204,-2.318,z+.024+h*.5,.178,.216,h)
-    box('White',x+(k-4.5)*.204,-2.204,z+.136,.145,.009,.073)
- box('Timber',.98,1.5,.631,4.63,.815,.99);box('Stone',.98,1.5,1.164,4.73,.914,.082)
- for j in range(12):box('Brass',j*.37-1.05,1.936,.653,.018,.014,.848)
- box('Deep',2.54,1.41,1.25,.46,.36,.085);box('Rail',2.54,1.31,1.482,.415,.092,.342)
- if idx==0:
-  for x in [-.88,-.37]:
-   rod('Chrome',(x,1.51,1.201),(x,1.51,1.653),.185,20,.147);rod('Deep',(x,1.51,1.659),(x,1.51,1.72),.051)
-  for j in range(8):rod('Clay',(.14+j*.15,1.67,1.202),(.14+j*.15,1.67,1.326),.039,10,.055)
-  for x in [-2.41,1.41]:
-   box('Timber',x,5.66,.812,1.24,.68,.073)
-   for dx in [-.46,.46]:
-    for dy in [-.228,.228]:box('Rail',x+dx,5.66+dy,.395,.038,.038,.803)
-    for sy in [-.731,.731]:
-     rod('Teal',(x+dx,5.66+sy,.012),(x+dx,5.66+sy,.501),.161,16,.126)
-     rod('Timber',(x+dx,5.66+sy,.501),(x+dx,5.66+sy,.551),.19,16)
- if idx==1:
-  for i in range(5):
-   x=-.82+i*.866
-   for j in range(3):
-    box('Timber',x,3.44,.146+j*.25,.831,.851,.237)
-    for k in range(3):box('Deep',x,3.868,.128+j*.25+(k-1)*.066,.738,.009,.017)
-   for dx in range(5):
-    for dy in range(5):ball(['Red','Citrus','Leaf','Berry','Ochre'][i],x+(dx-2)*.146,3.44+(dy-2)*.143,.818+rng.random()*.031,.078)
- if idx==2:
-  for w,h in [(.96,.27),(.27,.954)]:box('Light',-2.831,3.093,2.23,w,.083,h)
-  for s in [-1,1]:
-   box('White',s*3.09,-.45,1.15,.78,.8,1.99)
-   box('Glass',s*3.09,-.018,1.2,.61,.073,1.714)
- save(['Chai','Fresh','Pharmacy'][idx])
 # Pond crossing, projecting timber deck, stone bank steps and handrails
 for j in range(140):
  box('Timber',0,(j-69.5)*.3,.23,5,.294,.139)

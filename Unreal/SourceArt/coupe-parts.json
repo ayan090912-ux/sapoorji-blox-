@@ -1,0 +1,52 @@
+{
+ "SM_Coupe": {
+  "triangles": 84179,
+  "size": [
+   4.478,
+   2.338,
+   1.075
+  ],
+  "slots": [
+   "Rubber",
+   "Glass",
+   "Deep",
+   "Burgundy",
+   "Ochre",
+   "LampRed",
+   "Ice",
+   "Chrome",
+   "Ink"
+  ],
+  "collision": false
+ },
+ "SM_RimLeft": {
+  "triangles": 17540,
+  "size": [
+   0.768,
+   0.286,
+   0.768
+  ],
+  "slots": [
+   "Roof",
+   "Chrome",
+   "Clay",
+   "Rubber"
+  ],
+  "collision": false
+ },
+ "SM_RimRight": {
+  "triangles": 17540,
+  "size": [
+   0.768,
+   0.286,
+   0.768
+  ],
+  "slots": [
+   "Roof",
+   "Chrome",
+   "Clay",
+   "Rubber"
+  ],
+  "collision": false
+ }
+}

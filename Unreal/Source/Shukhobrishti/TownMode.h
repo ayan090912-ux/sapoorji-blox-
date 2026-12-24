@@ -4,6 +4,11 @@
 #include "GameFramework/HUD.h"
 #include "TownMode.generated.h"
 
+class UMeshComponent;
+class UStaticMesh;
+class UStaticMeshComponent;
+class UMaterialInterface;
+class UPointLightComponent;
 class ACharacter;
 class USkeletalMesh;
 class ACineCameraActor;
@@ -27,6 +32,34 @@ private:
     UPROPERTY() TObjectPtr<UChaosVehicleMovementComponent> Drive;
     UPROPERTY() TSubclassOf<APawn> CarClass;
     TArray<TWeakObjectPtr<AActor>> Homes;
+    friend class ATownHUD;
+    UPROPERTY() TObjectPtr<USkeletalMesh> Runner;
+    UPROPERTY() TObjectPtr<UStaticMesh> CoupeBody;
+    UPROPERTY() TObjectPtr<UStaticMesh> WheelLeft;
+    UPROPERTY() TObjectPtr<UStaticMesh> WheelRight;
+    UPROPERTY() TObjectPtr<UMaterialInterface> Enamel;
+    UPROPERTY() TArray<TObjectPtr<UMeshComponent>> StandardParts;
+    UPROPERTY() TObjectPtr<UStaticMeshComponent> Shell;
+    UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Wheels;
+    UPROPERTY() TObjectPtr<UPointLightComponent> Bounce;
+    bool Menu=false,Economy=false,Guidance=true,bRouteCheck=false;
+    int32 Profile=0, Brightness=0, Fill=2, Distance=1, Option=0, Step=0;
+    float Spin=0, Steering=0, RunTime=0, Record=0, LastTime=0;
+    bool Travelled=false;
+    void PreparePlay();
+    void Appearance();
+    void Configure();
+    void Settings(bool Save);
+    bool Options(float Dt);
+    void Adjust(int32 Direction);
+    void Garage(int32 Dir);
+    void CallCar();
+    FVector CheckStart;
+    void Turning(float Dt,float Direction);
+    void ToggleMenu();
+    void Advance(int32 Station);
+    void RouteCheck(float Dt);
+    FString RowValue(int32 Row) const;
     UPROPERTY() TObjectPtr<USkeletalMesh> Resident;
     UPROPERTY() TObjectPtr<USkeletalMesh> Neighbour;
     struct FPedestrian {

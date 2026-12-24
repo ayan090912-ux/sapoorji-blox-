@@ -1,0 +1,216 @@
+{
+ "SM_Nitu": {
+  "triangles": 56380,
+  "size": [
+   8.8,
+   7.981,
+   5.467
+  ],
+  "slots": [
+   "Concrete",
+   "Paving",
+   "Ivory",
+   "Roof",
+   "Stone",
+   "Rail",
+   "Timber",
+   "Linen",
+   "Glass",
+   "White",
+   "Red",
+   "Leaf",
+   "Blue",
+   "Citrus",
+   "Ochre",
+   "Teal",
+   "Deep",
+   "Saffron",
+   "Chrome",
+   "Ice",
+   "Berry"
+  ],
+  "collision": true
+ },
+ "SM_Amrit": {
+  "triangles": 46448,
+  "size": [
+   8.801,
+   7.982,
+   5.468
+  ],
+  "slots": [
+   "Concrete",
+   "Paving",
+   "Ivory",
+   "Roof",
+   "Stone",
+   "Rail",
+   "Timber",
+   "Linen",
+   "Glass",
+   "White",
+   "Red",
+   "Ochre",
+   "Blue",
+   "Citrus",
+   "Leaf",
+   "Teal",
+   "Deep",
+   "Burgundy",
+   "Chrome",
+   "Ice",
+   "Brass",
+   "Ink"
+  ],
+  "collision": true
+ },
+ "SM_Jahangir": {
+  "triangles": 12600,
+  "size": [
+   7.656,
+   4.372,
+   3.03
+  ],
+  "slots": [
+   "Deep",
+   "Teal",
+   "Roof",
+   "Rail",
+   "Linen",
+   "White",
+   "Ice",
+   "Timber",
+   "Chrome",
+   "Clay",
+   "Leaf",
+   "Ochre",
+   "Blue",
+   "Citrus",
+   "Red",
+   "Ink",
+   "Rubber"
+  ],
+  "collision": true
+ },
+ "SM_Plaza": {
+  "triangles": 50344,
+  "size": [
+   39.474,
+   21.848,
+   10.637
+  ],
+  "slots": [
+   "Concrete",
+   "Stone",
+   "Ivory",
+   "Saffron",
+   "Glass",
+   "Chrome",
+   "Rail",
+   "Clay",
+   "Deep",
+   "Ice",
+   "Red",
+   "Citrus",
+   "White",
+   "Ink",
+   "Linen",
+   "Ochre",
+   "Leaf",
+   "Blue",
+   "Teal",
+   "Timber",
+   "Berry"
+  ],
+  "collision": true
+ },
+ "SM_CGate": {
+  "triangles": 7424,
+  "size": [
+   20.405,
+   3.336,
+   5.841
+  ],
+  "slots": [
+   "Concrete",
+   "Clay",
+   "Stone",
+   "Rail",
+   "Deep",
+   "Ivory",
+   "Teal",
+   "White",
+   "Glass",
+   "Roof"
+  ],
+  "collision": true
+ },
+ "SM_JGate": {
+  "triangles": 7216,
+  "size": [
+   20.405,
+   3.337,
+   5.841
+  ],
+  "slots": [
+   "Concrete",
+   "Clay",
+   "Stone",
+   "Rail",
+   "Deep",
+   "Ivory",
+   "Teal",
+   "White",
+   "Glass",
+   "Roof"
+  ],
+  "collision": true
+ },
+ "SM_HighStreet": {
+  "triangles": 3408,
+  "size": [
+   123.003,
+   21.292,
+   0.337
+  ],
+  "slots": [
+   "Road",
+   "Paving",
+   "Blue",
+   "White"
+  ],
+  "collision": true
+ },
+ "SM_Forecourt": {
+  "triangles": 204,
+  "size": [
+   38.0,
+   24.0,
+   0.766
+  ],
+  "slots": [
+   "Paving",
+   "Concrete",
+   "Clay"
+  ],
+  "collision": true
+ },
+ "SM_Cart": {
+  "triangles": 4676,
+  "size": [
+   2.12,
+   0.966,
+   1.203
+  ],
+  "slots": [
+   "Deep",
+   "Rubber",
+   "Timber",
+   "Leaf",
+   "Rail",
+   "Citrus",
+   "Berry"
+  ],
+  "collision": true
+ }
+}
