@@ -4,6 +4,12 @@
 
 Extract the full ZIP, open **Unreal** in Finder and double-click **Play New Town.app**. The game uses your local Unreal Engine 5.9, Xcode and Metal installation. See the [startup checks and controls](Unreal/README.md#play-on-an-apple-silicon-mac).
 
+[![C Gate market in Unreal Engine](Unreal/Previews/01Market.jpg)](Unreal/README.md#tea-run)
+
+Open the [district map](Unreal/README.md#district-map) with **N**. Press **Tab** in Unreal to adjust exposure, shadow detail, camera or character. Collect the ingredients, time your brew and deliver chai to J Gate in the [tea run](Unreal/README.md#tea-run). Press **4**, **E**, then **R** to try the [nine-gate sprint](Unreal/README.md#boulevard-sprint).
+
+## Play in your browser
+
 [Download the standalone game](https://github.com/ayan090912-ux/sapoorji-blox-/raw/refs/heads/main/Play.html). Save **Play.html** and open it in Chrome with hardware acceleration enabled. The standalone file includes the game assets and works offline.
 
 Start with a look, enter a display name, and choose **Enter New Town**. Open **Games** in the top bar to play.

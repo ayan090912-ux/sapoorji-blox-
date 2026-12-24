@@ -26,7 +26,8 @@
 #include "Misc/CommandLine.h"
 #include "Misc/Paths.h"
 #include "UObject/ConstructorHelpers.h"
-#include "DrawDebugHelpers.h"
+#include "Engine/GameViewportClient.h"
+#include "InputKeyEventArgs.h"
 
 namespace Town
 {
@@ -192,7 +193,7 @@ void ATownMode::Visit(int32 Index)
     const auto& P=Town::Stops[Index];
     if(!Park())return;
     if(Step>0&&Step<5)Travelled=true;
-    Flat=0;
+    Brewing=false;Flat=0;
     if(Index==3 && Motor){
         MoveTo(Motor->GetActorLocation()-Motor->GetActorForwardVector()*350+Motor->GetActorRightVector()*300+FVector(0,0,121),Motor->GetActorRotation().Yaw-38);
     }else MoveTo(Town::At(P.X,P.Y,1.43),P.Yaw);
@@ -206,7 +207,7 @@ void ATownMode::Interact()
     if(Nearest==4&&Drive){
         Walker->SetActorHiddenInGame(true);Walker->SetActorEnableCollision(false);
         PC->Possess(Motor);Drive->SetHandbrakeInput(false);
-        Configure();Notice(TEXT("WASD  Drive     SPACE  Handbrake     R  Sprint"));return;
+        Configure();MessageTime=0;return;
     }
     if(Nearest>=5){
         Advance(Nearest-5);
@@ -268,10 +269,11 @@ void ATownMode::Tick(float Dt)
         PreparePlay();
         Dress(Cast<ACharacter>(Walker),Look);
         Populate();
-        PC->SetControlRotation(FRotator(-8,-90,0));
+        PC->SetControlRotation(FRotator(-5,-90,0));
         UE_LOG(LogTemp,Display,TEXT("TOWN possessed %s"),*Walker->GetName());
     }
     if(bRouteCheck)RouteCheck(Dt);
+    else if(bAudit&&!bRoadCheck&&!bRecord)Audit(Dt);
     if(Options(Dt))return;
     MessageTime-=Dt;
     if(Step>0&&Step<5)RunTime+=Dt;
@@ -285,7 +287,7 @@ void ATownMode::Tick(float Dt)
             UE_LOG(LogTemp,Display,TEXT("TOWN road check %s at %.2fs, %.1f km/h"),AuditStep==4?TEXT("finished"):TEXT("timeout"),Elapsed,Speed);
             GEngine->Exec(GetWorld(),TEXT("QUIT"));return;
         }
-    }else if(bAudit)Audit(Dt);
+    }
     if(Reel>=0){Survey(Press(EKeys::C)?-1:Dt);return;}
     if(Press(EKeys::C)){Survey(0);return;}
     if(Press(EKeys::T))Hour();
@@ -328,19 +330,25 @@ void ATownMode::Tick(float Dt)
             else if(Speed>8)Notice(TEXT("Stop to start a sprint"));
             else{
                 Motor->SetActorLocationAndRotation(Town::At(728,433,1),FRotator::ZeroRotator,false,nullptr,ETeleportType::ResetPhysics);
+                if(Step>0&&Step<5)Travelled=true;
                 Gate=0;Elapsed=0; if(bRoadCheck)AuditStep=3;
             }
         }
         if(Gate>=0){
             MessageTime=0;
             Elapsed+=Dt;FVector Goal=Town::At(780+Gate*55,433,2.4);
-            DrawDebugBox(GetWorld(),Goal,FVector(20,536,240),FColor(255,179,61),false,-1,0,12);
             Hint=FString::Printf(TEXT("%d km/h    GATE %d / 9   %.1fs   R  Cancel"),FMath::RoundToInt(Speed),Gate+1,Elapsed);
             if(FMath::Abs(Pos.Y-Goal.Y)<536&&FMath::Abs(Pos.X-Goal.X)<435){
                 ++Gate;
-                if(bRoadCheck)UE_LOG(LogTemp,Display,TEXT("TOWN crossed %d at %.1f km/h"),Gate,Speed);
+                if(bRoadCheck){
+                    UE_LOG(LogTemp,Display,TEXT("TOWN crossed %d at %.1f km/h"),Gate,Speed);
+                    if(Gate==4)FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir()/TEXT("Screenshots/08Sprint.png")),false,false);
+                }
                 if(Gate==9){
-                    Notice(FString::Printf(TEXT("Boulevard Sprint    %.2f s"),Elapsed));Gate=-1;
+                    const bool Improved=BestSprint<=0||Elapsed<BestSprint;
+                    if(Improved){BestSprint=Elapsed;Settings(true);}
+                    Notice(FString::Printf(TEXT("%s    %.2f s"),Improved?TEXT("New sprint record"):TEXT("Boulevard Sprint"),Elapsed));
+                    Gate=-1;
                     if(bRoadCheck)AuditStep=4;
                 }
             }
@@ -352,7 +360,8 @@ void ATownMode::Tick(float Dt)
         if(ACharacter* C=Cast<ACharacter>(Walker))C->GetCharacterMovement()->MaxWalkSpeed=PC->IsInputKeyDown(EKeys::LeftShift)?695:392;
         if(Motor&&FVector::Dist2D(Motor->GetActorLocation(),Pos)<540){Nearest=4;Hint=TEXT("E   Drive sports car");}
         float Best=570;
-        for(int i=0;i<5&&Nearest!=4;i++){
+        for(int i=0;i<5;i++){
+            if(Nearest==4&&i!=Step)continue;
             const auto& S=Town::Shops[i];float D=FVector::Dist2D(Pos,Town::At(S.X,S.Y));
             if(D<Best){Best=D;Nearest=5+i;Hint=FString::Printf(TEXT("E   %s   /   %s"),i==Step?TEXT("Interact"):TEXT("Visit"),S.Name);}
         }
@@ -364,6 +373,10 @@ void ATownMode::Tick(float Dt)
             }
         }
         if(Pos.Z< -400||FMath::Abs(Pos.X)>72000||FMath::Abs(Pos.Y)>59000)Visit(0);
+    }
+    if(Brewing){
+        if(Nearest==8)BrewTime+=Dt;
+        else {Brewing=false;Notice(TEXT("Return to the stall to brew chai"));}
     }
     if(Press(EKeys::E))Interact();
 }
@@ -381,8 +394,10 @@ void ATownMode::Audit(float Seconds)
     };
     switch(AuditStep++){
     case 0: Shot(TEXT("01Market")); break;
-    case 1: Visit(1);break;
-    case 2: Shot(TEXT("02Avenue"));break;
+    case 1: ToggleMap();Shot(TEXT("District"));break;
+    case 2:
+        if(MapOpen){ToggleMenu();Visit(1);--AuditStep;break;}
+        Shot(TEXT("02Avenue"));break;
     case 3: MoveTo(Town::At(858.5,330,1.43),-90);break;
     case 4: Interact();break;
     case 5: Shot(TEXT("03Flat"));break;

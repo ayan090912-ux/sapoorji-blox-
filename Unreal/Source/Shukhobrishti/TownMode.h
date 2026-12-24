@@ -45,7 +45,10 @@ private:
     bool Menu=false,Economy=false,Guidance=true,bRouteCheck=false;
     int32 Profile=0, Brightness=0, Fill=2, Distance=1, Option=0, Step=0;
     float Spin=0, Steering=0, RunTime=0, Record=0, LastTime=0;
-    bool Travelled=false;
+    bool Travelled=false, Brewing=false;
+    float BestSprint=0, BrewTime=0;
+    static constexpr float BrewLow=.62f, BrewHigh=.89f;
+    float Heat() const { return 1.f-FMath::Abs(FMath::Fmod(BrewTime,4.f)*.5f-1.f); }
     void PreparePlay();
     void Appearance();
     void Configure();
@@ -57,6 +60,10 @@ private:
     FVector CheckStart;
     void Turning(float Dt,float Direction);
     void ToggleMenu();
+    void ToggleMap();
+    bool MapOpen=false;
+    int32 Destination=0;
+    static constexpr int32 RouteStops[]={0,0,5,6,4};
     void Advance(int32 Station);
     void RouteCheck(float Dt);
     FString RowValue(int32 Row) const;

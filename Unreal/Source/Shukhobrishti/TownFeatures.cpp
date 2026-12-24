@@ -17,8 +17,6 @@
 #include "Engine/StaticMesh.h"
 #include "Misc/Paths.h"
 #include "UnrealClient.h"
-#include "InputKeyEventArgs.h"
-#include "Engine/GameViewportClient.h"
 
 namespace
 {
@@ -42,8 +40,12 @@ void ATownMode::Settings(bool Save)
     Economy=Quality!=0;Guidance=Marker!=0;
     if(Save){
         GConfig->SetFloat(Section,TEXT("BestOnRoad"),Record,GGameUserSettingsIni);
+        GConfig->SetFloat(Section,TEXT("BestSprint"),BestSprint,GGameUserSettingsIni);
         GConfig->Flush(false,GGameUserSettingsIni);
-    }else GConfig->GetFloat(Section,TEXT("BestOnRoad"),Record,GGameUserSettingsIni);
+    }else{
+        GConfig->GetFloat(Section,TEXT("BestOnRoad"),Record,GGameUserSettingsIni);
+        GConfig->GetFloat(Section,TEXT("BestSprint"),BestSprint,GGameUserSettingsIni);
+    }
 }
 void ATownMode::PreparePlay()
 {
@@ -155,7 +157,7 @@ void ATownMode::Configure()
     if(Motor){
         TInlineComponentArray<USpringArmComponent*> Arms(Motor.Get());
         for(auto* Arm:Arms)if(Arm->GetName().Contains(TEXT("Back"))||Arm->TargetArmLength>250){
-            Arm->TargetArmLength=Distance==0?520.f:Distance==1?645.f:780.f;
+            Arm->TargetArmLength=Distance==0?630.f:Distance==1?738.f:865.f;
             Arm->SocketOffset.Z=127;
             Arm->SetRelativeRotation(FRotator(-12.f,0,0));
         }
@@ -166,6 +168,7 @@ void ATownMode::ToggleMenu()
 {
     auto* PC=GetWorld()->GetFirstPlayerController();
     Menu=!Menu;
+    MapOpen=false;
     PC->bShowMouseCursor=Menu;
     PC->SetIgnoreMoveInput(Menu);
     PC->SetIgnoreLookInput(Menu);
@@ -205,14 +208,42 @@ void ATownMode::Adjust(int32 D)
     if(Option==6){Look=(Look+8+D)%8;Dress(Cast<ACharacter>(Walker),Look);}
     if(Option==7)Hour();
     if(Option==8)Guidance=!Guidance;
-    if(Option==9){Step=0;RunTime=0;Travelled=false;Notice(TEXT("Start at Amrit Sudha, C Gate"));ToggleMenu();return;}
+    if(Option==9){Brewing=false;Step=0;RunTime=0;Travelled=false;Notice(TEXT("Start at Amrit Sudha, C Gate"));ToggleMenu();return;}
     Configure();
+}
+void ATownMode::ToggleMap()
+{
+    if(MapOpen){ToggleMenu();return;}
+    if(!Menu)ToggleMenu();
+    MapOpen=true;
+    Destination=Step<5?RouteStops[Step]:0;
 }
 bool ATownMode::Options(float Dt)
 {
     auto* PC=GetWorld()->GetFirstPlayerController();
     auto Press=[PC](FKey K){return PC->WasInputKeyJustPressed(K);};
     if(Reel>=0)return false;
+    if(Press(EKeys::N)){ToggleMap();return true;}
+    if(MapOpen){
+        if(Press(EKeys::Tab)||Press(EKeys::P)||Press(EKeys::F1)){MapOpen=false;return true;}
+        if(Press(EKeys::Up)||Press(EKeys::W))Destination=(Destination+6)%7;
+        if(Press(EKeys::Down)||Press(EKeys::S))Destination=(Destination+1)%7;
+        bool Travel=Press(EKeys::Enter);
+        const FKey Keys[]={EKeys::One,EKeys::Two,EKeys::Three,EKeys::Four,EKeys::Five,EKeys::Six,EKeys::Seven};
+        for(int i=0;i<7;i++)if(Press(Keys[i])){Destination=i;Travel=true;}
+        if(Press(EKeys::LeftMouseButton)){
+            float X,Y;int32 W,H;PC->GetViewportSize(W,H);
+            if(W>0&&H>0&&PC->GetMousePosition(X,Y)){
+                const float S=FMath::Min(W/1280.f,H/720.f);
+                X=(X-W*.5f)/S+640;Y=(Y-H*.5f)/S+360;
+                const int Row=FMath::FloorToInt((Y-161)/55);
+                if(X>=868&&X<=1200&&Row>=0&&Row<7){Destination=Row;Travel=true;}
+                else if(X>1060&&Y<110){ToggleMenu();return true;}
+            }
+        }
+        if(Travel){ToggleMenu();Visit(Destination);}
+        return true;
+    }
     if(Press(EKeys::Tab)||Press(EKeys::P)||Press(EKeys::F1)){ToggleMenu();return true;}
     if(!Menu){
         if(PC->GetPawn()==Walker){
@@ -248,6 +279,21 @@ void ATownMode::Advance(int32 Station)
     if(Step==5){Notice(TEXT("Tea delivered. Restart from Tab > Tea run."));return;}
     if(Step!=Station){Notice(Tasks[Step]);return;}
     if(Step==0){Travelled=false;RunTime=0;}
+    if(Step==3){
+        if(!Brewing){
+            Brewing=true;BrewTime=0;MessageTime=0;
+            return;
+        }
+        const float Now=Heat();
+        if(Now<BrewLow||Now>BrewHigh){
+            Notice(Now<BrewLow?TEXT("Too weak. Wait for green."):TEXT("Too hot. Let it cool."));
+            MessageTime=1.1f;
+            if(bRouteCheck)UE_LOG(LogTemp,Display,TEXT("TEA retry %.2f"),Now);
+            return;
+        }
+        Brewing=false;
+        UE_LOG(LogTemp,Display,TEXT("TEA brewed %.2f"),Now);
+    }
     if(++Step==5){
         LastTime=RunTime;
         if(!Travelled&&(Record<=0||Record>RunTime)){Record=RunTime;Settings(true);}
