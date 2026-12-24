@@ -1,0 +1,317 @@
+{
+ "SM_Spandan": {
+  "triangles": 4432,
+  "size": [
+   16.024,
+   18.062,
+   17.915
+  ],
+  "slots": [
+   "Concrete",
+   "Ivory",
+   "Roof",
+   "Saffron",
+   "Deep",
+   "Teal",
+   "Glass",
+   "Blind",
+   "Rail",
+   "Linen",
+   "Blue",
+   "White",
+   "Window",
+   "Chrome"
+  ],
+  "collision": true
+ },
+ "SM_Sparsh": {
+  "triangles": 21004,
+  "size": [
+   30.724,
+   26.061,
+   46.515
+  ],
+  "slots": [
+   "Concrete",
+   "Ivory",
+   "Roof",
+   "Saffron",
+   "Deep",
+   "Teal",
+   "Glass",
+   "Blind",
+   "Rail",
+   "White",
+   "Blue",
+   "Clay",
+   "Linen",
+   "Window",
+   "Chrome"
+  ],
+  "collision": true
+ },
+ "SM_Spriha": {
+  "triangles": 24568,
+  "size": [
+   40.724,
+   26.062,
+   46.516
+  ],
+  "slots": [
+   "Concrete",
+   "Ivory",
+   "Roof",
+   "Saffron",
+   "Deep",
+   "Teal",
+   "Glass",
+   "Window",
+   "Rail",
+   "White",
+   "Blind",
+   "Clay",
+   "Linen",
+   "Blue",
+   "Chrome"
+  ],
+  "collision": true
+ },
+ "SM_Club": {
+  "triangles": 6952,
+  "size": [
+   38.724,
+   36.062,
+   15.057
+  ],
+  "slots": [
+   "Concrete",
+   "Ivory",
+   "Roof",
+   "Saffron",
+   "Deep",
+   "Teal",
+   "Glass",
+   "Rail",
+   "White",
+   "Window",
+   "Blind",
+   "Linen",
+   "Blue",
+   "Clay",
+   "Chrome"
+  ],
+  "collision": true
+ },
+ "SM_Chai": {
+  "triangles": 10484,
+  "size": [
+   7.982,
+   10.032,
+   4.187
+  ],
+  "slots": [
+   "Paving",
+   "Ivory",
+   "Concrete",
+   "Saffron",
+   "Rail",
+   "Deep",
+   "Light",
+   "Teal",
+   "Brass",
+   "Ice",
+   "White",
+   "Linen",
+   "Timber",
+   "Blue",
+   "Leaf",
+   "Ochre",
+   "Red",
+   "Stone",
+   "Chrome",
+   "Clay"
+  ],
+  "collision": true
+ },
+ "SM_Fresh": {
+  "triangles": 18692,
+  "size": [
+   7.982,
+   8.53,
+   4.186
+  ],
+  "slots": [
+   "Paving",
+   "Ivory",
+   "Concrete",
+   "Saffron",
+   "Rail",
+   "Deep",
+   "Light",
+   "Red",
+   "Brass",
+   "Ice",
+   "White",
+   "Linen",
+   "Timber",
+   "Leaf",
+   "Teal",
+   "Blue",
+   "Ochre",
+   "Stone",
+   "Citrus",
+   "Berry"
+  ],
+  "collision": true
+ },
+ "SM_Pharmacy": {
+  "triangles": 10024,
+  "size": [
+   7.982,
+   8.53,
+   4.186
+  ],
+  "slots": [
+   "Paving",
+   "Ivory",
+   "Concrete",
+   "Saffron",
+   "Rail",
+   "Deep",
+   "Light",
+   "Blue",
+   "Brass",
+   "Ice",
+   "White",
+   "Linen",
+   "Timber",
+   "Teal",
+   "Red",
+   "Leaf",
+   "Ochre",
+   "Stone",
+   "Glass"
+  ],
+  "collision": true
+ },
+ "SM_Bridge": {
+  "triangles": 20536,
+  "size": [
+   5.004,
+   42.124,
+   1.447
+  ],
+  "slots": [
+   "Timber",
+   "Deep",
+   "Rail"
+  ],
+  "collision": true
+ },
+ "SM_Seat": {
+  "triangles": 1576,
+  "size": [
+   2.193,
+   0.581,
+   1.027
+  ],
+  "slots": [
+   "Timber",
+   "Rail"
+  ],
+  "collision": true
+ },
+ "SM_GT": {
+  "triangles": 148415,
+  "size": [
+   2.338,
+   4.425,
+   1.149
+  ],
+  "slots": [
+   "Rubber",
+   "Glass",
+   "Deep",
+   "Burgundy",
+   "Ochre",
+   "LampRed",
+   "Ice",
+   "Chrome",
+   "Roof",
+   "Clay"
+  ],
+  "collision": true
+ },
+ "SM_Home1": {
+  "triangles": 1972,
+  "size": [
+   9.757,
+   10.593,
+   3.721
+  ],
+  "slots": [
+   "Stone",
+   "Linen",
+   "Ivory",
+   "Glass",
+   "Concrete",
+   "Timber",
+   "Teal",
+   "Brass",
+   "Rail",
+   "Chrome",
+   "White",
+   "Citrus",
+   "Paving"
+  ],
+  "collision": true
+ },
+ "SM_Home2": {
+  "triangles": 2416,
+  "size": [
+   12.557,
+   10.693,
+   3.721
+  ],
+  "slots": [
+   "Stone",
+   "Linen",
+   "Ivory",
+   "Glass",
+   "Concrete",
+   "Timber",
+   "Teal",
+   "Brass",
+   "Rail",
+   "Chrome",
+   "White",
+   "Citrus",
+   "Paving"
+  ],
+  "collision": true
+ },
+ "SM_Home3": {
+  "triangles": 2900,
+  "size": [
+   15.558,
+   11.692,
+   3.72
+  ],
+  "slots": [
+   "Stone",
+   "Linen",
+   "Ivory",
+   "Glass",
+   "Timber",
+   "White",
+   "Concrete",
+   "Teal",
+   "Brass",
+   "Rail",
+   "Chrome",
+   "Citrus",
+   "Paving"
+  ],
+  "collision": true
+ }
+}

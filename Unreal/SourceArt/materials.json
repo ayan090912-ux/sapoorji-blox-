@@ -1,0 +1,214 @@
+{
+ "Concrete": [
+  "beb5a1",
+  0.8,
+  0,
+  "grey_plaster"
+ ],
+ "Ivory": [
+  "fff8e5",
+  0.72,
+  0,
+  "grey_plaster"
+ ],
+ "Saffron": [
+  "e3b471",
+  0.79,
+  0,
+  "grey_plaster"
+ ],
+ "Clay": [
+  "b8714b",
+  0.71,
+  0,
+  "grey_plaster"
+ ],
+ "Paving": [
+  "e0caac",
+  0.69,
+  0,
+  "anti_skid_tiles"
+ ],
+ "Timber": [
+  "ab714a",
+  0.42,
+  0,
+  "wood_table_001"
+ ],
+ "Stone": [
+  "f1e8d4",
+  0.29,
+  0,
+  "marble_01"
+ ],
+ "Road": [
+  "4d4c4c",
+  0.57,
+  0,
+  "asphalt_02"
+ ],
+ "Grass": [
+  "7a9043",
+  0.87,
+  0,
+  "grass_ground"
+ ],
+ "White": [
+  "e8e6d9",
+  0.54
+ ],
+ "Deep": [
+  "1a272a",
+  0.43,
+  0.31
+ ],
+ "Rail": [
+  "405054",
+  0.33,
+  0.64
+ ],
+ "Chrome": [
+  "aeb4b7",
+  0.22,
+  0.82
+ ],
+ "Glass": [
+  "426075",
+  0.084,
+  0.59
+ ],
+ "Blind": [
+  "627675",
+  0.24,
+  0.37
+ ],
+ "Window": [
+  "ffb96c",
+  0.29,
+  0.14,
+  "",
+  0.72
+ ],
+ "Brass": [
+  "e3ac59",
+  0.32,
+  0.64
+ ],
+ "Ice": [
+  "e7fbff",
+  0.2,
+  0.02,
+  "",
+  3.6
+ ],
+ "Light": [
+  "ffb85e",
+  0.19,
+  0.06,
+  "",
+  6.5
+ ],
+ "LampRed": [
+  "ec382c",
+  0.19,
+  0.17,
+  "",
+  1.2
+ ],
+ "Teal": [
+  "145256",
+  0.38
+ ],
+ "Red": [
+  "ac3123",
+  0.35
+ ],
+ "Citrus": [
+  "eca62e",
+  0.41
+ ],
+ "Leaf": [
+  "4f742c",
+  0.71
+ ],
+ "Berry": [
+  "c44857",
+  0.69
+ ],
+ "Blue": [
+  "296881",
+  0.39
+ ],
+ "Ochre": [
+  "dd932b",
+  0.61
+ ],
+ "Roof": [
+  "636665",
+  0.57
+ ],
+ "Rubber": [
+  "19191b",
+  0.75
+ ],
+ "Water": [
+  "1b625f",
+  0.13,
+  0.42
+ ],
+ "Burgundy": [
+  "971f2f",
+  0.165,
+  0.62
+ ],
+ "Linen": [
+  "e1cba3",
+  0.94
+ ],
+ "Ink": [
+  "1e303e",
+  0.9
+ ],
+ "tree_small_02_trunk": [
+  "ffffff",
+  0.73,
+  0.01,
+  "tree_small_02"
+ ],
+ "tree_small_02_branches": [
+  "ffffff",
+  0.73,
+  0.01,
+  "tree_small_02_branch"
+ ],
+ "tree_small_02_leaves": [
+  "ffffff",
+  0.73,
+  0.01,
+  "tree_small_02_leaves"
+ ],
+ "shrub_01": [
+  "ffffff",
+  0.73,
+  0.01,
+  "shrub_01"
+ ],
+ "street_lamp_01": [
+  "ffffff",
+  0.73,
+  0.01,
+  "street_lamp_01"
+ ],
+ "street_lamp_01_glass": [
+  "426075",
+  0.084,
+  0.59
+ ],
+ "street_lamp_01_bulb": [
+  "ffb85e",
+  0.19,
+  0.06,
+  "",
+  6.5
+ ]
+}
