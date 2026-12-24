@@ -1,6 +1,8 @@
 # Shukhobrishti · New Town
 
-**[Unreal Engine 5.9 edition](Unreal/README.md)** · Explore C Gate on foot, visit a flat, or drive the boulevard on an Apple silicon Mac. [Watch the in-engine tour](Unreal/Previews/NewTown.mp4).
+**[Unreal Engine 5.9 edition for Apple silicon Macs](Unreal/README.md)** · [Download ZIP](https://github.com/ayan090912-ux/sapoorji-blox-/archive/refs/heads/main.zip) · [Watch the in-engine tour](Unreal/Previews/NewTown.mp4)
+
+Extract the full ZIP, open **Unreal** in Finder and double-click **Play New Town.app**. The game uses your local Unreal Engine 5.9, Xcode and Metal installation. See the [startup checks and controls](Unreal/README.md#play-on-an-apple-silicon-mac).
 
 [Download the standalone game](https://github.com/ayan090912-ux/sapoorji-blox-/raw/refs/heads/main/Play.html). Save **Play.html** and open it in Chrome with hardware acceleration enabled. The standalone file includes the game assets and works offline.
 

@@ -8,12 +8,18 @@ This single-player C++ prototype opens at C Gate in New Town, Kolkata. Walk up t
 
 ## Play on an Apple silicon Mac
 
-Use **Play Shukhobrishti.command** to play in a 1280 × 720 window. Use **Open Shukhobrishti.command** to edit the level. Both launchers run from this directory. In Terminal you can also run the following commands individually.
+1. [Download the whole project](https://github.com/ayan090912-ux/sapoorji-blox-/archive/refs/heads/main.zip) and extract the ZIP. The GitHub file preview cannot run an Unreal game.
+2. Open the **Unreal** folder in Finder. Double-click **Play New Town.app**. Leave the app beside the other files. A small startup window checks the engine, prepares local assets and waits for the player to load.
+3. Click inside the game window. Use **WASD** to walk. Press **4** followed by **E** to drive. If the game is behind another window, use **Command + Tab** to switch to UnrealEditor.
+
+The shortcut is a local Apple silicon launcher. Its Swift source is included. Downloaded copies are not notarized. If the shortcut is unavailable, open Terminal in the extracted **Unreal** folder and run the commands below one at a time. The first checks the installation and the second starts the game.
 
 ```zsh
-./"Play Shukhobrishti.command"
-./"Open Shukhobrishti.command"
+/bin/zsh "Play Shukhobrishti.command" --check
+/bin/zsh "Play Shukhobrishti.command"
 ```
+
+Use **Open Shukhobrishti.command** for the level editor. To rebuild the Finder shortcut from source, run `/bin/zsh Tools/build-launcher.sh`. The shortcut writes progress to `Saved/Logs/Launcher.log` and Unreal writes to `Saved/Logs/Play.log`. These logs stay on your computer.
 
 The launchers use Epic's installed UE 5.9 with Templates and Feature Packs, Xcode and its Metal toolchain, and Python 3. They look for the engine at `/Users/Shared/Epic Games/UE_5.9`. Set the `UE` environment variable if your install lives elsewhere. The first start copies missing local template dependencies, compiles the game module and prepares shaders. Allow extra time for this on a 16 GB Mac. Subsequent launches reuse the build and engine caches.
 
@@ -48,7 +54,7 @@ In the market, stand in front of each sign until its **E** prompt appears. At a 
 
 ## Editing and tests
 
-The editable map, meshes, two residents and materials live in `Content/NewTown`. `Tools/provision.py` copies only missing Unreal template dependencies from your local installation. Those dependencies, generated binaries, caches and extracted reference poses stay out of Git.
+The editable map, meshes, two residents and materials live in `Content/NewTown`. `Tools/provision.py` copies only missing Unreal template dependencies from your local installation. Those dependencies, game module binaries, caches and extracted reference poses stay out of Git. The small Finder launcher is included with its build script.
 
 The authored art is under `SourceArt`. The map build reads `plan.json` from the browser layout exported by `Tools/layout.mjs`. Blender scripts create the modular kit, roads, water and residents. To refit a resident, run `Tools/export_rig.py` in Unreal Editor Python, then run `Tools/resident.py` in Blender background mode with the optional `-- --neighbour` argument for the second character. The local reference file stays in `Saved/Art`. The plant converter expects original glTF downloads in `PH_MODELS`. The import and level scripts are authoring tools. The level generator refuses to overwrite an existing level.
 
