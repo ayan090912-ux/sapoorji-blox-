@@ -9,12 +9,12 @@ const pantNames=['Navy','Charcoal','Olive','Khaki','Denim'];
 const shoeNames=['White','Obsidian','Crimson','Gold','Mint'];
 const sampleNames=['Aarav','Maya','Kabir','Diya','Rohan','Tara','Neel','Ananya','Zara','Vihaan','Riya','Ishaan','Meera','Arjun','Sana'];
 const quickSpawns=[
- {label:'Spriha walk',sub:'Boulevard',match:'Spriha walk'},
- {label:'Pond garden',sub:'Waterside',match:'Pond garden'},
- {label:'Garden walk',sub:'Central park',match:'Garden walk'},
- {label:'Island bridge',sub:'Deck',match:'Island bridge'},
- {label:'M 86–87',sub:'Towers',match:'M 86–87'},
- {label:'Cake counter',sub:'Shops',match:'Cake counter'}
+ {label:'Spriha walk',sub:'Shukhobrishti',match:'Spriha walk'},
+ {label:'Pond garden',sub:'Shukhobrishti',match:'Pond garden'},
+ {label:'Biswa Bangla Gate',sub:'Kolkata Gate',match:'Biswa Bangla Gate'},
+ {label:'Eco Park',sub:'New Town Lake',match:'Eco Park'},
+ {label:'Axis Mall',sub:'Action Area I',match:'Axis Mall'},
+ {label:'City Centre 2',sub:'Action Area II',match:'City Centre 2'}
 ];
 
 export function readProfile(){

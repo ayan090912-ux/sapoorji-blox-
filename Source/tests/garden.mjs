@@ -32,13 +32,14 @@ for(const software of [true,false]){
   }
  }
  assert(pavers.length>900);
- assert(atBuilding(679,568));
- assert(canMove(685,568,obstacles),'open stilt apron');
- assert(!canMove(669.75,568,obstacles),'solid core');
- assert(!canMove(669.75,578.5,obstacles),'solid pillar');
+ const b65=buildings.find(b=>b.name==='L-65');
+ assert(atBuilding(b65.x+10,b65.z));
+ assert(canMove(b65.x+13,b65.z,obstacles),'open stilt apron');
+ assert(!canMove(b65.x,b65.z,obstacles),'solid core');
+ assert(!canMove(b65.x,b65.z+8.5,obstacles),'solid pillar');
  assert(canMove(spawn.x,spawn.z,obstacles),'spawn');
- for(let z=545;z<629;z+=.25)for(let x=709.8;x<712.21;x+=.6)assert(canMove(x,z,obstacles),'bridge at '+x+' '+z);
- assert(canMove(716,596,obstacles),'island');assert(!canMove(724,595,obstacles),'pond');
+ for(let z=538;z<604;z+=.25)for(let x=709.8;x<712.21;x+=.6)assert(canMove(x,z,obstacles),'bridge at '+x+' '+z);
+ assert(canMove(716,586,obstacles),'island');assert(!canMove(724,586,obstacles),'pond');
  assert(lighting.fixtures.length>500);
  assert(lighting.fixtures.filter(p=>p.kind==='bridge').length===2*garden.railLanterns.length);
  assert(!lighting.fixtures.some(p=>atBuilding(p.x,p.z,.25)));

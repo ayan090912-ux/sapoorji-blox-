@@ -74,11 +74,11 @@ export function person(scene,color,tone,style,clips){
   if(name)m.map=finish(name);
   return m
  };
- // High-end PBR character materials: subtle skin sheen, fabric weave sheen, glossy cornea, anisotropic hair highlight
- const skin=phys('',.48,{sheen:.32,sheenRoughness:.68,sheenColor:new T.Color('#f7a482'),envMapIntensity:.58});
- const shirt=phys('shirt5',.84,{sheen:.46,sheenRoughness:.76,sheenColor:new T.Color('#e6edf5'),envMapIntensity:.45});
- const pants=phys('shirt2',.86,{sheen:.38,sheenRoughness:.82,sheenColor:new T.Color('#d0d8e0'),envMapIntensity:.42});
- const shoe=phys('shoes',.46,{clearcoat:.28,clearcoatRoughness:.38,envMapIntensity:.65});
+ // High-end PBR character materials: natural skin sheen, matte woven fabric, glossy cornea, soft hair highlight
+ const skin=phys('',.44,{sheen:.42,sheenRoughness:.62,sheenColor:new T.Color('#f59a78'),envMapIntensity:.68});
+ const shirt=phys('shirt5',.86,{sheen:.48,sheenRoughness:.78,sheenColor:new T.Color('#e2e8f0'),envMapIntensity:.46});
+ const pants=phys('shirt2',.89,{sheen:.34,sheenRoughness:.84,sheenColor:new T.Color('#c8d2dc'),envMapIntensity:.40});
+ const shoe=phys('shoes',.42,{clearcoat:.34,clearcoatRoughness:.34,envMapIntensity:.72});
  // Keep the luminance of stitching, laces and creases when dyeing the shoes.
  shoe.onBeforeCompile=s=>{
   s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
@@ -86,9 +86,9 @@ export function person(scene,color,tone,style,clips){
    diffuseColor.rgb*=clamp(pow(dot(leather,vec3(.3,.59,.11)),.58)*3.0,.045,1.0);
   `)
  };
- const hair=phys('',.64,{clearcoat:.06,clearcoatRoughness:.72,envMapIntensity:.30});
- const brows=phys('brow',.72,{});
- const eyes=phys('eyes',.09,{clearcoat:1.0,clearcoatRoughness:.04,envMapIntensity:1.1});
+ const hair=phys('',.56,{sheen:.28,sheenRoughness:.54,sheenColor:new T.Color('#8c7a6b'),clearcoat:.10,clearcoatRoughness:.62,envMapIntensity:.38});
+ const brows=phys('brow',.68,{});
+ const eyes=phys('eyes',.06,{clearcoat:1.0,clearcoatRoughness:.03,envMapIntensity:1.35});
  for(const m of [hair,brows]){m.alphaTest=.29;m.alphaToCoverage=true}
  function piece(key,material){
   const m=new T.SkinnedMesh(geometry('male',key),material);
@@ -151,7 +151,7 @@ export function person(scene,color,tone,style,clips){
   s.fragmentShader='varying vec2 groundUV;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.a*=pow(1.-smoothstep(.01,.50,length(groundUV)),2.);')
  };
  shadow.rotation.x=-Math.PI/2;scene.add(shadow);
- let label,lastT,mood=0,height=1,width=1,bank=0;
+ let label,lastT,mood=0,height=1,width=1,bank=0,prevJump=0,landDip=0;
  function setLabel(text,accent){
   if(label){label.removeFromParent();label.material.map?.dispose();label.material.dispose();label=null}
   if(!text)return;
@@ -168,12 +168,12 @@ export function person(scene,color,tone,style,clips){
   const [,y,z]=people[sex].eye;
   for(const g of [...looks,...eyewear])g.position.set(0,y-1.55,z-.03);
   parts.arms.visible=outfit===2;parts.hair.visible=st!==6;
-  skin.map=finish(sex==='female'?'skinfemale':'skinmale');skin.color.set(tint).lerp(new T.Color(0xffffff),.032).multiplyScalar(1.32);
-  hair.map=finish(hairNames[st]);hair.color.set(opt.hairColor||'#211917').multiplyScalar(3.4);
+  skin.map=finish(sex==='female'?'skinfemale':'skinmale');skin.color.set(tint).lerp(new T.Color(0xffffff),.04).multiplyScalar(1.08);
+  hair.map=finish(hairNames[st]);hair.color.set(opt.hairColor||'#211917').multiplyScalar(1.95);
   brows.color.copy(hair.color);
-  shirt.map=finish(clothName[outfit]);shirt.color.set(c).multiplyScalar(outfit===0?2.75:1.35);
-  pants.color.set(opt.pantColor||'#364256').multiplyScalar(3.2);
-  shoe.color.set(opt.shoeColor||'#ddd8cd').multiplyScalar(1.18);
+  shirt.map=finish(clothName[outfit]);shirt.color.set(c).multiplyScalar(outfit===0?1.65:1.12);
+  pants.color.set(opt.pantColor||'#364256').multiplyScalar(1.85);
+  shoe.color.set(opt.shoeColor||'#ddd8cd').multiplyScalar(1.05);
   show(looks,st);show(eyewear,opt.eyewear||0);show(layers,outfit);show(bags,opt.bag??0);
   mood=opt.mood??0;
   parts.skin.morphTargetInfluences[0]=[.46,0,1][mood];
@@ -209,11 +209,19 @@ export function person(scene,color,tone,style,clips){
    const deck=Math.abs(x-711)<2.6&&z>576&&z<617;
    const ground=atBuilding(x,z,.15)?.177:deck?.293:pavement(x,z)||.126;
    shadow.visible=root.visible=!isEnclosed(ride);
-   shadow.position.set(x,ground+.009,z);shadow.scale.set(.94,1.16,1);
-   body.position.y=riding?.11:ground+jump;body.scale.set(width,height,width);
+   // UE5-style soft dynamic shadow scale & opacity when jumping
+   const air=T.MathUtils.clamp(jump/2.2,0,1);
+   shadow.position.set(x,ground+.009,z);shadow.scale.set(.94+air*.32,1.16+air*.32,1);
+   shadow.material.opacity=.48*(1-air*.48);
+   // Smooth landing knee-absorb dip when returning from a jump
+   if(prevJump>.25&&jump<=.02)landDip=Math.min(.14,prevJump*.09);
+   prevJump=jump;
+   landDip*=Math.exp(-dt*11);
+   body.position.y=riding?.11:ground+jump-landDip;body.scale.set(width,height,width);
    const next=fumbling&&actions.fumble?'fumble':riding?'ride':petting?'pet':sitting?'sit':jump>.12?'jump':walking?(running?'run':'walk'):'idle';
    if(next!==current){
-    const a=actions[next];a.reset().setEffectiveWeight(1).play();actions[current].crossFadeTo(a,next==='fumble'?.08:.18,false);current=next
+    const fade=next==='fumble'?.08:next==='jump'?.10:(current==='walk'&&next==='run'||current==='run'&&next==='walk')?.24:.20;
+    const a=actions[next];a.reset().setEffectiveWeight(1).play();actions[current].crossFadeTo(a,fade,false);current=next
    }
    actions[next].timeScale=next==='fumble'?1.15:walking?T.MathUtils.clamp(pace*1.12,.76,1.52):riding?0:1;
    mixer.update(dt);

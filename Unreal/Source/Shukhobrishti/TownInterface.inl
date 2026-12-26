@@ -62,10 +62,11 @@ void ATownHUD::DrawHUD()
             Text(FString::Printf(TEXT("%.0f m %s    /    %d   Travel"),Dist,*Turn,M->RouteStops[M->Step]+1),45,166,1.01,Grey);
             if(M->Step)Text(FString::Printf(TEXT("%.0fs"),M->RunTime),240,113,.94,Gold);
             if(Dist>5.55f&&FMath::Abs(Angle)<48.f){
-                const float Mark=FMath::Clamp(640+Angle*10.7f,370.f,1070.f);
-                Rect(Mark-35,84,70,25,Navy);
-                Text(FString::Printf(TEXT("%.0fm"),Dist),Mark,89,.94,Gold,true);
-                Text(TEXT("v"),Mark,105,1.22,Gold,true);
+                const float Mark=FMath::Clamp(640+Angle*10.7f,370.f,940.f);
+                Rect(Mark-36,26,72,26,Navy);
+                Rect(Mark-36,26,72,2,Gold);
+                Text(FString::Printf(TEXT("%.0fm"),Dist),Mark,31,.96,Gold,true);
+                Text(TEXT("v"),Mark,48,1.15,Gold,true);
             }
         }else{
             Text(FString::Printf(TEXT("%.1fs    /    %s"),M->LastTime,M->Travelled?TEXT("Explorer"):TEXT("Road run")),45,135,1.2,Paper);

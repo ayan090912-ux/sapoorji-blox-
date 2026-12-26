@@ -1,4 +1,4 @@
-import {finish as photo} from './finishes.js';
+import {finish as photo, pbr as unrealSet} from './finishes.js';
 // Local, seamless noise tile in world coordinates: no network texture dependencies.
 import * as T from 'three';
 import textures from './tiles.json' with {type:'json'};
@@ -54,8 +54,8 @@ export function stoneFinish(mat){
 }
 export function surface(material,color,foliage,scene){
  material.userData.configured=true;
- const water=color==='#398e9c',lawn=color==='#86ac60',ground=lawn||color==='#637485'||color==='#919a97';
- const concrete=color==='#aba596'||color==='#bdbeb9'||color==='#d6bc93'||color==='#d3bf9c'||color==='#c7b393';
+ const water=color==='#2f5a54',lawn=color==='#86ac60',ground=lawn||color==='#637485'||color==='#919a97';
+ const concrete=color==='#aba596'||color==='#bdbeb9'||color==='#d6bc93'||color==='#d3bf9c'||color==='#c7b393'||color==='#c9c2b5';
  const glass=material.userData.glazing;
  const shade=color==='#537845',garage=color==='#747e7e',road=color==='#637485';
  const wet=scene.userData.wet??={value:0};
@@ -115,7 +115,13 @@ export function surface(material,color,foliage,scene){
    return;
   }
   if(road||finish||lawn)s.uniforms.surfTile={value:lawn?cutGrass():sample(road?'asphalt_02':'concrete_floor_worn_001')};
-  if(road||lawn||finish)s.uniforms.surfacePhoto={value:photo(road?'asphalt_02':lawn?'grass_ground':'grey_plaster')};
+  if(road||lawn||finish){
+   const key=road?'asphalt_02':lawn?'grass_ground':'grey_plaster';
+   const set=unrealSet(key);
+   s.uniforms.surfacePhoto={value:set.map};
+   s.uniforms.unrealNorm={value:set.normalMap||set.map};
+   s.uniforms.unrealRough={value:set.roughnessMap||set.map};
+  }
   s.uniforms.clock=clock;s.uniforms.grain={value:noise()};
   s.vertexShader='varying vec3 localPos;varying vec2 extent; uniform float clock; varying vec3 parkPos;\n'+s.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
@@ -123,7 +129,7 @@ export function surface(material,color,foliage,scene){
    parkPos=obj;localPos=position;extent=vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[2].xyz));
    ${foliage?'transformed.x += 0.022 * smoothstep(2.5,5.,obj.y)*sin(1.6*clock+obj.x*.52+obj.z*.38);':''}
   `);
-  s.fragmentShader='varying vec3 localPos;varying vec2 extent;uniform float wet;uniform float dusk;uniform float clock;uniform sampler2D surfacePhoto;uniform sampler2D surfTile;uniform sampler2D grain;varying vec3 parkPos;\n'+s.fragmentShader.replace('#include <color_fragment>',`
+  s.fragmentShader='varying vec3 localPos;varying vec2 extent;uniform float wet;uniform float dusk;uniform float clock;uniform sampler2D surfacePhoto;uniform sampler2D unrealNorm;uniform sampler2D unrealRough;uniform sampler2D surfTile;uniform sampler2D grain;varying vec3 parkPos;\n'+s.fragmentShader.replace('#include <color_fragment>',`
     #include <color_fragment>
     vec2 uvPark=parkPos.xz + parkPos.y*vec2(.5,.68);
     ${finish?`
@@ -180,21 +186,21 @@ export function surface(material,color,foliage,scene){
      float dirt=1.-smoothstep(.0,.78,verge+.16*(leach-.5)+.092*specks);
      float gutter=1.-smoothstep(.0,.18,verge);
      float polish=clamp(path*.41+.7*leach,0.,1.);
-     vec3 warm=vec3(.111,.104,.092);
-     vec3 cool=vec3(.087,.088,.084);
+     vec3 warm=vec3(.19,.185,.175);
+     vec3 cool=vec3(.165,.168,.172);
      diffuseColor.rgb=mix(cool,warm,drift.y)*variation;
-     // Subtle asphalt repair patches & hairline tar cracks for lived-in GTA road realism
+     // Subtle asphalt repair patches & hairline tar cracks for lived-in Kolkata road realism
      float patchMask=smoothstep(.66,.72,texture2D(grain,asphalt*.011+vec2(.31,.17)).r);
-     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.062,.064,.066)*variation,patchMask*.42);
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.132,.135)*variation,patchMask*.34);
      float crackNoise=abs(texture2D(grain,asphalt*.082+drift*.05).r-.5);
      float crackLine=(1.-smoothstep(.0,.012,crackNoise))*smoothstep(.54,.68,distress);
-     diffuseColor.rgb*=1.-crackLine*.45;
-     diffuseColor.rgb*=.95+.21*specks+.35*patches+.22*(leach-.5)-.31*puddles-.058*path;
-     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.208,.16,.097)*variation,dirt*(.15+leach*.32));
-     diffuseColor.rgb*=1.-.48*gutter;
+     diffuseColor.rgb*=1.-crackLine*.35;
+     diffuseColor.rgb*=.97+.18*specks+.25*patches+.18*(leach-.5)-.24*puddles-.045*path;
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.24,.21,.17)*variation,dirt*(.06+leach*.12));
+     diffuseColor.rgb*=1.-.22*gutter;
      float aggregatePhoto=texture2D(surfacePhoto,asphalt*.217+drift*.063).g;
      float relief=.0048*grit+.0028*aggregate+.0015*grainFine+.004*aggregatePhoto;
-     diffuseColor.rgb*=clamp(.62+5.23*aggregatePhoto,.58,1.42);
+     diffuseColor.rgb*=clamp(.72+3.6*aggregatePhoto,.68,1.35);
      diffuseColor.rgb+=mix(vec3(.27,.36,.46),vec3(.06,.10,.18),dusk)*puddles*(.28+.72*grazing);
     `:''}
     ${lawn?`
@@ -202,37 +208,41 @@ export function surface(material,color,foliage,scene){
       float soil=texture2D(grain,parkPos.xz*.009).r;
       float grass=texture2D(surfTile,parkPos.xz*.38).r;
       float fine=texture2D(surfTile,parkPos.zx*.65).r;
-      diffuseColor.rgb*=.99+.86*(fine-.5);
+      diffuseColor.rgb*=.99+.62*(fine-.5);
       float groundDetail=texture2D(surfacePhoto,parkPos.xz*.216).g;
-      diffuseColor.rgb*=clamp(.53+4.1*groundDetail,.58,1.53);
-      float faded=smoothstep(.38,.9,soil+.43*patches);
-      diffuseColor.rgb*=mix(vec3(.32,.41,.25),vec3(.68,.59,.39),faded)*(.74+herb*.46+.56*patches+1.55*(grass-.5));
+      diffuseColor.rgb*=clamp(.66+3.1*groundDetail,.68,1.38);
+      float faded=smoothstep(.42,.9,soil+.36*patches);
+      diffuseColor.rgb*=mix(vec3(.44,.56,.34),vec3(.58,.58,.40),faded)*(.82+herb*.24+.28*patches+.85*(grass-.5));
     `:''}
     ${water?`
-      // Multi-directional crossing capillary ripples + deeper pond absorption + crisp sky Fresnel
+      // Tranquil natural Bengal pond water with subtle wind ripples and soft sky reflection
       float rA=texture2D(grain,uvPark*vec2(.046,.19)+vec2(clock*.014,clock*.026)).r;
       float rB=texture2D(grain,uvPark*vec2(.13,-.07)+vec2(-clock*.019,clock*.012)).r;
       float ripple=(rA*.58+rB*.42);
-      float glint=smoothstep(.66,.88,ripple)*(.45+.55*sin(parkPos.x*.7+parkPos.z*1.1+clock*1.4));
-      float fresnel=pow(1.-clamp(dot(normalize(vViewPosition),normalize(vNormal)),0.,1.),2.6);
-      vec3 deepCol=diffuseColor.rgb*mix(vec3(.24,.46,.48),vec3(.56,.78,.74),ripple);
-      vec3 skyRefl=mix(vec3(.52,.72,.86),vec3(.12,.18,.30),dusk);
-      vec3 waterCol=mix(deepCol*(.68+patches*.42),skyRefl,clamp(fresnel*.85+.16,0.,1.));
-      diffuseColor.rgb=mix(waterCol,mix(vec3(.96,.98,.92),vec3(.55,.68,.88),dusk),glint*.68);
+      float glint=smoothstep(.72,.92,ripple)*(.35+.55*sin(parkPos.x*.7+parkPos.z*1.1+clock*1.4));
+      float fresnel=pow(1.-clamp(dot(normalize(vViewPosition),normalize(vNormal)),0.,1.),3.0);
+      vec3 deepCol=mix(vec3(.14,.25,.22),vec3(.22,.35,.30),ripple);
+      vec3 skyRefl=mix(vec3(.54,.68,.78),vec3(.10,.15,.24),dusk);
+      vec3 waterCol=mix(deepCol*(.78+patches*.28),skyRefl,clamp(fresnel*.55+.08,0.,1.));
+      diffuseColor.rgb=mix(waterCol,mix(vec3(.92,.95,.90),vec3(.45,.56,.72),dusk),glint*.22);
     ` :finish?'':`diffuseColor.rgb*=1.+specks*${foliage?'.37':'.29'}+patches*${lawn?'.32':'.13'};`}
   `);
   if(road||concrete||garage)s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',`
     #include <normal_fragment_maps>
-    // Height derivatives in eye space keep every road section continuous.
+    // Blend Unreal Engine 5.9 real PBR normal map micro-detail in world coordinates
+    vec2 ueUV=${road?'parkPos.xz*.22':'(abs(localPos.y)>.49999?parkPos.xz:vec2(parkPos.x+parkPos.z,parkPos.y))*.28'};
+    vec3 ueN=texture2D(unrealNorm,ueUV).xyz*2.-1.;
     vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);
     vec3 r1=cross(dy,normal),r2=cross(normal,dx);
     float det=dot(dx,r1);
-    vec2 gradient=vec2(dFdx(${road?'relief':'concreteGrain*.0043'}),dFdy(${road?'relief':'concreteGrain*.0043'}));
+    vec2 gradient=vec2(dFdx(${road?'relief':'concreteGrain*.0043'}),dFdy(${road?'relief':'concreteGrain*.0043'}))+ueN.xy*${road?'.012':'.008'};
     normal=normalize(normal-(gradient.x*r1+gradient.y*r2)*sign(det)/max(.000001,abs(det)));
   `);
   if(road||concrete||garage)s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>',`
    #include <roughnessmap_fragment>
-   roughnessFactor=clamp(.82+${road?'(grit-.34)*.86-puddles*.52-.21*polish':'concreteGrain*.88-wet*.14'},.26,1.);
+   vec2 ueRUV=${road?'parkPos.xz*.22':'(abs(localPos.y)>.49999?parkPos.xz:vec2(parkPos.x+parkPos.z,parkPos.y))*.28'};
+   float ueR=texture2D(unrealRough,ueRUV).r;
+   roughnessFactor=clamp(mix(.82+${road?'(grit-.34)*.86-puddles*.52-.21*polish':'concreteGrain*.88-wet*.14'},ueR,.45),.22,1.);
   `);
  }
 }

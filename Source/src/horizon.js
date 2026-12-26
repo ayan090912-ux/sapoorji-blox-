@@ -1,7 +1,7 @@
 import * as T from 'three';
 // The dome is camera-relative. Sky, fog and directional light share a horizon colour.
 const looks={
- day:['#3d88db','#c9e4f7','#fff7e4',[-.58,.76,.22]],
+ day:['#5d9fdf','#dce9f4','#fff8e6',[-.58,.76,.22]],
  evening:['#2e3c78','#ff9d62','#ffd89e',[-.96,.23,.18]],
  night:['#08132b','#2f4972','#dcebff',[-.92,.39,-.19]]
 };
@@ -9,7 +9,7 @@ export function skyline(scene,software){
  if(software)return {phase(){},move(){}};
  const wind=scene.userData.wind??={value:0};
  const uniforms={zenith:{value:new T.Color()},rim:{value:new T.Color()},disk:{value:new T.Color()},solar:{value:new T.Vector3()},wind,night:{value:0}};
- const sky=new T.Mesh(new T.SphereGeometry(239,32,18),new T.ShaderMaterial({
+ const sky=new T.Mesh(new T.SphereGeometry(620,32,18),new T.ShaderMaterial({
    uniforms,depthWrite:false,side:T.BackSide,toneMapped:false,
    vertexShader:`varying vec3 ray;
     void main(){

@@ -25,13 +25,13 @@ assert(nameBlock(test,'ZZ-101'));
 assert.equal(signs.filter(q=>q.b.name==='ZZ-101').length,4);
 assert(!nameBlock(buildings[0],'ZZ-101'));
 assert(nameBlock(test,''));
-for(let x=397;x<1139;x+=.5)for(let z=340;z<=344;z+=1)assert(canMove(x,z,world.obstacles),[x,z].join(','));
+for(let x=403;x<1136;x+=.5)for(let z=336;z<=340;z+=1)assert(canMove(x,z,world.obstacles),[x,z].join(','));
 const benches=world.points.filter(q=>q.name==='Courtyard bench');
 assert.equal(benches.length,post.length/2);
 assert(benches.every(q=>canMove(q.x,q.z,world.obstacles)));
 const sky=skyline(scene,false);
-for(const t of ['day','evening','night']){sky.phase(t);world.lighting.setTime(t);world.lighting.follow({x:865,z:342})}
-for(const p of [{x:711,z:555},{x:865,z:342},{x:693,z:414}])world.leaves(p);
+for(const t of ['day','evening','night']){sky.phase(t);world.lighting.setTime(t);world.lighting.follow({x:865,z:338})}
+for(const p of [{x:711,z:559},{x:865,z:338},{x:693,z:414}])world.leaves(p);
 const windowMesh=scene.children.find(q=>q.material?.userData.glazing);
 const shader={...T.ShaderLib.standard,uniforms:{}};
 windowMesh.material.onBeforeCompile(shader);assert(shader.fragmentShader.includes('curtain'));

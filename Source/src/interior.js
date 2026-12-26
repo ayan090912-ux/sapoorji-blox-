@@ -1,4 +1,4 @@
-import {finish as photo} from './finishes.js';
+import {finish as photo, applyUnrealPBR} from './finishes.js';
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {heightOf,high} from './plans.js';
@@ -288,6 +288,7 @@ export function interior(q,phase){
   if(kind==='shade'){mat.transparent=true;mat.opacity=.31}
   if(kind!=='light'){
    const tex=({wall:'grey_plaster',wood:'wood_table_001',tile:'marble_01',stone:'marble_01',ceramic:'anti_skid_tiles'})[kind];
+   if(tex==='grey_plaster'||tex==='anti_skid_tiles')applyUnrealPBR(mat,tex,kind==='wall'?.55:.85);
    mat.customProgramCacheKey=()=>[kind,'inside',b.t,w,d,!!contact].join('-');
    mat.onBeforeCompile=s=>{
     if(contact)s.uniforms.floorAO={value:contact};

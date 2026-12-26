@@ -6,11 +6,14 @@ import {roofPlan,heightOf,high} from './plans.js';
 
 // Local coordinates use the footprint basis. Each opening is set into a
 // deeper plaster bay. The small metal parts only exist near the viewer.
-const ivory='#eeeae1',cream='#dcc291',trim='#e2d3b7',dark='#434642';
+const ivory='#f1efe9',cream='#e4d8c0',trim='#ebe6da',dark='#43474a';
 export function elevations(b,id,box,software,details){
  const {x,z,a,w,d,t,floors}=b,c=Math.cos(a),s=Math.sin(a),base=3.85,H=floors*2.75,Y=base+H,mid=base+H/2;
  const tall=high(b),F=d/2;
- const sand=(tall?['#d7c6a8','#e4d6bc','#d4c2a5','#ded2b0']:['#e1c895','#e6cd9e','#e0cfa9','#e1cc9c'])[Math.floor(b.z/30+id/5)%4];
+ // Authentic Shukhobrishti tower & Spandan facade palette verified from on-site footage:
+ // chalk off-white (#f1efe9 / #f0eee8), soft apricot-sand (#e8c79b / #e8d3b2), cool slate (#4f606e)
+ const sand=(tall?['#f0eee8','#e8c79b','#e9dfd0','#f1efe9']:['#edeae2','#e8d3b2','#f0eee8','#e5cfb0'])[Math.floor(b.z/30+id/5)%4];
+ const coreSlate=tall?(id%2?'#4f606e':'#5d6e7c'):'#525e68';
  function B(u,y,v,W,h,D,col){box(x+c*u-s*v,y,z+s*u+c*v,W,h,D,col,-a)}
  function fit(name,u,y,v,dir,scale=1,sy=1){
   details.push({name,x:x+c*u-s*v,y,z:z+s*u+c*v,angle:-a+(dir<0?Math.PI:0),scale,sy})
@@ -23,43 +26,48 @@ export function elevations(b,id,box,software,details){
  B(0,.536,0,4.02,.938,5.02,'#76716a');
  for(const sign of [-1,1]){
   const P=(u,y,v,W,h,D,col)=>B(u,y,(F+v)*sign,W,h,D,col);
-  // Passage between pillars remains at the original collision coordinates.
+  // Stilt columns (crisp pale concrete matching site photos)
+  const colTone=tall?'#ebe9e2':'#dfdbd2';
   for(let j=-2;j<=2;j++){
    const u=j*(w/2-1)*.5;
-   P(u,1.925,-.5,.7,3.85,.7,'#cec1a1');
+   P(u,1.925,-.5,.7,3.85,.7,colTone);
    P(u,.456,-.5,.727,.792,.73,'#888373');
    P(u,3.68,-d/4,1.01,.45,d/2,'#b7b09f')
   }
   B(0,1.69,sign*2.54,3.13,3.12,.13,'#34342c');
-  P(0,4.477,.511,2.57,1.31,1.61,'#a78b5c');
+  P(0,4.477,.511,2.57,1.31,1.61,tall?'#4f606e':'#8f8b80');
   P(0,3.722,1.4,4.86,.135,2.932,'#354445');
   P(0,3.572,2.851,2.16,.909,.146,'#283831');
   P(0,5.123,.83,2.96,.123,1.64,ivory);
   // Open-sided landings and recessed central stair stack.
   const throat=tall?w*.098:2.68;
-  P(0,mid+.68,.021,throat,H-1.36,.059,'#575344');
+  P(0,mid+.68,.021,throat,H-1.36,.059,coreSlate);
   P(0,mid+.68,.054,throat*.876,H-1.36,.016,'#383b35');
   for(const k of [-1,1]){
-   P(k*(throat/2+.111),mid+.41,.562,.234,H+.82,1.19,sand);
+   P(k*(throat/2+.111),mid+.41,.562,.234,H+.82,1.19,tall?ivory:sand);
    P(k*outer,mid+.245,.582,tall?w*.17:w*.226,H+.49,1.22,ivory);
    P(k*outer,Y+.435,.67,tall?w*.181:w*.229,.163,1.45,'#e7e4d6');
-   P(k*(outer-(tall?.092:.12)*w),mid,.467,.13,H,.976,'#b6a37e');
+   P(k*(outer-(tall?.092:.12)*w),mid,.467,.13,H,.976,tall?coreSlate:'#b6a37e');
    // The tall cores have additional vertical stacks of bedroom openings.
    if(tall){
     P(k*w*.282,mid+.41,.427,w*.078,H+.82,.93,ivory);
     P(k*w*.089,mid+.34,.347,w*.066,H+.68,.74,ivory);
     P(k*w*.468,mid,.736,.14,H,1.49,trim)
    }
-   B(sign*(w/2+.028),mid, k*d*.3,.076,H,.119,'#b29c75')
+   const joinedSide=(sign===-1&&b.joinLeft)||(sign===1&&b.joinRight);
+   if(!joinedSide)B(sign*(w/2+.028),mid, k*d*.3,.076,H,.119,'#b29c75')
   }
-  // End elevations have a rendered service chase and drip caps.
-  const end=sign*(w/2+.06);
-  B(end,mid,0,.164,H,d*.226,ivory);
-  for(const k of [-1,1]){
-   B(end+sign*.126,mid,k*d*.093,.096,H,.097,'#afa794');
-   B(end,mid,k*d*.402,.151,H,.196,trim)
+  const joinedEnd=(sign===-1&&b.joinLeft)||(sign===1&&b.joinRight);
+  if(!joinedEnd){
+   // Exposed end elevations get service chases & drip caps; joined party walls stay flush
+   const end=sign*(w/2+.06);
+   B(end,mid,0,.164,H,d*.226,ivory);
+   for(const k of [-1,1]){
+    B(end+sign*.126,mid,k*d*.093,.096,H,.097,'#afa794');
+    B(end,mid,k*d*.402,.151,H,.196,trim)
+   }
+   B(end,Y+.11,0,.52,.21,d*.252,ivory);
   }
-  B(end,Y+.11,0,.52,.21,d*.252,ivory);
   P(0,Y+.64,.545,throat+.49,.322,1.31,sand);
   P(0,Y+.856,.566,throat+.56,.111,1.34,ivory);
   for(let f=0;f<floors;f++){
@@ -101,14 +109,21 @@ export function elevations(b,id,box,software,details){
      P(u+.07,y+.38,1.539,.91,.517,.528,'#bebaae');
      P(u+.07,y+.385,1.81,.717,.367,.037,'#555950')
     }
-    if(tall||id%3!==1||k===1){
+    if(!joinedEnd&&(tall||id%3!==1||k===1)){
      B(sign*(w/2+.058),y+1.52,k*d*.272,.139,1.294,1.421,'#44565e');
      B(sign*(w/2+.158),y+2.248,k*d*.272,.37,.092,1.632,ivory);
      if(n%3!==2)B(sign*(w/2+.109),y+.824,k*d*.272,.247,.081,1.514,trim)
     }
    }
   }
-  for(const k of [-1,1])P(k*bay,Y+.088,.801,opening+.14,.19,1.639,ivory)
+  for(const k of [-1,1]){
+   P(k*bay,Y+.088,.801,opening+.14,.19,1.639,ivory);
+   // Signature tall-tower rooftop open pergola crown visible on skyline facades
+   if(tall){
+    P(k*bay,Y+1.46,.72,opening+.28,.16,1.58,ivory);
+    for(const m of [-1,0,1])P(k*bay+m*(opening*.44),Y+.76,1.38,.14,1.24,.18,ivory);
+   }
+  }
  }
  // Common terrace. These coordinates also drive walkable area and collision.
  const deck=heightOf(b);
@@ -116,8 +131,10 @@ export function elevations(b,id,box,software,details){
  for(const side of [-1,1]){
   B(0,deck+.493,side*(F-.071),w,.992,.163,'#ded8c3');
   B(0,deck+1.012,side*(F-.071),w+.043,.09,.25,'#f3f1e6');
-  B(side*(w*.5-.079),deck+.488,0,.164,.989,d,'#e1dece');
-  B(side*(w*.5-.079),deck+1.02,0,.249,.093,d,'#eee7d9');
+  if(!((side===-1&&b.joinLeft)||(side===1&&b.joinRight))){
+   B(side*(w*.5-.079),deck+.488,0,.164,.989,d,'#e1dece');
+   B(side*(w*.5-.079),deck+1.02,0,.249,.093,d,'#eee7d9');
+  }
  }
  for(const e of roofPlan(b).blocks){
   if(e.name==='Stairs'){
@@ -152,7 +169,7 @@ function decode(name){
 // A single instanced shell keeps the distant streets inhabited past the
 // high-detail draw distance. It fits inside the near facade at every LOD.
 function distantWings(scene){
- const mat=new T.MeshStandardMaterial({color:'#e2d5ba',roughness:.91});
+ const mat=new T.MeshStandardMaterial({color:'#eceae2',roughness:.90});
  mat.onBeforeCompile=s=>{
   s.vertexShader='varying vec2 bayUV;\n'+s.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>

@@ -290,57 +290,7 @@ export function wildlife(scene,world,clear=()=>true){
   petPoints.push(pt);world.points.push(pt);c.point=pt;
  }
 
- // 3. Grazing Cows (6 along outer green edges & South Park verge)
- const cowSpots=[[1128,842,'#f2ede4','#4a3b32'],[1148,864,'#8c583a','#e8ded0'],[1020,836,'#f5f2eb','#262320'],[632,208,'#b87c4a','#f2e6d5'],[788,248,'#f2ede4','#7d4b32'],[1215,612,'#f5f2eb','#524136']];
- for(const [x,z,c1,c2] of cowSpots){
-  const m=makeCow(c1,c2);m.root.position.set(x,.06,z);scene.add(m.root);
-  cows.push({x,z,homeX:x,homeZ:z,angle:Math.random()*6.28,phase:Math.random()*6.28,...m});
- }
-
- // 4. Goats (6 grazing near outer lawns & market corner)
- for(const [x,z,c] of [[1162,616,'#d8cfc0'],[1198,616,'#4d4640'],[1116,872,'#ece6dc'],[1036,804,'#9e8468'],[642,272,'#f2ede4'],[776,204,'#594f46']]){
-  const m=makeGoat(c);m.root.position.set(x,.06,z);scene.add(m.root);
-  goats.push({x,z,homeX:x,homeZ:z,angle:Math.random()*6.28,phase:Math.random()*6.28,...m});
- }
-
- // 5. Rabbits (8 hopping around gardens & play garden)
- for(let i=0;i<8;i++){
-  const [hx,hz]=i<4?[635+(i-1.5)*5,541+(i%2)*4]:[925+(i-5)*6,494+(i%2)*5];
-  const m=makeRabbit(i%3===0?'#f5efe6':i%3===1?'#c9b6a3':'#8a7e72');
-  m.root.position.set(hx,.06,hz);scene.add(m.root);
-  rabbits.push({homeX:hx,homeZ:hz,x:hx,z:hz,angle:i,phase:i*1.3,...m});
- }
-
- // 6. Palm Squirrels (8 scurrying near trees)
- for(let i=0;i<8;i++){
-  const hx=675+i*12,hz=550+(i%2?8:-6);
-  const m=makeSquirrel();m.root.position.set(hx,.06,hz);scene.add(m.root);
-  squirrels.push({homeX:hx,homeZ:hz,x:hx,z:hz,angle:i,phase:i*1.7,...m});
- }
-
- // 7. Ducks & White Swans swimming on the pond
- for(let i=0;i<8;i++){
-  const isSwan=i>=6;
-  const base=lake[i%lake.length];
-  const m=makeDuck(isSwan);m.root.position.set(base[0],.16,base[1]);
-  if(isSwan)m.root.scale.setScalar(1.38);
-  scene.add(m.root);
-  ducks.push({cx:base[0],cz:base[1],rx:isSwan?11:8+i%4,rz:5+i%3,speed:.18+(i%3)*.06,phase:i*.9,...m});
- }
-
- // 8. Koi / Pond Fish gliding just under water surface
- const koiColors=['#ff6b2b','#ffd23f','#f5f2eb','#e63946'];
- for(let i=0;i<14;i++){
-  const base=lake[i%lake.length];
-  const m=addPart(scene,sphereGeo,koiColors[i%koiColors.length],base[0],.12,base[1],.28,.12,.68);
-  fish.push({mesh:m,cx:base[0],cz:base[1],rx:6+i%5,rz:3.5+(i%3),speed:.55+(i%4)*.12,phase:i*1.1});
- }
-
- // 9. Peacocks in South Park & East Garden
- for(const [x,z] of [[1138,848],[928,498]]){
-  const m=makePeacock();m.root.position.set(x,.06,z);scene.add(m.root);
-  peacocks.push({x,z,phase:x,...m});
- }
+ // 3-5, 9: Outdoor meadows stay clean (domestic pets, ducks, fish & local birds remain active)
 
  // 10. Ground Pigeons & Crows (peck around plaza & scatter into air when approached!)
  for(let i=0;i<16;i++){

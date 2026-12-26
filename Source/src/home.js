@@ -17,7 +17,7 @@ function drawDistrict(b){
  line(outline,'#90c3ac',7,'#406a5c');
  for(const road of roads)line(road,'#203c39',road===roads[0]?38:12);
  for(const r of minor)line(r,'#354b43',6);
- line(lake,'#88d8eb',21);
+ line(lake,'#88d8eb',13);
  g.fillStyle='#b6ccac';for(const h of homes){g.save();g.translate(h.x,h.z);g.rotate(h.a);g.fillRect(-h.w/2,-h.d/2,h.w-2,h.d);g.restore()}
  g.fillStyle='#ffd28a';g.strokeStyle='#12251e';g.lineWidth=12;
  g.beginPath();g.arc(b.x,b.z,42,0,2*Math.PI);g.fill();g.stroke();

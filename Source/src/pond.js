@@ -1,9 +1,9 @@
 import * as T from 'three';
-// Resident-marked banks. Cuts are narrower between the north parking aprons and the pond.
-// x,z,half width. Keep the timber crossing and its two approaches independent.
-export const south=[[538,596,2],[544,606,2.2],[555,610.5],[571,614.5],[584,614.4],[600,612.6],[617,616.5],[633,618.8],[646,617.9],[659,615.5],[674,617.6],[688,618.2],[699,617.6],[711,618.9],[725,618.2],[739,618],[752,616.9],[764,614.9],[777,616.65],[789,617.15],[804,615.8],[819,613.8],[834,613],[847,610.9],[855,606],[858,596,2]];
-export const north=[[538,596,2],[544,588,2],[558,584,1.8],[568,582.7,1.35],[576,582.45,1.31],[586,582.9,1.55],[602,584.2,2],[619,584.6,2],[635,584,2],[652,584.4,2],[669,584.1,2],[684,583.9,2],[691,583,1.76],[696,581.35,1.79],[705,579.75,2],[711,579.2,2],[717,579.75,2],[726,581.35,1.79],[731,583,1.76],[741,584,2],[758,584.7,2],[776,584.4,2],[790,583,1.8],[802,582.85,1.73],[811,582.48,1.39],[817,581.91,1.03],[822,581.25,1.37],[831,582.02,1.12],[837,583.15,1.36],[849,587,2],[858,596,2]];
-export const courts=[{x:659,z:615.5,r:5.75},{x:764,z:614.9,r:6.25}];
+// Calibrated real banks along Shukhobrishti Central Pond (Z ≈ 576..596).
+// x,z,half width. Keeps the timber crossing at X=711 and its approaches independent.
+export const south=[[538,586,1.8],[544,592.2,1.8],[555,594.2,1.6],[571,595.5,1.65],[584,595.6,1.65],[600,595.0,1.7],[617,596.0,1.7],[633,596.5,1.7],[646,596.2,1.7],[659,595.4,1.75],[674,596.0,1.7],[688,596.2,1.7],[699,595.8,1.7],[711,596.0,1.75],[725,595.8,1.7],[739,595.6,1.7],[752,595.4,1.7],[764,595.0,1.75],[777,595.2,1.7],[789,595.3,1.65],[804,594.8,1.65],[819,594.2,1.6],[834,593.6,1.6],[847,592.6,1.6],[855,590.6,1.8],[858,586,1.8]];
+export const north=[[538,586,1.8],[544,581,1.5],[558,578.2,1.25],[568,577.4,1.15],[576,577.2,1.15],[586,577.6,1.2],[602,578.5,1.35],[619,578.6,1.35],[635,578.4,1.3],[652,578.5,1.3],[669,578.2,1.3],[684,577.8,1.3],[691,577.4,1.3],[696,577.0,1.35],[705,576.7,1.4],[711,576.6,1.45],[717,576.7,1.4],[726,577.0,1.35],[731,577.4,1.3],[741,577.6,1.3],[758,578.0,1.35],[776,578.2,1.35],[790,577.8,1.3],[802,577.7,1.25],[811,577.5,1.2],[817,577.3,1.1],[822,577.1,1.15],[831,577.5,1.15],[837,578.0,1.25],[849,580.5,1.5],[858,586,1.8]];
+export const courts=[{x:659,z:595.4,r:3.8},{x:764,z:595.0,r:3.8}];
 export function station(x,path=south,offset=0){
  let i=0;while(i<path.length-2&&x>path[i+1][0])i++;
  const [x0,a,w=2.42]=path[i],[x1,b,h=2.42]=path[i+1],d=x1-x0;
@@ -15,17 +15,17 @@ export function station(x,path=south,offset=0){
 }
 export const samples=path=>Array.from({length:161},(_,i)=>{let p=station(538+2*i,path);return [p.x,p.z]});
 export function pavement(x,z){
- if(z<575||z>624||x<535||x>861)return 0;
+ if(z<574||z>601||x<535||x>861)return 0;
  if(courts.some(p=>(x-p.x)**2+(z-p.z)**2<p.r*p.r))return .19;
- if((x-538)**2+(z-596)**2<7||(x-858)**2+(z-596)**2<7)return .19;
+ if((x-538)**2+(z-586)**2<5.3||(x-858)**2+(z-586)**2<5.3)return .19;
  for(const path of [north,south]){let p=station(x,path);if(Math.abs(z-p.z)*Math.cos(p.a)<p.w+.06)return .16}
  return 0;
 }
 // One indexed mesh per short section. Use identical vertices for the canvas fallback.
 export function bricks(scene,software){
  const chunks=new Map(),color=new T.Color();
- const shades=['#bf6647','#b8573f','#d78058','#bb624a','#d57652','#cf8460','#bd5d3c'];
- const sand='#edc487',cream='#ffe0ab',edge='#863d30';
+ const shades=['#938b80','#898177','#9d9488','#81796f','#978f83','#8e867b','#7d756b'];
+ const sand='#cbc4b6',cream='#ded9cd',edge='#615c54';
  function patch(v,y,paint,fine=false){
   const x=Math.floor(v[0][0]/22)*22+11,z=Math.floor(v[0][1]/22)*22+11,id=x+':'+z;
   if(!chunks.has(id))chunks.set(id,{x,z,verts:[],rgb:[],idx:[],tiles:[]});
@@ -38,19 +38,19 @@ export function bricks(scene,software){
    if((d-a)*(g-b)>(f-a)*(e-b))c.idx.push(k,k+i+1,k+i);else c.idx.push(k,k+i,k+i+1)
   }
  }
- // Warm sandstone and brick coursing at the Spriha entries.
+ // Warm sandstone and brick coursing at the Spriha entries (centered on Z=338).
  const flag=(x,z,w,d,y,paint,fine)=>patch([[x,z],[x+w,z],[x+w,z+d],[x,z+d]],y,paint,fine);
- const stone=['#b78065','#ad745b','#b97e61','#bb8567','#c38968','#bb7759'];
- for(let x=397;x<1140;x++){
-   flag(x,339,1,6,.117,'#855948');
+ const stone=['#999084','#90877c','#a1978b','#898076','#a69c90','#867d73'];
+ for(let x=403;x<1136;x++){
+   flag(x,335,1,6,.117,'#716a61');
    const strip=x%10===0;
-   for(let j of [339.018,344.714]){
-    flag(x+.012,j,.976,.268,.136,strip?'#795546':'#dfbc90');
+   for(let j of [335.018,340.714]){
+    flag(x+.012,j,.976,.268,.136,strip?'#696259':'#c7bfb0');
    }
    for(let i=0;i<8;i++){
-    const zz=339.3+i*.675;
+    const zz=335.3+i*.675;
     const tint=j=>stone[Math.abs((x*1237+i*5189+j*383)^(x*i))%6];
-    const paint=strip?'#e4c398':i===0||i===7?'#975b49':tint(0);
+    const paint=strip?'#d2cab9':i===0||i===7?'#7e756b':tint(0);
     if(!strip&&i%2===0)for(let k of [0,1])flag(x+.012+k*.5,zz+.011,.477,.653,.132,i===0?paint:tint(k+1),true);
     else flag(x+.012,zz+.011,.976,.653,.132,paint,true);
    }
@@ -60,7 +60,7 @@ export function bricks(scene,software){
   function corner(i,v){const u=538+320*i/n;const p=station(u,path);const offset=Math.abs(v)<=1?(p.w-.28)*v:Math.sign(v)*(p.w-.28+(Math.abs(v)-1));return [u-Math.sin(p.a)*offset,p.z+Math.cos(p.a)*offset]}
   function tile(i,j,a,b,y,col,fine){patch([corner(i,a),corner(j,a),corner(j,b),corner(i,b)],y,col,fine)}
   for(let i=0;i<n;i++){
-   tile(i,i+1,-1.28,1.28,.135,'#a45640');
+   tile(i,i+1,-1.28,1.28,.135,'#746b60');
    for(const s of [-1,1]){
     tile(i,i+1,s,s*1.28,.142,edge);
     tile(i+.012,i+.988,1.07*s,s*1.265,.163,i%4?sand:cream);
@@ -77,7 +77,7 @@ export function bricks(scene,software){
    }
   }
  }
- for(const {x,z,r} of [...courts,{x:538,z:596,r:2.72},{x:858,z:596,r:2.72}]){
+ for(const {x,z,r} of [...courts,{x:538,z:586,r:2.3},{x:858,z:586,r:2.3}]){
   const pt=(t,l)=>[x+Math.cos(t)*l,z+Math.sin(t)*l];
   function ring(a,b,n,col,y,stagger=0,gap=0,fine=false){
    for(let j=0;j<n;j++){
@@ -95,7 +95,7 @@ export function bricks(scene,software){
   for(let i=0;i<8;i++){
     const a=i*Math.PI/4;
     patch([pt(a,.39),pt(a+.28,1.19),pt(a,2),pt(a-.28,1.19)],.188,cream);
-    patch([pt(a,.68),pt(a+.12,1.17),pt(a,1.61),pt(a-.12,1.17)],.195,'#c8683a');
+    patch([pt(a,.68),pt(a+.12,1.17),pt(a,1.61),pt(a-.12,1.17)],.195,'#8f7a68');
     const b=a+Math.PI/8;
     patch([pt(b,1.2),pt(b+.12,1.57),pt(b,1.81),pt(b-.12,1.57)],.189,sand)
   }

@@ -44,7 +44,7 @@ export function catalogForShop(name=''){
   if(low.includes('sabzi')||low.includes('veg'))return GROCERY_CATALOG.veg;
   if(low.includes('fruit'))return GROCERY_CATALOG.fruit;
   if(low.includes('pharmacy')||low.includes('medical'))return GROCERY_CATALOG.pharmacy;
-  if(low.includes('grocery')||low.includes('mini-mart')||low.includes('dairy')||low.includes('mudi')||low.includes('stationery')||low.includes('fish'))return GROCERY_CATALOG.grocery;
+  if(low.includes('grocery')||low.includes('mart')||low.includes('store')||low.includes('provision')||low.includes('dairy')||low.includes('mudi')||low.includes('stationery')||low.includes('variety')||low.includes('fish'))return GROCERY_CATALOG.grocery;
   return null;
 }
 
@@ -143,11 +143,11 @@ function makeBroom(){
 export function sanitation(scene,world){
   // 22 Twin Green/Blue township dustbins across Garden Walk, C-Gate Market, J-Gate & Main Rd
   const binCoords=[
-    [705,551,0],[717,551,0],[729,540,0],[704,578,Math.PI/2],[718,618,Math.PI/2],
-    [790,628,Math.PI],[754,734,Math.PI],[694,734,Math.PI],[458,541,0],[930,541,0],
-    [1159,580,Math.PI/2],[1159,588,Math.PI/2],[1174,580,0],[1190,580,0],[1182,598,Math.PI],
-    [1132,523,0],[1142,460,Math.PI],[1176,460,Math.PI],[211,472,Math.PI/2],[211,496,Math.PI/2],
-    [638,544,0],[922,500,0],
+    [705,541,0],[717,541,0],[729,538,0],[704,562,Math.PI/2],[718,598,Math.PI/2],
+    [790,612,Math.PI],[750,728,Math.PI],[650,728,Math.PI],[458,544,0],[930,544,0],
+    [1170,550,Math.PI/2],[1170,558,Math.PI/2],[1184,550,0],[1200,550,0],[1192,568,Math.PI],
+    [1140,520,0],[1148,460,Math.PI],[1182,460,Math.PI],[201,472,Math.PI/2],[201,496,Math.PI/2],
+    [638,540,0],[922,492,0],
   ];
   const bins=binCoords.map(([x,z,ry],i)=>{
     makeTwinBin(scene,x,z,ry);
@@ -158,14 +158,14 @@ export function sanitation(scene,world){
 
   // 8 Reactive Cleaning Staff NPCs (Safai Karamchari) with hi-vis vests & brooms!
   const staffData=[
-    ['Ramesh',712,554,[[704,552],[718,552],[718,574],[704,574]]],
-    ['Kamla',724,546,[[720,542],[738,542],[738,556],[720,556]]],
-    ['Suresh',1170,584,[[1166,574],[1194,574],[1194,594],[1166,594]]],
-    ['Sunita',1184,590,[[1168,584],[1192,584],[1192,570],[1168,570]]],
-    ['Bikash',1156,462,[[1138,462],[1196,462]]],
-    ['Manoj',748,732,[[698,732],[778,732]]],
-    ['Geeta',212,482,[[212,468],[212,504]]],
-    ['Dipak',790,622,[[748,622],[804,622]]],
+    ['Ramesh',712,545,[[704,542],[718,542],[718,562],[704,562]]],
+    ['Kamla',724,542,[[720,538],[738,538],[738,550],[720,550]]],
+    ['Suresh',1180,554,[[1176,544],[1204,544],[1204,564],[1176,564]]],
+    ['Sunita',1194,560,[[1178,554],[1202,554],[1202,540],[1178,540]]],
+    ['Bikash',1162,462,[[1144,462],[1202,462]]],
+    ['Manoj',730,726,[[645,726],[748,726]]],
+    ['Geeta',202,482,[[202,468],[202,504]]],
+    ['Dipak',790,602,[[748,602],[804,602]]],
   ];
   const cleaners=staffData.map(([name,x,z,route],i)=>{
     // Hi-vis neon lime/orange safety vests!

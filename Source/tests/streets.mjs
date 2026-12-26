@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import {Scene} from 'three';
-import {buildings,roads,minor,landmarks,island,nameBlock} from '../src/layout.js';
+import {buildings,roads,minor,landmarks,island,nameBlock,roadHalfWidth,laneHalfWidth} from '../src/layout.js';
 import {createWorld,canMove} from '../src/world.js';
 import {onStreet} from '../src/life.js';
 import {parseAddress,format} from '../src/address.js';
 for(const [i,path] of [...roads,...minor].entries()){
- const radius=i>=roads.length?(i>roads.length+4?2.225:2.675):i===0?19.5:4;
+ const radius=i>=roads.length?laneHalfWidth(i-roads.length):roadHalfWidth(i);
  for(let j=1;j<path.length;j++){
   const [x,z]=path[j-1],dx=path[j][0]-x,dz=path[j][1]-z;
   const length=Math.hypot(dx,dz);

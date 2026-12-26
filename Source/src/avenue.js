@@ -2,9 +2,9 @@ import {buildings} from './layout.js';
 // The paired Spriha rows face a six-unit pedestrian spine, not a motor road.
 // All furniture lives outside the paving. Leave a cross path to every stilt apron.
 export function avenue({parked,borders,software,box,ball,part,tree,shadow,block,install,bench,points,trunks,rand},signs){
- const walk=342;
+ const walk=338;
  for(const b of buildings){
-  if(b.t!==2||![317,369].includes(b.z))continue;
+  if(b.t!==2||(Math.abs(b.z-310)>4&&Math.abs(b.z-366)>4))continue;
   const side=Math.sign(b.z-walk),x=b.x;
   const at=d=>walk+side*d;
   const bay=(u,y,v,w,h,d,c)=>box(x+u,y,at(v),w,h,d,c);

@@ -9,7 +9,7 @@
 // - Live MakeHuman shopkeepers & browsing shoppers (WebGL mode only; software tests stay fast/clean)
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { finish } from './finishes.js';
+import { finish, applyUnrealPBR } from './finishes.js';
 import { makeAvatar, skinTones } from './avatar.js';
 
 function makeCanvasTex(w, h, draw, srgb = true) {
@@ -60,22 +60,12 @@ function makeSignTexture(title, local, sub, code, bg, fg, accent) {
     g.font = '700 18px -apple-system, system-ui, sans-serif';
     g.textAlign = 'center';
     g.fillText('7 AM – 10 PM', w - 117, 48);
-    // Bengali + Hindi local script row (separate font passes so Bengali & Devanagari glyphs never bleed)
+    // Bengali + Hindi local script row
     if (local) {
       g.fillStyle = accent;
+      g.font = '700 34px "Kohinoor Bangla", "Noto Sans Bengali", "Kohinoor Devanagari", "Noto Sans Devanagari", -apple-system, sans-serif';
       g.textAlign = 'center';
-      const parts = local.split(' · ');
-      if (parts.length === 2) {
-        g.font = '700 32px "Kohinoor Bangla", "Noto Sans Bengali", sans-serif';
-        g.fillText(parts[0], w / 2 - 148, 72, 275);
-        g.font = '700 30px -apple-system, system-ui, sans-serif';
-        g.fillText('·', w / 2, 72, 24);
-        g.font = '700 32px "Kohinoor Devanagari", "Noto Sans Devanagari", sans-serif';
-        g.fillText(parts[1], w / 2 + 148, 72, 275);
-      } else {
-        g.font = '700 34px "Kohinoor Bangla", "Noto Sans Bengali", "Kohinoor Devanagari", "Noto Sans Devanagari", -apple-system, sans-serif';
-        g.fillText(local, w / 2, 72, 620);
-      }
+      g.fillText(local, w / 2, 72, 620);
     }
     // Main English headline with soft shadow
     g.shadowColor = 'rgba(0,0,0,0.65)';
@@ -129,8 +119,8 @@ function makeShelfStockTex(kind) {
       kind === 'pharmacy'
         ? ['#ffffff', '#2e9e6d', '#347fa8', '#e6f5ee', '#1f7a53', '#dce8ee']
         : kind === 'bakery'
-        ? ['#f5c8d4', '#e8a24a', '#7c4829', '#fff1cc', '#d45a6e', '#9c6844']
-        : ['#d9534f', '#f0ad4e', '#337ab7', '#5cb85c', '#ede4cf', '#c9723c', '#8b5ea3', '#e8d84d'];
+          ? ['#f5c8d4', '#e8a24a', '#7c4829', '#fff1cc', '#d45a6e', '#9c6844']
+          : ['#d9534f', '#f0ad4e', '#337ab7', '#5cb85c', '#ede4cf', '#c9723c', '#8b5ea3', '#e8d84d'];
     // 4 horizontal shelf tiers densely packed with retail cartons, jars & packets
     for (let row = 0; row < 4; row++) {
       const sy = row * 64;
@@ -234,8 +224,8 @@ function addSignMesh(scene, tex, x, y, z, w, h, ry, emissiveList) {
 }
 
 export function buildMarketComplex(scene, { software, box, cyl, ball, block, bench, points, lighting }) {
-  // Exact verified clear plot (40x40m, zero road/building overlap)
-  const CX = 1182, CZ = 584, HW = 19, HD = 19;
+  // Exact verified clear plot NE of Red Sculpture Roundabout (1154, 582) on real Bazaar footprint
+  const CX = 1192, CZ = 554, HW = 18.5, HD = 18.5;
   const rich = !software && typeof document !== 'undefined';
 
   const emissiveMats = [];
@@ -261,7 +251,7 @@ export function buildMarketComplex(scene, { software, box, cyl, ball, block, ben
     chillerTex = makeChillerTex();
     const glowTex = makeGroundGlowTex();
     glowMat = new T.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending });
-    tileFloorMat = new T.MeshStandardMaterial({ map: finish('anti_skid_tiles'), color: '#d6cfc2', roughness: 0.78, metalness: 0.02 });
+    tileFloorMat = applyUnrealPBR(new T.MeshStandardMaterial({ map: finish('anti_skid_tiles'), color: '#d6cfc2', roughness: 0.78, metalness: 0.02 }), 'anti_skid_tiles', 0.9);
     woodCrateMat = new T.MeshStandardMaterial({ map: finish('wood_table_001'), color: '#8f6942', roughness: 0.88, metalness: 0 });
     sackMat = new T.MeshStandardMaterial({ color: '#b08b58', roughness: 0.96, metalness: 0 });
     scaleMat = new T.MeshStandardMaterial({ color: '#c4ccd1', roughness: 0.28, metalness: 0.78 });
@@ -286,12 +276,12 @@ export function buildMarketComplex(scene, { software, box, cyl, ball, block, ben
   box(CX, 0.195, CZ, HW * 2 - 2, 0.02, 4.4, '#b88464');
   box(CX, 0.195, CZ, 4.4, 0.02, HD * 2 - 2, '#b88464');
 
-  // Subtle courtyard drainage grates tucked along the side wings (never crossing the central walkway)
+  // Subtle courtyard drainage grates & central warm lighting (only 2 lightweight PointLights!)
   if (rich) {
     const grateMat = new T.MeshStandardMaterial({ color: '#2b3033', roughness: 0.5, metalness: 0.75 });
-    for (const gx of [CX - 14.5, CX + 14.5]) for (const gz of [CZ - 8.5, CZ + 8.5]) {
-      const gr = new T.Mesh(new T.BoxGeometry(0.42, 0.04, 6.2), grateMat);
-      gr.position.set(gx, 0.195, gz);
+    for (const gx of [CX - 13, CX + 13]) {
+      const gr = new T.Mesh(new T.BoxGeometry(0.45, 0.04, 16), grateMat);
+      gr.position.set(gx, 0.195, CZ);
       group.add(gr);
     }
     for (const [lx, lz] of [[CX - 6, CZ - 6], [CX + 6, CZ + 6]]) {
@@ -345,16 +335,16 @@ export function buildMarketComplex(scene, { software, box, cyl, ball, block, ben
     addSignMesh(scene, mainSignTex, gx - 0.74, 5.26, gz, 9.2, 1.45, -Math.PI / 2, emissiveMats);
     const backSignTex = makeSignTexture('SHUKHOBRISHTI MARKET', 'ধন্যবাদ · আবার আসবেন', 'THANK YOU  ·  VISIT AGAIN', 'EXIT', '#143c32', '#fff7e0', '#f0c250');
     addSignMesh(scene, backSignTex, gx + 0.74, 5.26, gz, 9.2, 1.45, Math.PI / 2, emissiveMats);
-    // Red-and-white striped boom barrier angled cleanly UP (open for pedestrians & bikes)
+    // Red-and-white striped boom barrier just outside C-Gate security booth
     const armGroup = new T.Group();
-    armGroup.position.set(gx - 0.85, 0.98, gz - 3.6);
-    armGroup.rotation.x = -1.06; // raised upward above the yellow pedestal
-    const barBase = new T.Mesh(new T.BoxGeometry(0.32, 1.12, 0.32), new T.MeshStandardMaterial({ color: '#d4a026', roughness: 0.45, metalness: 0.3 }));
-    barBase.position.set(gx - 0.85, 0.56, gz - 3.6);
+    armGroup.position.set(gx - 0.85, 1.15, gz - 3.6);
+    armGroup.rotation.x = 0.92; // raised open for pedestrians/bikes
+    const barBase = new T.Mesh(new T.BoxGeometry(0.32, 1.15, 0.32), new T.MeshStandardMaterial({ color: '#d4a026', roughness: 0.45, metalness: 0.3 }));
+    barBase.position.set(gx - 0.85, 0.58, gz - 3.6);
     group.add(barBase);
     for (let i = 0; i < 6; i++) {
-      const seg = new T.Mesh(new T.BoxGeometry(0.08, 0.1, 0.52), new T.MeshStandardMaterial({ color: i % 2 ? '#e63946' : '#f5f5f5', roughness: 0.4 }));
-      seg.position.set(0, 0, i * 0.52 + 0.28);
+      const seg = new T.Mesh(new T.BoxGeometry(0.08, 0.1, 0.55), new T.MeshStandardMaterial({ color: i % 2 ? '#e63946' : '#f5f5f5', roughness: 0.4 }));
+      seg.position.set(0, 0, i * 0.55 + 0.25);
       armGroup.add(seg);
     }
     group.add(armGroup);
@@ -651,21 +641,21 @@ export function buildMarketComplex(scene, { software, box, cyl, ball, block, ben
     points.push({ x: x + (d / 2 + 1.65) * s, z: z + (d / 2 + 1.65) * c, type: 'shop', name, description: desc });
   }
 
-  // --- North Row inside Walled Market (facing south into courtyard) ---
-  shopUnit({ name: 'Sabzi Mandi', local: 'সবজি মান্ডি · सब्ज़ी मंडी', sub: 'FRESH VEGETABLES & GREENS', code: 'C-01', x: CX - 11.2, z: CZ - HD + 2.6, ry: 0, w: 6.4, d: 3.4, color: '#246638', kind: 'veg', desc: 'Daily fresh potatoes, tomatoes, onions, greens & seasonal vegetables.', keeper: true });
-  shopUnit({ name: 'Fresh Fruits', local: 'তাজা ফল · ताज़े फल', sub: 'MANGO · APPLE · BANANA', code: 'C-02', x: CX - 3.8, z: CZ - HD + 2.6, ry: 0, w: 6.2, d: 3.4, color: '#c46a20', kind: 'fruit', desc: 'Fresh fruit baskets and seasonal produce.' });
-  shopUnit({ name: 'Khushi Grocery', local: 'খুশি গ্রোসারি · खुशी ग्रोसरी', sub: 'MUDI BHANDAR · DAILY NEEDS', code: 'C-03', x: CX + 3.8, z: CZ - HD + 2.6, ry: 0, w: 6.2, d: 3.4, color: '#204f7c', kind: 'grocery', desc: 'Rice, dal, oil, biscuits, dairy & daily household staples.', keeper: true });
-  shopUnit({ name: 'Dairy & Paneer', local: 'দুগ্ধ ও পনির · डेयरी', sub: 'MILK · CURD · BREAD', code: 'C-04', x: CX + 11.2, z: CZ - HD + 2.6, ry: 0, w: 6.0, d: 3.4, color: '#2e6f92', kind: 'grocery', desc: 'Fresh milk packets, paneer, dahi & morning bread.' });
+  // --- North Row inside Walled Market (facing south into courtyard) — Real Shapoorji / Sukhobrishti shops ---
+  shopUnit({ name: 'Sarif Mudi Bhandar', local: 'শরীফ মুদি ভাণ্ডার · शरीफ़ किराना', sub: 'RICE · DAL · SPICES · DAILY NEEDS', code: 'C-01', x: CX - 11.2, z: CZ - HD + 2.6, ry: 0, w: 6.4, d: 3.4, color: '#246638', kind: 'grocery', desc: 'Shapoorji favourite mudi bhandar for rice, dal, oils & daily essentials.', keeper: true });
+  shopUnit({ name: 'Sri Krishna Store', local: 'শ্রী কৃষ্ণ স্টোর · श्री कृष्णा स्टोर', sub: 'GROCERY · BISCUITS · DAIRY', code: 'C-02', x: CX - 3.8, z: CZ - HD + 2.6, ry: 0, w: 6.2, d: 3.4, color: '#c46a20', kind: 'grocery', desc: 'Real Sukhobrishti convenience & daily essentials store.', keeper: true });
+  shopUnit({ name: 'Pitridan Rice Bhandar', local: 'পিতৃদান রাইস ভাণ্ডার', sub: 'WHOLESALE RICE · ATTA · PULSES', code: 'C-03', x: CX + 3.8, z: CZ - HD + 2.6, ry: 0, w: 6.2, d: 3.4, color: '#204f7c', kind: 'grocery', desc: 'Miniket, Basmati, Govindobhog rice & grains wholesale.', keeper: true });
+  shopUnit({ name: 'Vishwakarma Variety', local: 'বিশ্বকর্মা ভ্যারাইটি স্টোর', sub: 'HOUSEHOLD · VARIETY · GOODS', code: 'C-04', x: CX + 11.2, z: CZ - HD + 2.6, ry: 0, w: 6.0, d: 3.4, color: '#2e6f92', kind: 'grocery', desc: 'Household utility, kitchenware & variety goods inside Sukhobrishti.' });
 
   // --- East Row inside Walled Market (facing west into courtyard) ---
-  shopUnit({ name: 'C-Gate Pharmacy', local: 'ফার্মেসি · दवाखाना', sub: 'MEDICINES & FIRST AID · 24×7', code: 'C-05', x: CX + HW - 2.6, z: CZ - 10.6, ry: -Math.PI / 2, w: 6.0, d: 3.4, color: '#16784d', kind: 'pharmacy', desc: 'Medicines, OTC essentials, baby care & first aid.', keeper: true });
-  shopUnit({ name: 'Mio Bakery', local: 'মিও বেকারি · मिओ बेकरी', sub: 'CAKES · PASTRIES · SWEETS', code: 'C-06', x: CX + HW - 2.6, z: CZ - 3.4, ry: -Math.PI / 2, w: 6.0, d: 3.4, color: '#a33558', kind: 'bakery', desc: 'Pastries, patties, puffs, cakes & Bengali sweets.', keeper: true });
-  shopUnit({ name: 'Stationery & Xerox', local: 'স্টেশনারি ও জেরক্স', sub: 'PRINT · RECHARGE · BOOKS', code: 'C-07', x: CX + HW - 2.6, z: CZ + 3.8, ry: -Math.PI / 2, w: 6.0, d: 3.4, color: '#334e61', kind: 'grocery', desc: 'Notebooks, pens, photocopying & mobile top-up.' });
-  shopUnit({ name: 'Fish & Chicken', local: 'মাছ ও মাংস · ताज़ा', sub: 'DAILY FRESH CUTS & EGGS', code: 'C-08', x: CX + HW - 2.6, z: CZ + 11.0, ry: -Math.PI / 2, w: 5.8, d: 3.4, color: '#54423a', kind: 'grocery', desc: 'Fresh fish, chicken & eggs every morning.' });
+  shopUnit({ name: 'Rony Medical Hall', local: 'রনি মেডিক্যাল হল · रौनी मेडिकल', sub: 'PHARMACY · OTC · FIRST AID · 24×7', code: 'C-05', x: CX + HW - 2.6, z: CZ - 10.6, ry: -Math.PI / 2, w: 6.0, d: 3.4, color: '#16784d', kind: 'pharmacy', desc: 'Prescription medicines, OTC essentials & first aid near C-Gate.', keeper: true });
+  shopUnit({ name: 'Gharelu Khana', local: 'ঘরেলু খানা · घरेलू खाना', sub: 'HOME-STYLE MEALS · ROLLS · TIFFIN', code: 'C-06', x: CX + HW - 2.6, z: CZ - 3.4, ry: -Math.PI / 2, w: 6.0, d: 3.4, color: '#a33558', kind: 'bakery', desc: 'Hot homestyle Bengali meals, egg rolls & evening tiffin near C-Gate.', keeper: true });
+  shopUnit({ name: 'Modern Elegant Tailor', local: 'মডার্ন এলিগ্যান্ট টেইলার', sub: 'TAILORING · ALTERATIONS · SUITS', code: 'C-07', x: CX + HW - 2.6, z: CZ + 3.8, ry: -Math.PI / 2, w: 6.0, d: 3.4, color: '#334e61', kind: 'grocery', desc: 'Custom tailoring & garment alterations serving C-Block & C-Gate.' });
+  shopUnit({ name: 'Saniya Furniture', local: 'সানিয়া ফার্নিচার · सानिया फर्नीचर', sub: 'HOME FURNITURE · ALMIRAH · BEDS', code: 'C-08', x: CX + HW - 2.6, z: CZ + 11.0, ry: -Math.PI / 2, w: 5.8, d: 3.4, color: '#54423a', kind: 'grocery', desc: 'Beds, wardrobes & home utility furniture inside Sukhobrishti.' });
 
   // --- South Row inside Walled Market (flanking south gate, facing north) ---
-  shopUnit({ name: 'Bela Biryani', local: 'বেলা বিরিয়ানি · बिरयानी', sub: 'KOLKATA BIRYANI · ROLLS · MOMOS', code: 'C-09', x: CX - 10.4, z: CZ + HD - 2.6, ry: Math.PI, w: 6.6, d: 3.4, color: '#9c2828', kind: 'chai', desc: 'Hot Kolkata biryani, egg rolls, chowmein & momos.', keeper: true });
-  shopUnit({ name: 'C-Gate Chai', local: 'চা ও সিঙ্গারা · चाय अड्डा', sub: 'MASALA CHAI · SNACKS · TOAST', code: 'C-10', x: CX + 10.4, z: CZ + HD - 2.6, ry: Math.PI, w: 6.6, d: 3.4, color: '#913e20', kind: 'chai', desc: 'Hot masala chai, singara & evening adda spot.', keeper: true });
+  shopUnit({ name: 'Biswakarma Furniture', local: 'বিশ্বকর্মা ফার্নিচার', sub: 'WOODWORK · DOORS · FITTINGS', code: 'C-09', x: CX - 10.4, z: CZ + HD - 2.6, ry: Math.PI, w: 6.6, d: 3.4, color: '#7a4b2a', kind: 'grocery', desc: 'Custom woodwork, cabinets & fittings for Sukhobrishti flats.', keeper: true });
+  shopUnit({ name: 'C-Gate Chai Tapri', local: 'সি-গেট চা টাপরি · चाय अड्डा', sub: 'KULHAD CHAI · SINGARA · ADDA', code: 'C-10', x: CX + 10.4, z: CZ + HD - 2.6, ry: Math.PI, w: 6.6, d: 3.4, color: '#913e20', kind: 'chai', desc: 'Iconic C-Gate tapri for hot kulhad chai, singara & evening adda.', keeper: true });
 
   // --- Central Open Bazaar Canopy (2 back-to-back covered flower/sabzi stalls with hanging warm bulbs!) ---
   const midX = CX, midZ = CZ;
@@ -719,31 +709,342 @@ export function buildMarketComplex(scene, { software, box, cyl, ball, block, ben
   }
 
   // =========================================================================
-  // Perimeter Small Shops across Shukhobrishti (C-Gate Blvd, J-Gate, Main Rd)
+  // Perimeter Real Shops across Shukhobrishti (C-Gate Blvd, J-Gate, Main Rd)
   // =========================================================================
   const blvdShops = [
-    { name: 'Gas & Hardware', local: 'গ্যাস ও হার্ডওয়্যার', sub: 'LPG · ELECTRICALS · REPAIRS', code: 'B-01', x: 1136, color: '#33506b', kind: 'grocery', desc: 'LPG accessories, electricals & plumbing fixes.' },
-    { name: 'Arambagh Mini-Mart', local: 'মিনি মার্ট · मिनी मार्ट', sub: 'SUPERMARKET · FROZEN', code: 'B-02', x: 1152, color: '#195e50', kind: 'grocery', desc: 'Packaged groceries, frozen items & daily supplies.' },
-    { name: 'Salon & Tailor', local: 'সেলুন ও টেইলার্স', sub: 'GROOMING · ALTERATIONS', code: 'B-03', x: 1168, color: '#5e3d63', kind: 'grocery', desc: 'Haircuts, grooming & garment alterations.' },
-    { name: 'Dryclean & Iron', local: 'ড্রাইক্লিন ও ইস্ত্রি', sub: 'STEAM PRESS · LAUNDRY', code: 'B-04', x: 1184, color: '#245e78', kind: 'grocery', desc: 'Steam pressing, laundry & dry cleaning.' },
-    { name: 'Auto & Toto Stand', local: 'অটো ও টোটো স্ট্যান্ড', sub: 'C-GATE PICKUP HUB', code: 'B-05', x: 1200, color: '#9e681c', kind: 'chai', desc: 'Quick auto, toto & cab pickup hub right at C-Gate.' },
+    { name: 'Apollo Pharmacy', local: 'অ্যাপোলো ফার্মেসি · अपोलो', sub: 'MEDICINES · WELLNESS · 24×7', code: 'B-01', x: 1142, color: '#0d6e4e', kind: 'pharmacy', desc: 'Apollo Pharmacy serving Shapoorji & Action Area III.' },
+    { name: 'Frank Ross Pharmacy', local: 'ফ্র্যাঙ্ক রস · फ्रैंक रॉस', sub: 'CHEMIST · DIAGNOSTICS', code: 'B-02', x: 1158, color: '#1b4f82', kind: 'pharmacy', desc: 'Trusted Kolkata pharmacy chain near C-Gate.' },
+    { name: 'Muskan Stores', local: 'মুসকান স্টোর · मुस्कान स्टोर', sub: 'DAILY ESSENTIALS · GROCERY', code: 'B-03', x: 1174, color: '#5e3d63', kind: 'grocery', desc: 'Local Shapoorji daily-needs & household convenience store.' },
+    { name: 'Aminur Stores', local: 'আমিনুর স্টোর · आमिनुर स्टोर', sub: 'MUDI · SNACKS · BEVERAGES', code: 'B-04', x: 1190, color: '#245e78', kind: 'grocery', desc: 'Grocery, snacks & daily household essentials near C-Gate.' },
+    { name: 'Auto & Toto Stand', local: 'অটো ও টোটো স্ট্যান্ড', sub: 'C-GATE PICKUP HUB', code: 'B-05', x: 1206, color: '#9e681c', kind: 'chai', desc: 'Quick auto, toto & cab pickup hub right at C-Gate.' },
   ];
   for (const s of blvdShops) shopUnit({ ...s, z: 456, ry: Math.PI, w: 6.2, d: 3.4 });
 
+  // =========================================================================
+  // FLAGSHIP SPENCER'S RETAIL / SHUKHOBRISHTI COMMERCIAL PLAZA (ref4 f_007)
+  // Authentic 3-story cream plaster & terracotta-burgundy arcade building
+  // with ground-floor illuminated spencer's supermarket fascia & glass doors
+  // =========================================================================
+  {
+    const spX = 1256, spZ = 462, spW = 24, spD = 12, spH = 12.2;
+    if (rich) {
+    const spGroup = new T.Group();
+    spGroup.position.set(spX, 0, spZ);
+    group.add(spGroup);
+
+    const redMat = new T.MeshStandardMaterial({ color: '#d32027', roughness: 0.36, metalness: 0.06 });
+    const terracottaMat = new T.MeshStandardMaterial({ color: '#8f3033', roughness: 0.62, metalness: 0.04 });
+    const redGlowMat = new T.MeshStandardMaterial({ color: '#d32027', emissive: '#ff2b33', emissiveIntensity: 0.38, roughness: 0.32 });
+    const creamMat = new T.MeshStandardMaterial({ color: '#f0ece1', roughness: 0.72, metalness: 0.02 });
+    const whiteMat = new T.MeshStandardMaterial({ color: '#f6f7f9', roughness: 0.48, metalness: 0.03 });
+    const frameMat = new T.MeshStandardMaterial({ color: '#2b3138', roughness: 0.40, metalness: 0.55 });
+    const glassMat = new T.MeshStandardMaterial({ color: '#c4dfec', roughness: 0.12, metalness: 0.18, transparent: true, opacity: 0.45 });
+    const upperGlassMat = new T.MeshStandardMaterial({ color: '#465e6d', roughness: 0.18, metalness: 0.25 });
+    const floorMat = new T.MeshStandardMaterial({ color: '#e2e4e8', roughness: 0.42, metalness: 0.04 });
+
+    // Paved shopping apron (matches clean stone parking plaza in ref4 f_007)
+    const apron = new T.Mesh(new T.BoxGeometry(spW + 10, 0.22, spD + 8), new T.MeshStandardMaterial({ color: '#c5c2ba', roughness: 0.9 }));
+    apron.position.set(0, 0.08, -1.5);
+    apron.receiveShadow = true;
+    spGroup.add(apron);
+
+    // Interior ground tiled floor
+    const fl = new T.Mesh(new T.BoxGeometry(spW - 0.6, 0.24, spD - 0.6), floorMat);
+    fl.position.set(0, 0.24, 0);
+    spGroup.add(fl);
+
+    // Back & side walls up to full 3-story plaza height (12.2m)
+    const backWall = new T.Mesh(new T.BoxGeometry(spW, spH, 0.55), creamMat);
+    backWall.position.set(0, spH / 2 + 0.2, spD / 2 - 0.28);
+    backWall.castShadow = true; backWall.receiveShadow = true;
+    spGroup.add(backWall);
+
+    for (const side of [-1, 1]) {
+      const sw = new T.Mesh(new T.BoxGeometry(0.55, spH, spD), creamMat);
+      sw.position.set(side * (spW / 2 - 0.28), spH / 2 + 0.2, 0);
+      sw.castShadow = true; sw.receiveShadow = true;
+      spGroup.add(sw);
+    }
+
+    // Upper 2 retail floors front gallery facade (y = 5.4..12.2m, cream pilasters + recessed glazing + terracotta trim)
+    const upperWall = new T.Mesh(new T.BoxGeometry(spW, 6.4, 0.6), creamMat);
+    upperWall.position.set(0, 8.8, -spD / 2 + 0.35);
+    upperWall.castShadow = true; upperWall.receiveShadow = true;
+    spGroup.add(upperWall);
+    for (const fy of [6.9, 10.1]) {
+      const strip = new T.Mesh(new T.BoxGeometry(spW - 2.4, 2.15, 0.14), upperGlassMat);
+      strip.position.set(0, fy, -spD / 2 + 0.02);
+      spGroup.add(strip);
+      const sill = new T.Mesh(new T.BoxGeometry(spW + 0.4, 0.28, 0.42), creamMat);
+      sill.position.set(0, fy - 1.15, -spD / 2 - 0.08);
+      spGroup.add(sill);
+    }
+    for (let px = -10.8; px <= 10.8; px += 5.4) {
+      const pil = new T.Mesh(new T.BoxGeometry(0.85, spH + 0.3, 0.55), creamMat);
+      pil.position.set(px, spH / 2 + 0.2, -spD / 2 + 0.05);
+      spGroup.add(pil);
+    }
+    // Signature Shukhobrishti Plaza burgundy-terracotta roofline cornice
+    const roof = new T.Mesh(new T.BoxGeometry(spW + 0.9, 0.55, spD + 1.2), frameMat);
+    roof.position.set(0, spH + 0.45, -0.2);
+    roof.castShadow = true;
+    spGroup.add(roof);
+    const cornice = new T.Mesh(new T.BoxGeometry(spW + 1.1, 0.72, 0.75), terracottaMat);
+    cornice.position.set(0, spH + 0.62, -spD / 2 - 0.15);
+    spGroup.add(cornice);
+
+    // Iconic Spencer's Red ground-floor illuminated fascia sign (y = 4.6m)
+    const fascia = new T.Mesh(new T.BoxGeometry(spW + 0.6, 1.55, 0.55), redGlowMat);
+    fascia.position.set(0, 4.75, -spD / 2 - 0.25);
+    spGroup.add(fascia);
+
+    // Crisp Spencer's Canvas Signage Texture
+    const spSignTex = makeCanvasTex(1024, 256, (g, w, h) => {
+      g.fillStyle = '#d32027';
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = '#b0181e';
+      g.fillRect(0, h - 22, w, 22);
+      g.strokeStyle = 'rgba(255,255,255,0.85)';
+      g.lineWidth = 6;
+      g.strokeRect(10, 10, w - 20, h - 20);
+      g.fillStyle = '#ffffff';
+      g.font = '900 112px -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText("spencer's", w / 2, 104);
+      g.font = '700 28px -apple-system, system-ui, sans-serif';
+      g.fillStyle = '#ffe9e9';
+      g.fillText('makes fine living affordable  ·  ACTION AREA III · SHAPOORJI', w / 2, 198);
+    });
+    const spSignMat = new T.MeshStandardMaterial({ map: spSignTex, emissiveMap: spSignTex, emissive: '#ffecec', emissiveIntensity: 0.35, roughness: 0.28 });
+    const spSign = new T.Mesh(new T.PlaneGeometry(spW - 1.2, 1.42), spSignMat);
+    spSign.position.set(0, 4.75, -spD / 2 - 0.54);
+    spSign.rotation.y = Math.PI;
+    spGroup.add(spSign);
+
+    // Ground-floor supermarket glass display storefront
+    const glass = new T.Mesh(new T.BoxGeometry(spW - 1.4, 3.8, 0.14), glassMat);
+    glass.position.set(0, 2.1, -spD / 2 + 0.12);
+    spGroup.add(glass);
+
+    for (let i = -3; i <= 3; i++) {
+      const mul = new T.Mesh(new T.BoxGeometry(0.16, 4.0, 0.28), frameMat);
+      mul.position.set(i * 3.5, 2.2, -spD / 2 + 0.14);
+      spGroup.add(mul);
+    }
+
+    // Stainless steel entry canopy above ground sliding doors
+    const canopy = new T.Mesh(new T.BoxGeometry(8.6, 0.24, 2.6), frameMat);
+    canopy.position.set(0, 3.85, -spD / 2 - 1.0);
+    spGroup.add(canopy);
+    const canopyTrim = new T.Mesh(new T.BoxGeometry(8.7, 0.14, 0.14), redGlowMat);
+    canopyTrim.position.set(0, 3.85, -spD / 2 - 2.28);
+    spGroup.add(canopyTrim);
+
+    // Stocked interior grocery aisles visible through the ground-floor glass
+    const aisleColors = ['#2e7d32', '#ef6c00', '#1565c0', '#c62828', '#f9a825'];
+    for (let a = -2; a <= 2; a++) {
+      const rack = new T.Mesh(new T.BoxGeometry(1.1, 2.4, 6.2), whiteMat);
+      rack.position.set(a * 4.1, 1.55, 1.0);
+      spGroup.add(rack);
+      const goods = new T.Mesh(new T.BoxGeometry(1.22, 1.9, 5.8), new T.MeshStandardMaterial({ color: aisleColors[a + 2], roughness: 0.65 }));
+      goods.position.set(a * 4.1, 1.62, 1.0);
+      spGroup.add(goods);
+    }
+
+    // Shopping cart bay & safety bollards
+    for (let c = 0; c < 4; c++) {
+      const cart = new T.Mesh(new T.BoxGeometry(0.68, 0.85, 0.95), new T.MeshStandardMaterial({ color: '#c4ccd4', metalness: 0.72, roughness: 0.28 }));
+      cart.position.set(-7.6 + c * 0.82, 0.65, -spD / 2 - 0.95);
+      spGroup.add(cart);
+    }
+    for (const hx of [-6.5, 6.5]) {
+      const hvac = new T.Mesh(new T.BoxGeometry(2.6, 1.15, 1.9), new T.MeshStandardMaterial({ color: '#adb4bc', roughness: 0.55, metalness: 0.4 }));
+      hvac.position.set(hx, spH + 1.25, 2.2);
+      spGroup.add(hvac);
+    }
+    for (let b = -2; b <= 2; b++) {
+      const bol = new T.Mesh(new T.CylinderGeometry(0.11, 0.11, 0.9, 10), redMat);
+      bol.position.set(b * 2.4, 0.62, -spD / 2 - 1.9);
+      spGroup.add(bol);
+    }
+
+    if (rich) {
+      emissiveMats.push({ mat: redGlowMat, day: 0.35, night: 1.85 });
+      emissiveMats.push({ mat: spSignMat, day: 0.42, night: 1.95 });
+      const pool = new T.Mesh(new T.PlaneGeometry(spW + 6, 9), glowMat);
+      pool.rotation.x = -Math.PI / 2;
+      pool.position.set(0, 0.21, -spD / 2 - 3.6);
+      spGroup.add(pool);
+      glowPools.push(pool);
+      const spLight = new T.PointLight('#ffe6e0', 0, 26, 1.6);
+      spLight.position.set(0, 5.2, -spD / 2 - 2.6);
+      spGroup.add(spLight);
+      shopLights.push({ light: spLight, max: 32 });
+    }
+    } else {
+      box(spX, spH / 2 + 0.2, spZ, spW, spH, spD, '#d32027');
+    }
+
+    block(spX, spZ, spW + 0.6, spD + 0.6);
+    points.push({
+      x: spX,
+      z: spZ - spD / 2 - 3.5,
+      type: 'shop',
+      name: "Spencer's Retail (Shapoorji)",
+      description: "Flagship Spencer's supermarket serving Action Area III & Shukhobrishti — fresh produce, groceries, dairy & home essentials.",
+    });
+  }
+
   const jGateShops = [
-    { name: 'J-Gate Tea & Pan', local: 'জে-গেট চা ও পান', sub: 'CHAI · SNACKS · ADDA', code: 'J-01', z: 465, color: '#8c3d1e', kind: 'chai', desc: 'Morning tea & snacks by J-Gate.' },
-    { name: 'J-Gate Sabzi', local: 'সবজি দোকান · सब्ज़ी', sub: 'FRESH VEGETABLES', code: 'J-02', z: 485, color: '#246337', kind: 'veg', desc: 'Fresh daily veggies right outside the west blocks.' },
-    { name: 'J-Gate Grocery', local: 'মুদি দোকান · किराना', sub: 'DAILY ESSENTIALS', code: 'J-03', z: 505, color: '#1f4f7d', kind: 'grocery', desc: 'Neighbourhood grocery store near J-Gate.' },
+    { name: 'J-Gate Chai Tapri', local: 'জে-গেট চা টাপরি · चाय अड्डा', sub: 'KULHAD CHAI · PAN · ADDA', code: 'J-01', z: 464, color: '#8c3d1e', kind: 'chai', desc: 'Popular J-Gate tea tapri for morning chai, cigarettes & adda.' },
+    { name: 'Biswas Mudi Bhander', local: 'বিশ্বাস মুদি ভাণ্ডার', sub: 'GROCERY · RICE · DAL', code: 'J-02', z: 482, color: '#246337', kind: 'grocery', desc: 'Real Sukhobrishti mudi store near J-Gate & west blocks.' },
+    { name: 'Samim Variety Store', local: 'শামীম ভ্যারাইটি স্টোর', sub: 'DAILY ESSENTIALS · SNACKS', code: 'J-03', z: 500, color: '#1f4f7d', kind: 'grocery', desc: 'Everyday convenience & variety goods at J-Gate.' },
+    { name: 'Bhai Bhai Mudi Store', local: 'ভাই ভাই মুদি স্টোর', sub: 'PROVISIONS · SPICES', code: 'J-04', z: 518, color: '#6b472a', kind: 'grocery', desc: 'Provisions, cooking oil, biscuits & spices near J-Gate.' },
   ];
-  for (const s of jGateShops) shopUnit({ ...s, x: 205, ry: Math.PI / 2, w: 6.0, d: 3.4 });
+  for (const s of jGateShops) shopUnit({ ...s, x: 195, ry: Math.PI / 2, w: 6.0, d: 3.4 });
 
   const mainRdShops = [
-    { name: 'Main Rd Pharmacy', local: 'মেডিক্যাল শপ · दवा', sub: 'MEDICINES & FIRST AID', code: 'M-01', x: 690, color: '#16784d', kind: 'pharmacy', desc: 'Medicines & healthcare supplies.' },
-    { name: 'Sweet & Mishti', local: 'রসগোল্লা ও মিষ্টি', sub: 'ROSHOGOLLA · MISHTI DOI', code: 'M-02', x: 720, color: '#b04c2f', kind: 'bakery', desc: 'Classic Bengali sweets & mishti doi.' },
-    { name: 'Fruit Cart', local: 'ফলের দোকান · फल', sub: 'FRESH SEASONAL FRUITS', code: 'M-03', x: 735, color: '#c46a20', kind: 'fruit', desc: 'Seasonal fruit vendor on Main Road.' },
-    { name: 'Mobile & Recharge', local: 'মোবাইল ও রিচার্জ', sub: 'SIM · CABLES · REPAIRS', code: 'M-04', x: 780, color: '#2f445c', kind: 'grocery', desc: 'SIM cards, cables, chargers & repairs.' },
+    { name: 'Rony Medical II', local: 'রনি মেডিক্যাল · दवा', sub: 'MEDICINES & FIRST AID', code: 'M-01', x: 642, color: '#16784d', kind: 'pharmacy', desc: 'Medicines & healthcare supplies on SP Sukhobrishti Main Rd.' },
+    { name: 'Gharelu Khana Express', local: 'ঘরেলু খানা · घरेलू खाना', sub: 'ROSHOGOLLA · TIFFIN · ROLLS', code: 'M-02', x: 658, color: '#b04c2f', kind: 'bakery', desc: 'Bengali sweets, tiffin & evening rolls on Main Road.' },
+    { name: 'Fruit & Sabzi Cart', local: 'ফলের দোকান · फल', sub: 'FRESH SEASONAL FRUITS', code: 'M-03', x: 722, color: '#c46a20', kind: 'fruit', desc: 'Seasonal fruit vendor on Main Road.' },
+    { name: 'Mobile & Recharge', local: 'মোবাইল ও রিচার্জ', sub: 'SIM · CABLES · REPAIRS', code: 'M-04', x: 742, color: '#2f445c', kind: 'grocery', desc: 'SIM cards, cables, chargers & repairs.' },
   ];
-  for (const s of mainRdShops) shopUnit({ ...s, z: 735, ry: Math.PI, w: 6.0, d: 3.4 });
+  for (const s of mainRdShops) shopUnit({ ...s, z: 730, ry: Math.PI, w: 6.0, d: 3.4 });
+
+  // Authentic A/B-Block T-Junction Corner Market Strip West of Artery 2 (976, 814)
+  const tjShops = [
+    { name: 'Mio Amore (B-Block)', local: 'মিয়া আমোরে · केक शॉप', sub: 'PASTRIES · PATTIES · CAKES', code: 'T-01', x: 928.0, color: '#9d3852', kind: 'bakery', desc: 'Real Shukhobrishti T-junction Mio Amore bakery & evening snacks.' },
+    { name: 'T-Junction Chai & Roll', local: 'চা ও এগ রোল স্টল', sub: 'KULHAD CHAI · EGG ROLL · ADDA', code: 'T-02', x: 935.0, color: '#8c3d1e', kind: 'chai', desc: 'Busy B-Block / A-Block T-junction tea tapri & hot rolls.' },
+    { name: 'B-Block Pharmacy & Mudi', local: 'বি-ব্লক ফার্মেসি ও মুদি', sub: 'MEDICINES · DAIRY · DAILY NEEDS', code: 'T-03', x: 942.0, color: '#16784d', kind: 'pharmacy', desc: 'Neighbourhood corner chemist & daily groceries at the T-junction.' },
+  ];
+  for (const s of tjShops) shopUnit({ ...s, z: 794.0, ry: 0, w: 5.8, d: 3.4 });
+
+  // Kolkata Green-and-Yellow Auto-Rickshaw Stand + NKDA Plaza Booth + Traffic Signal + Blue AA-III Sign (5PAHfmuJMFU)
+  {
+    const autoGreen = rich ? new T.MeshStandardMaterial({ color: '#1d7a3a', roughness: 0.42, metalness: 0.25 }) : null;
+    const autoYellow = rich ? new T.MeshStandardMaterial({ color: '#f2c42a', roughness: 0.46, metalness: 0.12 }) : null;
+    const autoTyre = rich ? new T.MeshStandardMaterial({ color: '#1c1f22', roughness: 0.88 }) : null;
+    const autoSeat = rich ? new T.MeshStandardMaterial({ color: '#2b2824', roughness: 0.78 }) : null;
+    const autoGlass = rich ? new T.MeshStandardMaterial({ color: '#23323b', roughness: 0.16, metalness: 0.2 }) : null;
+    const autoHead = rich
+      ? new T.MeshStandardMaterial({ color: '#fff3c4', emissive: '#ffdf85', emissiveIntensity: 0.2, roughness: 0.18 })
+      : null;
+    const autoTail = rich
+      ? new T.MeshStandardMaterial({ color: '#d92626', emissive: '#ff3b30', emissiveIntensity: 0.22, roughness: 0.22 })
+      : null;
+    if (rich) {
+      emissiveMats.push({ mat: autoHead, day: 0.18, night: 1.75 });
+      emissiveMats.push({ mat: autoTail, day: 0.22, night: 1.45 });
+    }
+
+    function addAutoRickshaw(ax, az, ry) {
+      if (rich) {
+        const ag = new T.Group();
+        ag.position.set(ax, 0.12, az);
+        ag.rotation.y = ry;
+        const addPart = (geo, mat, px, py, pz, rx = 0, ryy = 0, rz = 0) => {
+          const m = new T.Mesh(geo, mat);
+          m.position.set(px, py, pz);
+          m.rotation.set(rx, ryy, rz);
+          m.castShadow = true;
+          m.receiveShadow = true;
+          ag.add(m);
+          return m;
+        };
+        // 3 tyres: front steer wheel + twin rear wheels
+        addPart(new T.CylinderGeometry(0.22, 0.22, 0.13, 12), autoTyre, 0, 0.22, 0.88, 0, 0, Math.PI / 2);
+        for (const sx of [-0.54, 0.54]) {
+          addPart(new T.CylinderGeometry(0.23, 0.23, 0.14, 12), autoTyre, sx, 0.23, -0.78, 0, 0, Math.PI / 2);
+          addPart(new T.BoxGeometry(0.18, 0.22, 0.42), autoGreen, sx, 0.42, -0.78);
+        }
+        // Iconic Kolkata emerald-green lower chassis & tapered cowling
+        addPart(new T.BoxGeometry(1.16, 0.42, 1.98), autoGreen, 0, 0.46, -0.06);
+        addPart(new T.BoxGeometry(0.92, 0.56, 0.62), autoGreen, 0, 0.68, 0.72);
+        addPart(new T.BoxGeometry(1.22, 0.12, 0.12), autoTyre, 0, 0.34, 1.05);
+        // Yellow stripe trim & upper canopy/hood
+        addPart(new T.BoxGeometry(1.18, 0.14, 1.88), autoYellow, 0, 0.74, -0.10);
+        addPart(new T.BoxGeometry(1.16, 0.26, 2.02), autoYellow, 0, 1.56, -0.06);
+        addPart(new T.BoxGeometry(1.18, 0.10, 0.22), autoGreen, 0, 1.46, 0.92);
+        for (const sx of [-0.54, 0.54]) {
+          for (const sz of [0.52, -0.22, -0.94]) {
+            addPart(new T.BoxGeometry(0.06, 0.80, 0.06), autoGreen, sx, 1.15, sz);
+          }
+        }
+        // Windscreen, dark driver + passenger rexine seats, glowing lamps
+        addPart(new T.BoxGeometry(0.84, 0.46, 0.05), autoGlass, 0, 1.18, 0.78, 0.22, 0, 0);
+        addPart(new T.BoxGeometry(0.56, 0.32, 0.38), autoSeat, 0, 0.72, 0.18);
+        addPart(new T.BoxGeometry(1.02, 0.40, 0.44), autoSeat, 0, 0.76, -0.58);
+        addPart(new T.CylinderGeometry(0.085, 0.085, 0.06, 10), autoHead, 0, 0.72, 1.05, Math.PI / 2, 0, 0);
+        for (const sx of [-0.42, 0.42]) {
+          addPart(new T.BoxGeometry(0.14, 0.08, 0.05), autoTail, sx, 0.68, -1.06);
+        }
+        group.add(ag);
+      } else {
+        box(ax, 0.95, az, 1.2, 1.45, 2.2, '#f2c42a');
+      }
+      block(ax, az, 2.35, 1.30);
+    }
+
+    // Dedicated Auto-Rickshaw Layby Bay outside Muskan / Aminur / Auto & Toto Stand (clear of Z=446.4 trees & Z=452.8 walkway)
+    box(1180.0, 0.06, 449.2, 29.0, 0.10, 2.4, '#4e5459');
+    for (const ax of [1169.0, 1174.5, 1180.0, 1185.5, 1191.0]) {
+      addAutoRickshaw(ax, 449.2, Math.PI / 2);
+    }
+    // 2 autos waiting outside Spencer's apron curb
+    addAutoRickshaw(1272.6, 449.2, Math.PI / 2);
+    addAutoRickshaw(1278.2, 449.2, Math.PI / 2);
+    // Yellow/Black Auto Stand Post
+    cyl(1195.2, 1.15, 449.2, 0.06, 2.3, 0.06, '#23282d');
+    box(1195.2, 2.15, 449.2, 0.78, 0.42, 0.08, '#f2c42a');
+
+    // Teal & White NKDA Market Kiosk on Plaza Apron
+    const nkX = 1134.0, nkZ = 448.0;
+    box(nkX, 0.11, nkZ, 2.45, 0.22, 2.45, '#c6bfb2');
+    box(nkX, 1.34, nkZ, 2.15, 2.24, 2.15, '#e8e4da');
+    box(nkX, 2.34, nkZ, 2.28, 0.34, 2.28, '#117a7a');
+    box(nkX, 1.48, nkZ, 2.20, 0.88, 1.38, '#263a42');
+    box(nkX, 1.48, nkZ, 1.38, 0.88, 2.20, '#263a42');
+    box(nkX, 2.60, nkZ, 2.65, 0.18, 2.65, '#0d5e5e');
+    block(nkX, nkZ, 2.4, 2.4);
+
+    // Complex Rd C-Gate Corner Traffic Signal Pole
+    const msX = 1126.5, msZ = 441.5;
+    cyl(msX, 2.25, msZ, 0.10, 4.5, 0.10, '#23282d');
+    box(msX, 4.35, msZ - 0.55, 0.14, 0.14, 1.15, '#23282d');
+    box(msX, 4.25, msZ - 1.08, 0.34, 0.88, 0.26, '#1b1f23');
+    if (rich) {
+      for (const [dy, col] of [[0.26, '#ff3b30'], [0, '#ffcc00'], [-0.26, '#28cd41']]) {
+        const sm = new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.95, roughness: 0.2 });
+        const lm = new T.Mesh(new T.SphereGeometry(0.09, 10, 8), sm);
+        lm.position.set(msX, 4.25 + dy, msZ - 1.21);
+        group.add(lm);
+        emissiveMats.push({ mat: sm, day: 0.85, night: 1.85 });
+      }
+    }
+    block(msX, msZ, 0.45, 0.45);
+
+    // Blue NKDA MARKET AA-III Overhead Directional Gantry along Complex Rd Shopping Plaza curb
+    const gx0 = 1146.0, gz0 = 442.2;
+    for (const px of [gx0 - 3.4, gx0 + 3.4]) {
+      cyl(px, 2.15, gz0, 0.12, 4.3, 0.12, '#8b949c');
+      block(px, gz0, 0.35, 0.35);
+    }
+    box(gx0, 3.65, gz0, 7.1, 1.28, 0.24, '#0d5cab');
+    if (rich) {
+      const nkSign = makeSignTexture(
+        'NKDA MARKET · AA-III',
+        'শুকবৃষ্টি প্লাজা · স্পেন্সার্স →',
+        "SHUKHOBRISHTI PLAZA · SPENCER'S · PHARMACY",
+        'AA-III',
+        '#0d5cab',
+        '#ffffff',
+        '#f2c42a',
+      );
+      addSignMesh(scene, nkSign, gx0, 3.65, gz0 - 0.14, 6.9, 1.18, Math.PI, emissiveMats);
+      addSignMesh(scene, nkSign, gx0, 3.65, gz0 + 0.14, 6.9, 1.18, 0, emissiveMats);
+    }
+  }
 
   // Live animation & dusk/night illumination hook invoked by main.js
   if (rich) {

@@ -2,6 +2,8 @@
 #include "Engine/World.h"
 #include "Engine/Engine.h"
 #include "Engine/PostProcessVolume.h"
+#include "Engine/ExponentialHeightFog.h"
+#include "Components/ExponentialHeightFogComponent.h"
 #include "Engine/StaticMeshActor.h"
 #include "EngineUtils.h"
 #include "Components/PointLightComponent.h"
@@ -135,18 +137,53 @@ void ATownMode::Configure()
 {
     for(TActorIterator<APostProcessVolume> It(GetWorld());It;++It){
         auto& P=It->Settings;
+        // Balanced exposure so sunlit concrete & shaded shopfronts both stay rich and readable.
         P.bOverride_AutoExposureBias=true;
-        P.AutoExposureBias=(bDusk?-.32f:-.18f)+Brightness*.22f;
+        P.AutoExposureBias=(bDusk?.10f:.04f)+Brightness*.22f;
         P.bOverride_LocalExposureShadowContrastScale=true;
-        P.LocalExposureShadowContrastScale=.89f-.135f*Fill;
+        P.LocalExposureShadowContrastScale=.94f-.11f*Fill;
+        P.bOverride_LocalExposureHighlightContrastScale=true;
+        P.LocalExposureHighlightContrastScale=.88f;
         P.bOverride_ColorGammaShadows=true;
-        P.ColorGammaShadows=FVector4(1,1,1,1.02f+.059f*Fill);
+        P.ColorGammaShadows=FVector4(1.01f,1.005f,1.0f,1.02f+.05f*Fill);
+        P.bOverride_ColorContrast=true;
+        P.ColorContrast=FVector4(1.045f,1.045f,1.045f,1.0f);
         P.bOverride_ColorGain=true;
-        P.ColorGain=FVector4(.96f,.994f,1.055f,1);
+        P.ColorGain=bDusk?FVector4(1.06f,.98f,.90f,1.0f):FVector4(1.025f,1.005f,.985f,1.0f);
         P.bOverride_ColorSaturation=true;
-        P.ColorSaturation=FVector4(1,1,1,.906f);
+        P.ColorSaturation=FVector4(1,1,1,bDusk?1.08f:1.01f);
+        // Subtle crisp filmic bloom so Spencer's fascia, streetlamps & shop lights glow without clipping stained wood.
+        P.bOverride_BloomIntensity=true;
+        P.BloomIntensity=bDusk?.56f:.32f;
+        P.bOverride_BloomThreshold=true;
+        P.BloomThreshold=1.15f;
+        // Stronger contact ambient occlusion to ground characters, tyres, curbs & stalls.
+        P.bOverride_AmbientOcclusionIntensity=true;
+        P.AmbientOcclusionIntensity=.72f;
+        P.bOverride_AmbientOcclusionRadius=true;
+        P.AmbientOcclusionRadius=85.f;
+        P.bOverride_VignetteIntensity=true;
+        P.VignetteIntensity=.22f;
+        // Explicit Lumen GI + Reflection quality lift.
+        P.bOverride_DynamicGlobalIlluminationMethod=true;
+        P.DynamicGlobalIlluminationMethod=EDynamicGlobalIlluminationMethod::Lumen;
+        P.bOverride_ReflectionMethod=true;
+        P.ReflectionMethod=EReflectionMethod::Lumen;
+        P.bOverride_LumenSceneLightingQuality=true;
+        P.LumenSceneLightingQuality=1.5f;
+        P.bOverride_LumenReflectionQuality=true;
+        P.LumenReflectionQuality=1.5f;
     }
-    if(Bounce)Bounce->SetIntensity(Fill*.43f);
+    // Soften distant horizon cut-off with warm atmospheric Kolkata haze.
+    for(TActorIterator<AExponentialHeightFog> It(GetWorld());It;++It){
+        if(auto* Fog=It->GetComponent()){
+            Fog->SetFogDensity(bDusk?.014f:.0095f);
+            Fog->SetStartDistance(9500.f);
+            Fog->SetFogInscatteringColor(bDusk?FLinearColor(.92f,.60f,.38f):FLinearColor(.68f,.79f,.92f));
+            Fog->SetVolumetricFog(true);
+        }
+    }
+    if(Bounce)Bounce->SetIntensity(Fill*.55f);
     if(Walker)if(auto* Arm=Walker->FindComponentByClass<USpringArmComponent>()){
         Arm->TargetArmLength=Distance==0?260.f:Distance==1?365.f:475.f;
         Arm->SocketOffset=FVector(0,52,39);
@@ -162,7 +199,7 @@ void ATownMode::Configure()
             Arm->SetRelativeRotation(FRotator(-12.f,0,0));
         }
     }
-    if(GEngine)GEngine->Exec(GetWorld(),Economy?TEXT("r.ScreenPercentage 66"):TEXT("r.ScreenPercentage 91"));
+    if(GEngine)GEngine->Exec(GetWorld(),Economy?TEXT("r.ScreenPercentage 75"):TEXT("r.ScreenPercentage 100"));
 }
 void ATownMode::ToggleMenu()
 {

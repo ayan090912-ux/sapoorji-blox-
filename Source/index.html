@@ -10,6 +10,7 @@
   <button id="rbxMenu" class="rbx-pill icon-only" type="button" title="Menu (Esc)" aria-label="Open menu"><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4H18M2 10H18M2 16H13" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
   <button id="rbxChat" class="rbx-pill" type="button" title="Chat (T)">Chat</button>
   <button id="rbxMap" class="rbx-pill" type="button" title="Map (M)">Map</button>
+  <button id="rbxMap3d" class="rbx-pill" type="button" aria-pressed="false" title="map3d 3D Aerial City Explorer (V)">3D Map</button>
   <button id="gamesBtn" class="rbx-pill" type="button">Games</button>
   <button id="rbxArena" class="rbx-pill" type="button" title="Battle Arena">Arena</button>
   <button id="rbxShiftLock" class="rbx-pill" type="button" aria-pressed="false" title="Shift-Lock (L)">Lock</button>
@@ -301,7 +302,7 @@
  <div id="scMessages" class="sc-messages"></div>
  <form id="scForm"><input id="scInput" placeholder="Message stranger…" maxlength="180" autocomplete="off"><button type="submit">Send</button></form>
 </div>
-<div id="settingsPanel" class="settings panel hidden"><div class="dialog-top"><b>Game settings</b><button id="settingsClose" class="icon-btn small" aria-label="Close settings">×</button></div><label>Display name<input required id="editName" maxlength="18"></label><label>Character model<select id="editGender"><option value="male">Masculine</option><option value="female">Feminine</option><option value="other">Neutral</option></select></label><label>Hairstyle<select id="editHair"><option value="0">Short</option><option value="1">Ponytail</option><option value="2">Cap</option></select></label><label>Skin tone</label><div id="editSkin" class="palette"></div><label>Outfit</label><div id="outfits" class="palette"></div><label>Graphics<select id="graphics"><option value="low">Smooth · mobile</option><option value="high">High · desktop</option></select></label><label>Time of day<select id="time"><option value="auto">Kolkata time</option><option value="day">Day</option><option value="evening">Golden hour</option><option value="night">Night</option></select></label><label>Weather<select id="weather"><option value="season">Seasonal</option><option value="clear">Clear</option><option value="rain">Rain</option></select></label>
+<div id="settingsPanel" class="settings panel hidden"><div class="dialog-top"><b>Game settings</b><button id="settingsClose" class="icon-btn small" aria-label="Close settings">×</button></div><label>Display name<input required id="editName" maxlength="18"></label><label>Character model<select id="editGender"><option value="male">Masculine</option><option value="female">Feminine</option><option value="other">Neutral</option></select></label><label>Hairstyle<select id="editHair"><option value="0">Short</option><option value="1">Ponytail</option><option value="2">Cap</option></select></label><label>Skin tone</label><div id="editSkin" class="palette"></div><label>Outfit</label><div id="outfits" class="palette"></div><label>Graphics<select id="graphics"><option value="low">Smooth · mobile</option><option value="high">High · desktop</option></select></label><label>Time of day<select id="time"><option value="day" selected>Day</option><option value="auto">Kolkata time</option><option value="evening">Golden hour</option><option value="night">Night</option></select></label><label>Weather<select id="weather"><option value="season">Seasonal</option><option value="clear">Clear</option><option value="rain">Rain</option></select></label>
 <label>Ambient sound<select id="ambience"><option value="off">Off</option><option value="on">On</option></select></label>
 <button id="reset"  class="secondary">Return to garden</button><button id="saveSettings" class="primary">Apply settings</button></div>
 <section id="atlas" class="atlas-pro" hidden aria-label="World map">
@@ -324,6 +325,8 @@
    <aside class="map-controls">
     <button id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
     <button id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button>
+    <button id="map3dBtn" title="Switch to map3d 3D Aerial City Explorer" aria-label="3D City Explorer">3D</button>
+    <button id="cityView" title="Full New Town view" aria-label="Full New Town view">NT</button>
     <button id="locate" title="Center on me" aria-label="Center on me">
      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>
     </button>
@@ -337,7 +340,7 @@
   <div class="atlas-side">
    <div class="atlas-search-wrap">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input type="search" id="lookup" placeholder="E-402, Spriha, 2 BHK…" aria-label="Search map">
+    <input type="search" id="lookup" placeholder="Eco Park, Axis Mall, Biswa Bangla, E-402…" aria-label="Search map">
    </div>
    <div class="map-filters" id="mapFilters" role="tablist" aria-label="Waypoint filters">
     <button type="button" class="active" data-filter="all">All</button>
@@ -347,7 +350,7 @@
     <button type="button" data-filter="rides">Rides</button>
     <button type="button" data-filter="blocks">Blocks</button>
    </div>
-   <div class="side-label"><button id="mapHome">My flat</button><span>Approx. game map</span><small id="wpCount">0</small></div>
+   <div class="side-label"><button id="mapHome">My flat</button><span>New Town · Action Area I–III</span><small id="wpCount">0</small></div>
    <div id="places"></div>
    <div class="atlas-foot">
     <div class="dest-box">
@@ -357,6 +360,7 @@
     <div class="dest-btns">
      <button id="walk" type="button">Clear</button>
      <button id="travel" type="button" disabled>Route</button>
+     <button id="teleport" type="button" disabled>Go here</button>
     </div>
     <button id="pickHere" hidden>Choose a flat here</button><form id="rename" hidden>
      <input id="blockId" placeholder="Local sign override" maxlength="7" aria-label="Block ID">

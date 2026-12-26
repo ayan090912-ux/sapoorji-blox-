@@ -4,7 +4,7 @@ import {pavement} from './pond.js';
 // A sparse grid of ground footprints prevents blades growing through the
 // actual road, car park or walkway geometry. Only the camera neighbourhood
 // carries 3D blades. Distant grass stays on the shared surface shader.
-export function turf(scene,batches,mobile){
+export function turf(scene,batches,mobile,extraBlocked=null){
  if(typeof document==='undefined')return ()=>{};
  const cells=new Map(),id=(i,j)=>i+j*256;
  for(const group of batches.values()){
@@ -30,7 +30,7 @@ export function turf(scene,batches,mobile){
    if(!f.green)return -1;
    y=Math.max(y,f.h-.008)
   }
-  if(pavement(x,z)||isWater(x,z)||Math.abs(z-342)<3.26&&x>396&&x<1141||atBuilding(x,z,.35))return -1;
+  if(pavement(x,z)||isWater(x,z)||Math.abs(z-338)<3.6&&x>396&&x<1141||atBuilding(x,z,.35)||extraBlocked?.(x,z))return -1;
   return y
  }
  const hash=n=>{const x=Math.sin(n)*71416.346;return x-Math.floor(x)};

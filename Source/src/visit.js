@@ -48,7 +48,7 @@ export function visits({canvas,renderer,software,world,scene,camera,horizon,play
   if(!q.clear(p.x,p.z))Object.assign(p,q.start);
   if(!software&&!q.roof)layer=interior(q,phase());
   $('visitName').textContent=b.name+'  /  '+(b.family|| (b.t===3?'Recreation':'Market'));
-  $('level').textContent=q.gym?'Community gym · Game amenity':storey(b,floor)+(unit?'   /   '+(b.cluster?'Flat '+pad(floor)+pad(unit):q.areas.find(r=>r.name==='Showroom'||r.name==='Lounge')?.name):'');
+  $('level').textContent=q.gym?'Community gym · Game amenity':storey(b,floor)+(unit?'   /   '+(b.cluster?'Flat '+pad(floor)+pad(unit):(q.areas.find(r=>r.name==='Showroom'||r.name==='Lounge')?.name||q.targets.find(t=>t.kind==='room')?.name||b.name)):'');
   $('visit').dataset.zone=q.gym?'gym':q.roof?'terrace':unit?'apartment':floor?'landing':'ground';
   $('rideFX').hidden=true;$('floorSelect').hidden=true;
   $('leaveFlat').hidden=!unit;$('saveThis').hidden=!unit||!b.cluster;

@@ -10,7 +10,7 @@ import {sfx} from './roblox.js';
 
 export const CLUB_SPOTS = {
   uno:      { x: 1190, z: 260 },
-  ludo:     { x: 1175, z: 850 },
+  ludo:     { x: 1224, z: 836 },
   hideseek: { x: 1248, z: 270 },
 };
 
@@ -49,19 +49,17 @@ export function buildClubsExterior(scene, { box, cyl, ball, block, bench, points
   }
   {
     const { x, z } = CLUB_SPOTS.ludo;
-    box(x, 0.14, z, 20, 0.28, 16, '#ded5c3');
-    box(x, 3.0, z - 1.5, 16, 5.6, 11, '#f5efe3');
-    [['#e74c3c', -4, -2.5], ['#2ecc71', 4, -2.5], ['#f1c40f', -4, 2.5], ['#3498db', 4, 2.5]].forEach(([col, ox, oz]) =>
-      box(x + ox, 6.05, z - 1.5 + oz, 8.2, 0.7, 5.8, col)
-    );
-    box(x, 2.2, z + 4.1, 6.2, 4.0, 0.15, '#59828f');
-    box(x - 6.2, 1.0, z + 5.5, 1.6, 1.6, 1.6, '#ffffff');
-    ball(x - 6.2, 1.0, z + 6.32, 0.28, 0.28, 0.12, '#e74c3c');
-    clubSign(scene, 'LUDO CLUB', '2–4 PLAYERS  ·  PRESS E', x, 5.1, z + 4.45, 9.4, 2.1, 0, '#1f2b38', '#fff', '#f1c40f');
-    bench(x + 5.8, z + 5.8, Math.PI);
-    lighting?.install(x + 7.5, z + 6.2);
-    block(x, z - 1.5, 16, 11);
-    points.push({ x, z: z + 5.8, type: 'ludo', name: 'Ludo Club', description: 'Call players, turn on mic, and play Ludo (2–4 players)!' });
+    box(x, 0.14, z, 15, 0.28, 12, '#d1c9ba');
+    box(x, 2.75, z - 0.5, 13, 5.2, 9.2, '#f0ece2');
+    box(x, 5.45, z - 0.5, 13.8, 0.48, 10.0, '#8c2e32');
+    box(x, 5.75, z - 0.5, 13.3, 0.14, 9.5, '#50565c');
+    box(x, 2.1, z + 4.12, 5.8, 3.6, 0.16, '#59828f');
+    box(x, 3.92, z + 4.6, 7.6, 0.16, 1.4, '#2d343b');
+    clubSign(scene, 'LUDO & ENTERTAINMENT CLUB', 'A-BLOCK PLAZA · 2–4 PLAYERS · PRESS E', x, 4.75, z + 4.3, 9.2, 1.8, 0, '#1f2b38', '#fff', '#f1c40f');
+    bench(x + 4.6, z + 5.2, Math.PI);
+    lighting?.install(x + 5.5, z + 5.6);
+    block(x, z - 0.5, 13, 9.2);
+    points.push({ x, z: z + 7.0, type: 'ludo', name: 'Ludo Club', description: 'Call players, turn on mic, and play Ludo inside the A-Block Entertainment Pavilion!' });
   }
   {
     const { x, z } = CLUB_SPOTS.hideseek;

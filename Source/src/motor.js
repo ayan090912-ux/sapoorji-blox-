@@ -10,7 +10,8 @@ const lamp='#fff6d7',red='#bb2621',dark='#171b20',rubber='#202025',rim='#c5c6c0'
 function shell(kind,paint){
  const key=kind+paint;if(cache.has(key))return cache.get(key);
  const pos=[],nrm=[],rgb=[],props=[],axes=[],index=[],c=new T.Color();
- const hatch=kind==='hatchback',truck=kind==='truck',pickup=kind==='pickup';
+ const hatch=kind==='hatchback',truck=kind==='truck',pickup=kind==='pickup',bus=kind==='bus';
+ const thar=kind==='thar',roxx=kind==='roxx';
  const suv=kind==='suv',van=kind==='van',auto=kind==='auto',utility=suv||van||auto||hatch;
  const offset=suv?.14:van?.38:auto?.32:0;
  const apply=(geo,col,rough=.47,ax=null)=>{
@@ -50,8 +51,84 @@ function shell(kind,paint){
   for(let i=1;i<19;i++)idx.push(0,i,i+1,last,last+i+1,last+i);
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(points,3));g.setIndex(idx);g.computeVertexNormals();apply(g,col,rough)
  }
- // Short overhang cab with a separate bed or ribbed freight body.
- if(truck||pickup){
+ // Iconic Mahindra Thar (3-Door) & Mahindra Thar Roxx (5-Door)
+ if(thar||roxx){
+  const L=roxx?2.48:2.18,rear=-L+.18,front=L-.08,wb=roxx?1.52:1.28;
+  // Ladder-frame chassis & high ground clearance underbody
+  block(0,.44,0,1.62,.24,L*1.86,dark,.03);
+  // Boxy lower body tub
+  block(0,.90,-.04,1.94,.80,L*1.84,paint,.06);
+  // Sculpted flat clamshell hood with power bulge
+  block(0,1.30,front-.58,1.72,.14,1.18,paint,.05);
+  block(0,1.38,front-.54,1.02,.07,.86,paint,.03);
+  // Iconic matte black hardtop cabin (5-door Roxx stretches further back!)
+  const cabLen=roxx?2.78:2.24,cabZ=roxx?-.54:-.64;
+  block(0,1.66,cabZ,1.88,.84,cabLen,dark,.06);
+  // Roof panel + subtle drip rails
+  block(0,2.08,cabZ,1.84,.12,cabLen-.06,roxx?paint:dark,.04);
+  // Flat vertical windscreen glass + side windows
+  block(0,1.64,cabZ+cabLen/2+.02,1.66,.60,.08,glass,.02,-.14);
+  block(0,1.66,cabZ-cabLen/2-.01,1.52,.52,.06,glass,.02);
+  for(const k of [-1,1]){
+   // Side windows (2 panes on Thar, 3 panes on 5-door Thar Roxx!)
+   if(roxx){
+    block(k*.945,1.66,.22,.05,.52,.86,glass,.01);
+    block(k*.945,1.66,-.74,.05,.52,.82,glass,.01);
+    block(k*.945,1.66,-1.56,.05,.46,.56,glass,.01);
+    // Roof rails on Thar Roxx
+    block(k*.74,2.17,cabZ,.07,.06,cabLen-.45,chrome,.02);
+   }else{
+    block(k*.945,1.66,-.02,.05,.52,.94,glass,.01);
+    block(k*.945,1.66,-1.12,.05,.48,.92,glass,.01);
+   }
+   // Signature chunky matte black flared wheel arches
+   for(const wz of [-wb,wb]){
+    block(k*1.04,.86,wz,.26,.54,1.06,dark,.06);
+    block(k*.96,.48,wz,.36,.08,.96,dark);
+    // Big rugged all-terrain wheels & 5-spoke alloys
+    const axis=[.46,wz];
+    tube(k*.94,.46,wz,.46,.34,rubber,axis);
+    tube(k*1.11,.46,wz,.28,.04,rim,axis);
+    tube(k*1.13,.46,wz,.22,.03,dark,axis);
+    for(let j=0;j<5;j++){
+     const a=j*Math.PI*2/5;
+     block(k*1.15,.46+.11*Math.cos(a),wz+.11*Math.sin(a),.025,.20,.065,rim,0,a,0,0,axis);
+    }
+    tube(k*1.15,.46,wz,.07,.05,chrome,axis);
+   }
+   // Side running boards / foot steps
+   block(k*1.03,.42,0,.22,.07,wb*1.42,dark,.02);
+   // Boxy side mirrors & door handles
+   block(k*1.12,1.42,.56,.26,.22,.16,dark,.04);
+   block(k*1.01,1.06,.06,.04,.06,.20,dark);
+   if(roxx)block(k*1.01,1.06,-.88,.04,.06,.20,dark);
+   // Iconic Round LED DRL headlamps
+   const hl=new T.CylinderGeometry(.17,.17,.10,20).rotateX(Math.PI/2).translate(k*.62,1.06,front+.01);
+   apply(hl,lamp,.2);
+   const ring=new T.TorusGeometry(.18,.025,8,20).translate(k*.62,1.06,front+.05);
+   apply(ring,chrome,.2);
+   // Fender turn indicator
+   block(k*.98,1.08,front-.16,.14,.09,.08,'#ff9a2e',.02);
+   // Square vertical LED tail lamps
+   block(k*.88,.96,rear-.06,.18,.34,.08,red,.02);
+  }
+  // Iconic heavy off-road front & rear bumpers
+  block(0,.54,front+.06,2.14,.28,.30,dark,.05);
+  block(0,.54,rear-.12,2.10,.26,.26,dark,.05);
+  // Signature Mahindra 7-slot vertical slatted front grille
+  block(0,1.05,front-.01,1.06,.42,.08,dark,.02);
+  for(let j=-3;j<=3;j++){
+   block(j*.13,1.05,front+.04,.065,.34,.05,roxx?chrome:'#2b3036',.01);
+  }
+  // Front & Rear number plates (WB — West Bengal Kolkata style!)
+  block(0,.56,front+.22,.60,.14,.03,'#f0efe5',.01);
+  block(0,.56,rear-.26,.60,.14,.03,'#f0efe5',.01);
+  // Iconic Tailgate-mounted Full-Size Spare Wheel!
+  const spare=new T.CylinderGeometry(.43,.43,.28,22).rotateX(Math.PI/2).translate(0,1.08,rear-.26);
+  apply(spare,rubber,.88);
+  const spareRim=new T.CylinderGeometry(.25,.25,.31,18).rotateX(Math.PI/2).translate(0,1.08,rear-.27);
+  apply(spareRim,rim,.25);
+ }else if(truck||pickup){
   const roof=truck?2.51:1.93;
   block(0,.392,0,1.69,.28,5.09,dark,.035);
   skin([[.47,.93,-.25,2.536,.13],[.66,1.04,-.3,2.57,.146],[1.05,1.046,-.271,2.52,.151],[1.18,.987,-.25,2.38,.113]],paint,.28);
@@ -98,6 +175,73 @@ function shell(kind,paint){
      block(k*1.196,.466+.13*Math.cos(a),z+.13*Math.sin(a),.023,.224,.072,rim,0,a,0,0,axis);
     }
     tube(k*1.194,.466,z,.097,.062,chrome,axis);
+   }
+  }
+ // Iconic Kolkata City Bus (WBTC AC-12 White-Blue & KB-22 Blue-Yellow)
+ }else if(bus){
+  const isKolkataBlue=paint==='#2476b5';
+  const beltCol=isKolkataBlue?'#edb722':'#1b6db2';
+  const roofCol='#f0f3f5';
+  // Heavy chassis frame, bumpers & lower skirt panels
+  block(0,.44,0,1.92,.26,7.40,dark,.03);
+  block(0,.78,0,2.28,.54,7.58,paint,.06);
+  // Signature Kolkata horizontal route belt & upper pier mullions
+  block(0,1.18,0,2.31,.28,7.60,beltCol,.04);
+  block(0,2.05,0,2.24,1.22,7.52,paint,.06);
+  // Swept white coach roof + rooftop AC chiller pod (height max < 2.94m for geometry budget)
+  block(0,2.68,0,2.26,.16,7.56,roofCol,.07);
+  if(!isKolkataBlue){
+   block(0,2.83,-.25,1.54,.16,2.85,'#dce2e6',.05);
+   block(0,2.85,-.25,1.26,.08,2.45,dark,.02);
+  }else{
+   for(const rz of [-1.4,1.2])block(0,2.78,rz,1.02,.07,.86,'#cfd6da',.02);
+  }
+  // Panoramic front windscreen & glowing route destination header board
+  block(0,1.96,3.77,2.02,.98,.08,glass,.03,-.04);
+  block(0,2.52,3.77,1.46,.16,.07,dark,.02);
+  block(0,2.52,3.80,1.32,.11,.03,lamp);
+  // Front slatted grille, dual headlamps, amber turn signals & yellow WB plate
+  block(0,.88,3.80,1.32,.36,.06,dark,.02);
+  for(let j=0;j<3;j++)block(0,.77+j*.10,3.84,1.24,.025,.02,chrome);
+  block(0,.56,3.82,2.30,.24,.18,dark,.05);
+  block(0,.58,-3.82,2.30,.24,.18,dark,.05);
+  block(0,.57,3.92,.64,.14,.03,'#f2c42a',.01);
+  block(0,.59,-3.92,.64,.14,.03,'#f2c42a',.01);
+  block(0,2.02,-3.77,1.62,.62,.06,glass,.02);
+  for(const k of [-1,1]){
+   block(k*.86,.90,3.80,.36,.18,.08,lamp,.03);
+   block(k*1.04,.90,3.79,.12,.14,.06,'#ff9a2e',.02);
+   block(k*.94,1.02,-3.80,.20,.44,.08,red,.03);
+   block(k*.94,1.32,-3.80,.18,.12,.06,'#ff9a2e',.02);
+   // Continuous multi-pane side passenger windows + dark window mullions
+   for(let b=0;b<5;b++){
+    const wz=2.18-b*1.12;
+    block(k*1.135,1.88,wz,.05,.78,.94,glass,.02);
+    block(k*1.145,1.88,wz+.51,.05,.86,.08,dark,.01);
+    if(isKolkataBlue)block(k*1.165,1.76,wz,.02,.03,.92,chrome);
+   }
+   // Curb-side folding front/rear passenger doors on left (+X) & right (-X) faces
+   if(k===1){
+    for(const dz of [2.95,-1.95]){
+     block(k*1.135,1.36,dz,.06,1.88,.84,dark,.02);
+     block(k*1.15,1.68,dz,.04,.96,.68,glass,.01);
+    }
+   }
+   // Extended bus wing mirrors
+   block(k*1.26,2.10,3.52,.22,.28,.12,dark,.03);
+   block(k*1.18,2.14,3.56,.22,.05,.18,chrome);
+   // Heavy coach axles & 6-lug wheels (r=.52)
+   for(const wz of [-2.25,2.25]){
+    const axis=[.52,wz];
+    block(k*1.13,.96,wz,.12,.22,1.16,dark,.03);
+    tube(k*1.04,.52,wz,.52,.36,rubber,axis);
+    tube(k*1.22,.52,wz,.33,.04,rim,axis);
+    tube(k*1.24,.52,wz,.26,.03,dark,axis);
+    for(let j=0;j<6;j++){
+     const a=j*Math.PI/3;
+     block(k*1.25,.52+.14*Math.cos(a),wz+.14*Math.sin(a),.025,.24,.07,rim,0,a,0,0,axis);
+    }
+    tube(k*1.25,.52,wz,.09,.05,chrome,axis);
    }
   }
  }else{
@@ -183,7 +327,7 @@ shader.onBeforeCompile=function(s){
  `).replace('#include <begin_vertex>',`
   #include <begin_vertex>
   transformed.yz=axle+spin*(transformed.yz-axle);
-  vec2 hub=vec2(sign(position.x)*(axle.x>.42?.98:.911),axle.y);
+  vec2 hub=vec2(sign(position.x)*(axle.x>.50?1.04:axle.x>.42?.98:.911),axle.y);
   transformed.xz=hub+yawWheel*(transformed.xz-hub);
  `);
  s.uniforms.steering={value:0};s.uniforms.brake={value:0};s.uniforms.rollAngle={value:0};s.uniforms.darkness={value:0};
@@ -230,8 +374,9 @@ export function motor(scene,kind,paint,hero=false){
  if(kind==='auto')g.scale.set(.81,1,.77);
  if(kind==='hatchback')g.scale.set(1,1.022,.894);
  if(kind==='pickup'||kind==='truck')base.scale.set(1.19,1,1.31);
+ if(kind==='bus')base.scale.set(1.24,1,1.62);
  g.userData.control=(steer,brake)=>{m.userData.steer=steer*.37;m.userData.brake=brake?1:0};
- g.userData.roll=distance=>{m.userData.roll=distance/((kind==='pickup'||kind==='truck')?.466:.359)};
+ g.userData.roll=distance=>{m.userData.roll=distance/(kind==='bus'?.52:(kind==='pickup'||kind==='truck')?.466:.359)};
  return g
 }
 export function parkCars(scene,locations){
@@ -241,7 +386,7 @@ export function parkCars(scene,locations){
   if(!byCell.has(key))byCell.set(key,[]);byCell.get(key).push(item)
  }
  for(const list of byCell.values()){
-  const kind=list[0].x%3<1?'suv':'car';
+  const kind=list[0].x%5<1?'roxx':list[0].x%4<1?'thar':list[0].x%3<1?'suv':'car';
   const g=shell(kind,list[0].color);
   const bodyMesh=new T.InstancedMesh(g,shader,list.length);attach(bodyMesh);
   const shadowMesh=new T.InstancedMesh(shadow,contact,list.length);

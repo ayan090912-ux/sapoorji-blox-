@@ -3,14 +3,16 @@ import {distance,planner} from './navigation.js';
 import {nameBlock} from './layout.js';
 import {courts} from './pond.js';
 import {crossings,minor,island,outline,roads,buildings,footways,lake,landmarks,walk} from './layout.js';
+import {NEWTOWN_BOUNDS,NEWTOWN_HEROES,drawNewtownAtlas} from './newtown.js';
 
-export function atlas({player,remotes,toast,valid,pockets,guide}){
+export function atlas({player,remotes,toast,valid,pockets,guide,teleport,enter3D}){
  const $=id=>document.getElementById(id),panel=$('atlas'),big=$('bigmap'),mini=$('minimap'),goal=$('goal');
  let labels=[];
- let zoom=1,cx=680,cz=547,pin=null,drag=null,view,route=[],previous=null,filter='all';
+ let zoom=0.16,cx=-2800,cz=-150,pin=null,drag=null,view,route=[],previous=null,filter='all',openedOnce=false;
  const plan=planner(valid);
 
  const categoryOf=item=>{
+  if(item.isHero)return {key:'places',dot:'#63c5ff'};
   if(item.kind==='game'||['Ludo Club','Battle Arena','Hide & Seek Club','UNO Club'].includes(item.name))return {key:'games',dot:'#ffcc70'};
   if(item.gameName)return {key:'blocks',dot:['#e8d5c8','#7ab8d9','#e3a86b','#d98479','#ebe2be'][item.t]||'#d8d8d8'};
   if(item.kind==='shop'||item.kind==='smoking')return {key:'shops',dot:'#e3a86b'};
@@ -72,7 +74,10 @@ export function atlas({player,remotes,toast,valid,pockets,guide}){
    g.restore();
   }
 
-  // Township base terrain
+  // Stream New Town roads, Eco Park lakes, canals, Metro Line 6 & city blocks across entire AA-I/II/III
+  drawNewtownAtlas(g,x,z,k,isMini,(W/2)/k+240,(H/2)/k+240);
+
+  // Township base terrain (Shukhobrishti hyper-detail core)
   line(outline,2.5/k,isMini?'#50544f':'rgba(255,255,255,0.18)',isMini?'#747872':'#1a2521');
 
   // Park pockets
@@ -105,7 +110,7 @@ export function atlas({player,remotes,toast,valid,pockets,guide}){
   }
   // Calm steel-blue ponds (muted GTA 5 water tone on minimap)
   for(const [a,b] of lake){
-   g.beginPath();g.ellipse(a,b,27,12,0,0,Math.PI*2);
+   g.beginPath();g.ellipse(a,b,27,6.7,0,0,Math.PI*2);
    g.fillStyle=isMini?'#4c7491':'#24556b';g.fill();
    g.lineWidth=1;g.strokeStyle=isMini?'#3a5a72':'rgba(155,212,235,0.28)';g.stroke();
   }
@@ -115,10 +120,10 @@ export function atlas({player,remotes,toast,valid,pockets,guide}){
    g.beginPath();g.arc(p.x,p.z,p.r,0,Math.PI*2);
    g.fillStyle='rgba(235,214,180,0.45)';g.fill();
   }
-  g.beginPath();g.ellipse(711,596,10,7.5,0,0,Math.PI*2);g.fillStyle='#2c4936';g.fill();
-  line([[711,545],[711,577]],5,'#d99573');
-  line([[711,577],[711,617]],4.5,'#e8d8b7');
-  line([[711,617],[711,628]],5,'#d99573');
+  g.beginPath();g.ellipse(711,606.8,10,6.2,0,0,Math.PI*2);g.fillStyle='#2c4936';g.fill();
+  line([[711,545],[711,598.2]],5,'#d99573');
+  line([[711,598.2],[711,615.8]],4.5,'#e8d8b7');
+  line([[711,615.8],[711,628]],5,'#d99573');
 
   // Football pitch
   g.fillStyle='#284c35';g.fillRect(678,187,64,104);
@@ -193,8 +198,9 @@ export function atlas({player,remotes,toast,valid,pockets,guide}){
    g.textAlign='center';
    g.textBaseline='middle';
    for(const l of landmarks){
-    if(small&&zoom<3.5&&l.kind!=='game'&&l.id!==1&&l.id!==4&&pin?.name!==l.name)continue;
-    if((zoom<3.5&&l.kind!=='game'&&([0,5,10,11,12].includes(l.id)||l.id>=13))||(zoom<7&&l.kind==='ride'))continue;
+    if(small&&zoom<3.5&&!l.isHero&&l.kind!=='game'&&l.id!==1&&l.id!==4&&pin?.name!==l.name)continue;
+    if(!l.isHero&&((zoom<3.5&&l.kind!=='game'&&([0,5,10,11,12].includes(l.id)||l.id>=13))||(zoom<7&&l.kind==='ride')))continue;
+    if(l.isHero&&zoom<0.28&&pin?.name!==l.name&&!/Eco Park$|Biswa Bangla Gate|City Centre 2|Axis Mall|Technopolis|DLF IT Park|TCS Ecospace|Tata Medical|Aquatica|Uniworld City/i.test(l.name))continue;
     const isSel=pin&&pin.name===l.name;
     if(l.kind==='street'){
      if(zoom<5&&!isSel)continue;
@@ -203,11 +209,12 @@ export function atlas({player,remotes,toast,valid,pockets,guide}){
      g.fillStyle=isSel?'#ffbd88':'#c6d4de';g.fillText(l.name,0,0);g.restore();
      continue
     }
-    dot(l.x,l.z,isSel?6:4,isSel?'#ff6b57':categoryOf(l).key==='games'?'#ffcc70':'#ffffff','#101418');
+    dot(l.x,l.z,isSel?6:(l.isHero?5:4),isSel?'#ff6b57':l.isHero?'#63c5ff':categoryOf(l).key==='games'?'#ffcc70':'#ffffff','#101418');
     const tw=g.measureText(l.name).width;
     const px=fs*.68,py=fs*.42,ly=l.z+(l.kind==='game'?1.22:-1.22)*fs;
     const rw=tw+px*2,rh=fs+py*1.3;
-    if(l.kind!=='game'&&!isSel&&labels.some(q=>Math.abs(q.l.x-l.x)<(q.rw+rw)/2&&Math.abs(q.ly-ly)<(q.rh+rh)/2))continue;
+    if(l.kind!=='game'&&!l.isHero&&!isSel&&labels.some(q=>Math.abs(q.l.x-l.x)<(q.rw+rw)/2&&Math.abs(q.ly-ly)<(q.rh+rh)/2))continue;
+    if(l.isHero&&!isSel&&labels.some(q=>Math.abs(q.l.x-l.x)<(q.rw+rw)/2&&Math.abs(q.ly-ly)<(q.rh+rh)/2))continue;
     labels.push({l,ly,rw,rh});
     g.fillStyle=isSel?'rgba(255,255,255,0.96)':'rgba(18,22,26,0.82)';
     g.strokeStyle=isSel?'rgba(255,255,255,1)':'rgba(255,255,255,0.16)';
@@ -265,14 +272,15 @@ export function atlas({player,remotes,toast,valid,pockets,guide}){
   pin=null;route=[];previous=null;guide([]);goal.textContent='';$('pickHere').hidden=true;$('addressDetail').textContent='';
   $('dest').textContent='Select a place';
   if($('destDist'))$('destDist').textContent='';
-  $('travel').disabled=true;$('rename').hidden=true;
+  $('travel').disabled=true;if($('teleport'))$('teleport').disabled=true;$('rename').hidden=true;
   list();
  }
  goal.onclick=clear;
 
  function select(p){
-  clear();pin=p;$('dest').textContent=p.name;$('travel').disabled=false;
+  clear();pin=p;$('dest').textContent=p.name;$('travel').disabled=false;if($('teleport'))$('teleport').disabled=false;
   $('pickHere').hidden=!p.building?.cluster;
+  if(p.isHero)$('addressDetail').textContent=p.description||'New Town landmark';
   if(p.kind==='game')$('addressDetail').textContent=p.garden+' · Play at the arch';
   if(p.kind==='street')$('addressDetail').textContent='Approximate map label · Game directions only';
   if(p.kind==='shop')$('addressDetail').textContent='Fictional shop · Game location';
@@ -284,19 +292,24 @@ export function atlas({player,remotes,toast,valid,pockets,guide}){
   list();render();
  }
 
- function open(){panel.hidden=false;list();render()}
+ function open(){
+  if(!openedOnce){openedOnce=true;zoom=0.16;cx=-2800;cz=-150;}
+  panel.hidden=false;list();render();
+ }
  $('mapBtn').onclick=open;mini.parentElement.onclick=open;$('mapX').onclick=()=>panel.hidden=true;
  $('zoomIn').onclick=()=>{zoom=Math.min(12,zoom*1.6);render()};
- $('zoomOut').onclick=()=>{zoom=Math.max(1,zoom/1.6);if(zoom<=1.05){zoom=1;cx=680;cz=547}render()};
- $('locate').onclick=()=>{zoom=5.5;cx=player.root.position.x;cz=player.root.position.z;render()};
+ $('zoomOut').onclick=()=>{zoom=Math.max(.11,zoom/1.6);if(zoom<=.15){zoom=.14;cx=-2800;cz=-200}render()};
+ if($('map3dBtn'))$('map3dBtn').onclick=()=>{panel.hidden=true;enter3D?.({x:cx,z:cz})};
+ if($('cityView'))$('cityView').onclick=()=>{zoom=0.16;cx=-2800;cz=-150;render()};
+ $('locate').onclick=()=>{zoom=4.2;cx=player.root.position.x;cz=player.root.position.z;render()};
  $('travel').onclick=()=>{if(pin){panel.hidden=true;previous=null;toast('Route set · '+pin.name)}};
+ if($('teleport'))$('teleport').onclick=()=>{if(pin&&teleport){panel.hidden=true;teleport(pin);toast('Arrived at '+pin.name)}};
  $('walk').onclick=()=>{clear();render()};
 
  big.addEventListener('wheel',e=>{
   e.preventDefault();
   const factor=e.deltaY<0?1.22:1/1.22;
-  zoom=Math.max(1,Math.min(12,zoom*factor));
-  if(zoom<=1.02){zoom=1;cx=680;cz=547}
+  zoom=Math.max(.12,Math.min(12,zoom*factor));
   render();
  },{passive:false});
 
@@ -330,7 +343,7 @@ export function atlas({player,remotes,toast,valid,pockets,guide}){
   const q=(full?.b.gameName||$('lookup').value).trim().toLowerCase().replace(/block|[ –\/-]/g,'').replace(/^([a-z])0+(?=\d)/,'$1');
   const places=$('places');places.replaceChildren();
   const pos=player.root.position;
-  const all=[...landmarks.slice(13),...landmarks.slice(0,13),...buildings];
+  const all=[...landmarks.filter(l=>l.isHero),...landmarks.slice(13).filter(l=>!l.isHero),...landmarks.slice(0,13),...buildings];
   let count=0;
   const priority=l=>l.gameName?.toLowerCase().replace('-','')===q?0:l.cluster?1:2;
   if(q)all.sort((a,b)=>priority(a)-priority(b)||(a.number||0)-(b.number||0));
@@ -345,7 +358,7 @@ export function atlas({player,remotes,toast,valid,pockets,guide}){
    const dist=Math.round(distance(pos,l));
    b.innerHTML='<span class="wp-dot" style="--dc:'+cat.dot+'"></span><span class="wp-name"></span><span class="wp-dist">'+dist+' u</span>';
    b.querySelector('.wp-name').textContent=l.cluster?l.name+' · '+(l.name!==l.gameName?'Local sign':l.family):l.name;
-   b.onclick=()=>{cx=l.x;cz=l.z;zoom=l.gameName?8:l.kind==='street'?6:4.5;l.gameName?building(l):select(l)};
+   b.onclick=()=>{cx=l.x;cz=l.z;zoom=l.gameName?8:l.isHero?1.2:l.kind==='street'?6:4.5;l.gameName?building(l):select(l)};
    places.appendChild(b);
    count++;
    if(!q&&filter!=='blocks'&&places.children.length>=48)break;
@@ -363,7 +376,7 @@ export function atlas({player,remotes,toast,valid,pockets,guide}){
  $('lookup').oninput=list;list();
 
  big.onpointerdown=e=>{big.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,cx,cz]};
- big.onpointermove=e=>{if(!drag)return;let ratio=Math.max(big.width/big.clientWidth,big.height/big.clientHeight)/view.k;cx=Math.max(0,Math.min(1360,drag[2]-(e.clientX-drag[0])*ratio));cz=Math.max(0,Math.min(1100,drag[3]-(e.clientY-drag[1])*ratio));render()};
+ big.onpointermove=e=>{if(!drag)return;let ratio=Math.max(big.width/big.clientWidth,big.height/big.clientHeight)/view.k;cx=Math.max(NEWTOWN_BOUNDS.minX,Math.min(NEWTOWN_BOUNDS.maxX,drag[2]-(e.clientX-drag[0])*ratio));cz=Math.max(NEWTOWN_BOUNDS.minZ,Math.min(NEWTOWN_BOUNDS.maxZ,drag[3]-(e.clientY-drag[1])*ratio));render()};
  big.onpointercancel=()=>drag=null;
  big.onpointerup=e=>{
   if(!drag)return;let [a,b]=drag;drag=null;
@@ -374,10 +387,10 @@ export function atlas({player,remotes,toast,valid,pockets,guide}){
   const tower=buildings.find(b=>Math.abs((x-b.x)*Math.cos(b.a)+(z-b.z)*Math.sin(b.a))<b.w/2&&Math.abs((z-b.z)*Math.cos(b.a)-(x-b.x)*Math.sin(b.a))<b.d/2);
   if(tower)return building(tower);
   let best=landmarks.slice().sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0];
-  if(Math.hypot(best.x-x,best.z-z)>10)best=null;
+  if(Math.hypot(best.x-x,best.z-z)>Math.max(12,18/view.k))best=null;
   if(best)return select(best);
-  for(let i=0;i<35;i+=2)for(let j=0;j<16;j++){let X=x+i*Math.sin(j*.393),Z=z+i*Math.cos(j*.393);if(valid(X,Z))return select({x:X,z:Z,name:'Custom pin'})}
-  toast('Pick a spot inside the township');
+  for(let i=0;i<35;i+=2)for(let j=0;j<16;j++){let X=x+i*Math.sin(j*.393),Z=z+i*Math.cos(j*.393);if(valid(X,Z))return select({x:X,z:Z,name:'New Town Pin'})}
+  toast('Pick an open road or plaza in New Town');
  };
  render.route=b=>{cx=b.x;cz=b.z;zoom=6;building(b)};
  render.guideTo=p=>{

@@ -10,10 +10,13 @@ export const VEHICLE_SPECS = {
   auto:           { label: 'Auto Rickshaw',  speed: 22, radius: 1.05, halfW: 0.86, halfL: 1.48, mass: 480,  restitution: 0.26, camDist: 10.5, dismount: 2.3, motor: true,  enclosed: true,  cycle: false },
   hatchback:      { label: 'Hatchback',      speed: 31, radius: 1.18, halfW: 1.02, halfL: 2.02, mass: 1080, restitution: 0.24, camDist: 12.2, dismount: 2.6, motor: true,  enclosed: true,  cycle: false },
   car:            { label: 'GT Coupé',       speed: 33, radius: 1.24, halfW: 1.06, halfL: 2.26, mass: 1420, restitution: 0.26, camDist: 13.0, dismount: 2.7, motor: true,  enclosed: true,  cycle: false },
+  thar:           { label: 'Mahindra Thar',  speed: 31, radius: 1.32, halfW: 1.08, halfL: 2.18, mass: 1920, restitution: 0.24, camDist: 13.8, dismount: 2.8, motor: true,  enclosed: true,  cycle: false },
+  roxx:           { label: 'Thar Roxx 5D',   speed: 32, radius: 1.36, halfW: 1.12, halfL: 2.48, mass: 2150, restitution: 0.22, camDist: 14.6, dismount: 2.9, motor: true,  enclosed: true,  cycle: false },
   suv:            { label: 'SUV',            speed: 30, radius: 1.32, halfW: 1.12, halfL: 2.36, mass: 2050, restitution: 0.22, camDist: 14.2, dismount: 2.9, motor: true,  enclosed: true,  cycle: false },
   van:            { label: 'Cargo Van',      speed: 26, radius: 1.34, halfW: 1.12, halfL: 2.44, mass: 2450, restitution: 0.20, camDist: 14.8, dismount: 3.0, motor: true,  enclosed: true,  cycle: false },
   pickup:         { label: 'Pickup Truck',   speed: 28, radius: 1.38, halfW: 1.16, halfL: 2.60, mass: 2650, restitution: 0.20, camDist: 15.2, dismount: 3.1, motor: true,  enclosed: true,  cycle: false },
   truck:          { label: 'Cargo Truck',    speed: 23, radius: 1.56, halfW: 1.24, halfL: 2.96, mass: 6800, restitution: 0.16, camDist: 18.0, dismount: 3.5, motor: true,  enclosed: true,  cycle: false },
+  bus:            { label: 'Kolkata Bus',    speed: 24, radius: 1.72, halfW: 1.24, halfL: 3.85, mass: 9600, restitution: 0.14, camDist: 20.5, dismount: 3.7, motor: true,  enclosed: true,  cycle: false },
 };
 
 export const PERSON_MASS = 72;

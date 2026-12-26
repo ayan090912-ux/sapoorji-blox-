@@ -1,7 +1,8 @@
 import * as T from 'three';
+import {newtownTrafficSegments,NEWTOWN_BOUNDS} from './newtown.js';
 import {makeAvatar,skinTones} from './avatar.js';
 import {station,north,south} from './pond.js';
-import {rides,roads,minor,island,crossings} from './layout.js';
+import {rides,roads,minor,island,crossings,roadHalfWidth,laneHalfWidth} from './layout.js';
 import {isTwoWheeler,isCycleKind,specOf} from './vehicles.js';
 import {testCircleCircle,testOBBOBB,resolveImpulse} from './physics.js';
 const cube=new T.BoxGeometry(),drum=new T.CylinderGeometry(.5,.5,1,12);
@@ -14,7 +15,7 @@ import {twoWheeler} from './transport.js';
 import {motor} from './motor.js';
 function model(scene,kind,color,software,hero){
  if(!software&&isTwoWheeler(kind))return twoWheeler(scene,kind,color);
- if(!software&&['car','suv','van','auto','pickup','truck','hatchback'].includes(kind))return motor(scene,kind,color,hero);
+ if(!software&&['car','suv','thar','roxx','van','auto','pickup','truck','hatchback','bus'].includes(kind))return motor(scene,kind,color,hero);
  return vehicle(scene,kind,color)
 }
 function vehicle(scene,kind,color){
@@ -136,7 +137,7 @@ function vehicle(scene,kind,color){
    B(red,k*.74,1.02,-2.0,.46,.26,.1);
   }
  }else{
-  const auto=kind==='auto',van=kind==='van',suv=kind==='suv';
+  const auto=kind==='auto',van=kind==='van',suv=kind==='suv'||kind==='thar'||kind==='roxx';
   B(color,0,.87,0,2.56,1.06,4.99);
   B(glass,0,1.84,-.24,2.31,.97,van?4.3:3.18);
   B(auto?'#ecc54c':color,0,2.36,-.24,2.37,.17,van?4.45:3.28);
@@ -159,19 +160,20 @@ function vehicle(scene,kind,color){
  return g
 }
 // Riding uses the same camera-relative joystick as walking. Keep motor traffic on paving.
-const drives=[...roads.slice(1),...minor].flatMap((road,j)=>road.slice(1).map(([X,Z],i)=>{
- const [x,z]=road[i],dx=X-x,dz=Z-z;
- return {x,z,dx,dz,len2:dx*dx+dz*dz,lane:j>=roads.length-1};
-}));
+const drives=[
+ ...roads.slice(1).flatMap((road,ri)=>road.slice(1).map(([X,Z],i)=>{const [x,z]=road[i],dx=X-x,dz=Z-z;return {x,z,dx,dz,len2:dx*dx+dz*dz,hw:roadHalfWidth(ri+1)}})),
+ ...minor.flatMap((road,j)=>road.slice(1).map(([X,Z],i)=>{const [x,z]=road[i],dx=X-x,dz=Z-z;return {x,z,dx,dz,len2:dx*dx+dz*dz,hw:laneHalfWidth(j)}})),
+];
 export function onStreet(x,z,car=false){
  if(x>94&&x<1323&&Math.abs(z-420)>(car?5:4)&&Math.abs(z-420)<(car?19:20))return true;
  const ring=Math.hypot(x-island.x,z-island.z);
  if(ring<10)return ring>(car?5.6:4.8)&&ring<(car?8.6:9.3);
  if(Math.abs(z-420)<16&&crossings.some(k=>Math.abs(x-k)<(car?2.9:4)))return true;
- for(const {x:u,z:v,dx,dz,len2,lane} of drives){
-  if(Math.abs(x-u-dx*.5)>Math.abs(dx)*.5+5||Math.abs(z-v-dz*.5)>Math.abs(dz)*.5+5)continue;
+ for(const {x:u,z:v,dx,dz,len2,hw} of drives){
+  const r=Math.max(1.2,hw-(car?0.75:0));
+  if(Math.abs(x-u-dx*.5)>Math.abs(dx)*.5+r+1||Math.abs(z-v-dz*.5)>Math.abs(dz)*.5+r+1)continue;
   const t=Math.max(0,Math.min(1,((x-u)*dx+(z-v)*dz)/len2));
-  if((u+t*dx-x)**2+(v+t*dz-z)**2<(lane?(car?1.65:3.5):(car?8.5:19)))return true
+  if((u+t*dx-x)**2+(v+t*dz-z)**2<r*r)return true
  }
  return false
 }
@@ -180,8 +182,8 @@ export function life(scene,world,coarse){
  const fleetColors=['#2a8f88','#c54835','#fcce6b','#f79638','#4775af','#34495e','#c0392b','#f3f4f6','#27ae60','#e67e22','#1d6f5c','#d93025','#2c3e50','#8e44ad','#2980b9','#e89e2e'];
  const fleet=rides.map((v,i)=>{
   const sp=specOf(v.ride);
-  const root=create(v.ride,v.ride==='car'?'#9c2833':fleetColors[i%fleetColors.length],true);
-  const ang=!isTwoWheeler(v.ride)?-Math.PI/2:0;
+  const root=create(v.ride,v.color||(v.ride==='car'?'#9c2833':fleetColors[i%fleetColors.length]),true);
+  const ang=v.angle!==undefined?v.angle:(!isTwoWheeler(v.ride)?-Math.PI/2:0);
   root.position.set(v.x,.11,v.z);root.rotation.y=ang;
   const point={
    ...v,root,type:'ride',
@@ -202,10 +204,12 @@ export function life(scene,world,coarse){
   return a
  });
  const cyclists=[create('cycle','#2c635d'),create('cycle','#e38f37')];
- const trafficTypes=['auto','suv','car','van','pickup','truck','hatchback','sportbike','scooter'];
+ const trafficTypes=['auto','thar','roxx','suv','car','van','pickup','truck','bus','hatchback','sportbike','scooter'];
  const trafficColors=['#236650','#9baebb','#d34c37','#e9e1d6','#3b6e8c','#d8dde2','#2c786c','#c0392b','#d3a33a'];
  const traffic=Array.from({length:36},(_,i)=>{
-  const kind=trafficTypes[i%trafficTypes.length],color=trafficColors[i%trafficColors.length],sp=specOf(kind),dir=i%2?-1:1;
+  const kind=trafficTypes[i%trafficTypes.length];
+  const color=kind==='bus'?(i%2?'#2476b5':'#f2f5f8'):trafficColors[i%trafficColors.length];
+  const sp=specOf(kind),dir=i%2?-1:1;
   return {
    kind,color,g:create(kind,color),
    speed:8,x:99+i*33.6,z:i%2?431:409,laneZ:i%2?431:409,dir,
@@ -213,6 +217,15 @@ export function life(scene,world,coarse){
    mass:sp.mass,halfW:sp.halfW,halfL:sp.halfL,restitution:sp.restitution,friction:.36,
    vx:dir*8,vz:0,angVel:0,hitYaw:0,hitTimer:0,
   };
+ });
+ // 14 live ambient city traffic cars/buses/autos streamed dynamically along nearby New Town MAR & AA-I/II/III arteries
+ const cityTraffic=coarse?[]:Array.from({length:14},(_,i)=>{
+  const kind=trafficTypes[(i*3)%trafficTypes.length];
+  const color=kind==='bus'?(i%2?'#2476b5':'#f2f5f8'):trafficColors[(i*5)%trafficColors.length];
+  const sp=specOf(kind);
+  const g=create(kind,color);
+  g.visible=false;
+  return {kind,color,g,seg:null,f:0,dir:i%2?1:-1,x:0,z:0,angle:0,speed:10+i%5,mass:sp.mass,halfW:sp.halfW,halfL:sp.halfL,restitution:sp.restitution,friction:.36,vx:0,vz:0};
  });
  const flock=Array.from({length:7},(_,i)=>{
   let bird=new T.Group();scene.add(bird);
@@ -237,7 +250,7 @@ export function life(scene,world,coarse){
    // Integrate parked-vehicle sliding & yaw recoil after a collision
    if(Math.hypot(f.vx,f.vz)>.04||Math.abs(f.angVel)>.01){
     const nx=f.x+f.vx*dt,nz=f.z+f.vz*dt;
-    if(nx>40&&nx<1325&&nz>35&&nz<1055){f.x=nx;f.z=nz;}
+    if(nx>NEWTOWN_BOUNDS.minX+20&&nx<NEWTOWN_BOUNDS.maxX-20&&nz>NEWTOWN_BOUNDS.minZ+20&&nz<NEWTOWN_BOUNDS.maxZ-20){f.x=nx;f.z=nz;}
     else{f.vx*=-.3;f.vz*=-.3;}
     f.angle=(f.angle??m.rotation.y)+f.angVel*dt;
     const damp=Math.exp(-5.8*dt);
@@ -371,6 +384,33 @@ export function life(scene,world,coarse){
    const g=flock[i],a=t*.13+i*.085;
    g.visible=daylight;g.position.set(710+Math.cos(a)*(48+2*i),10+1.3*Math.sin(t+i)+i*.83,598+Math.sin(a)*18);
    g.rotation.y=-a;g.children.forEach((m,j)=>m.rotation.z=(j?1:-1)*(.14+.38*Math.sin(t*5+i)))
+  }
+  // Ambient New Town city road traffic outside Shukhobrishti core
+  if(cityTraffic.length){
+   const outside=p.x<20||p.x>1365||p.z<24||p.z>1060;
+   if(!outside){for(const v of cityTraffic)v.g.visible=false}
+   else{
+    const segs=newtownTrafficSegments(p.x,p.z,460);
+    for(let i=0;i<cityTraffic.length;i++){
+     const v=cityTraffic[i];
+     if(!segs.length){v.g.visible=false;continue}
+     if(!v.seg||Math.hypot(v.x-p.x,v.z-p.z)>540){
+      v.seg=segs[(i*7+Math.floor(t))%segs.length];v.f=(i*0.19)%1;
+     }
+     const s=v.seg,len=Math.hypot(s.bx-s.ax,s.bz-s.az)||1;
+     const ux=(s.bx-s.ax)/len,uz=(s.bz-s.az)/len;
+     const laneOff=(s.hw*.42)*v.dir;
+     v.f+=(v.dir*v.speed*dt)/len;
+     if(v.f>1||v.f<0){v.seg=segs[(i*13+Math.floor(t*3))%segs.length];v.f=v.dir>0?0:1}
+     const sf=v.seg,slen=Math.hypot(sf.bx-sf.ax,sf.bz-sf.az)||1;
+     const sx=(sf.bx-sf.ax)/slen,sz=(sf.bz-sf.az)/slen;
+     v.x=sf.ax+(sf.bx-sf.ax)*v.f+(-sz)*laneOff;
+     v.z=sf.az+(sf.bz-sf.az)*v.f+(sx)*laneOff;
+     v.angle=Math.atan2(sx*v.dir,sz*v.dir);
+     v.g.visible=Math.hypot(v.x-p.x,v.z-p.z)<240;
+     if(v.g.visible){v.g.position.set(v.x,.09,v.z);v.g.rotation.y=v.angle;v.g.userData.roll?.(t*v.speed)}
+    }
+   }
   }
  }
  // Convert ANY moving traffic vehicle into a drivable ride on the spot (respawning a replacement far away!)

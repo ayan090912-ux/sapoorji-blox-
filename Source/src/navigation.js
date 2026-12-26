@@ -1,4 +1,5 @@
 import {minor,footways,roads,walk} from './layout.js';
+import {planNewtownRoute} from './newtown.js';
 // A* at 1.5 plan units. Closed-set and cost arrays live for one trip. Prefer
 // paved walking routes to open lawns; no snapping the player onto the grid.
 const stride=1.5,W=900,N=720*W;
@@ -16,7 +17,7 @@ export function planner(valid){
  }
  const allowed=i=>{if(!open[i]){const p=point(i);open[i]=valid(p.x,p.z)?1:-1}return open[i]>0};
  function line(a,b){
-  const n=Math.ceil(distance(a,b)/.41);
+  const n=Math.ceil(distance(a,b)/.25);
   for(let i=1;i<=n;i++)if(!valid(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n))return false;
   return true
  }
@@ -29,6 +30,8 @@ export function planner(valid){
   return best
  }
  return function route(start,end){
+  const inShukho=p=>p.x>=15&&p.x<=1340&&p.z>=15&&p.z<=1065;
+  if(!inShukho(start)||!inShukho(end))return planNewtownRoute(start,end);
   const a=closest(start),b=closest(end);
   if(!a||!b)return [];
   const g=new Float32Array(N).fill(Infinity),parent=new Int32Array(N),visited=new Uint8Array(N),heap=[];

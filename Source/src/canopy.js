@@ -60,7 +60,7 @@ function leaves(scene,low){
  };
  return m
 }
-export function canopy(scene,trees,mobile,borders){
+export function canopy(scene,trees,mobile,borders,extraTrees=null,extraBorders=null){
  if(typeof document==='undefined')return ()=>{};
  function pool(name,g,m,n){
   const o=new T.InstancedMesh(g,m,n);o.name=name;o.count=0;o.castShadow=true;o.receiveShadow=true;
@@ -105,9 +105,10 @@ export function canopy(scene,trees,mobile,borders){
   v.subVectors(b,a);const L=v.length();dummy.position.lerpVectors(a,b,.5);dummy.scale.set(w,L+.037,w);
   dummy.quaternion.setFromUnitVectors(up,v.normalize());place(branch)
  }
- function foliage(x,z){
-  const sorted=[];
-  for(const b of borders){b.r=(b.x-x)**2+(b.z-z)**2;if(b.r<(mobile?44:73)**2)sorted.push(b)}
+ function foliage(x,z,eBorders){
+  const sorted=[],maxR=(mobile?44:73)**2;
+  for(const b of borders){b.r=(b.x-x)**2+(b.z-z)**2;if(b.r<maxR)sorted.push(b)}
+  if(eBorders)for(const b of eBorders){b.r=(b.x-x)**2+(b.z-z)**2;if(b.r<maxR)sorted.push(b)}
   sorted.sort((a,b)=>a.r-b.r);
   for(const b of sorted){
    if(hedge.count>=hedge.instanceMatrix.count)break;
@@ -115,25 +116,47 @@ export function canopy(scene,trees,mobile,borders){
    const h=b.y*(.97+.11*Math.sin(b.x*1.61+b.z)),d=small?.255:.39;
    if(b.r<(mobile?13:22)**2){
     dummy.position.set(b.x,0,b.z);dummy.rotation.set(0,.061*Math.cos(b.x),0);dummy.scale.set(b.w*.92,h,d*2.34);
-    place(shoots,color.set(small?'#824932':'#879348'))
+    place(shoots,color.set(small?'#61342c':'#436830'))
    }
    for(let j=0;j<n;j++){
     const side=j%2?1:-1,top=j%4===3&&n>4;
     dummy.position.set(b.x+((j%4)*.24-.37+.1*r())*b.w,h*(top?1.05:.55+.11*r()),b.z+(top?.24*(r()-.5):side*(d-.042+r()*.095)));
     dummy.scale.set(b.w*(n<5?.96:.56+r()*.2),top?d*3.1:h*(1.31+.17*r()),.37);
     dummy.rotation.set(top?1.49:.08+r()*.14,r()*.76-.38+(side===1?0:Math.PI),.28*r()-.14,'YXZ');
-    const l=(.67+.51*r())*(top?1.2:1)*(b.tone||1);
-    place(hedge,small?color.setRGB(1.17*l,.32*l,.37*l):color.setRGB(1.14*l,.92*l,.64*l))
+    const l=(.62+.38*r())*(top?1.08:1)*(b.tone||1);
+    place(hedge,small?color.setRGB(.64*l,.28*l,.24*l):color.setRGB(.56*l,.82*l,.44*l))
    }
   }
  }
  function tree(p){
   const {x,z,tone,kind}=p,r=random(Math.floor(x*137.134+z*112.17+tone*9851));
-  const S=p.s,theta=r()*tau,s=S*(.82+.31*r()),wide=kind===0?.78:kind===1?1.28:1;
-  const radius=S*wide*(1.91+.79*r()),height=s*(kind===1?4.55:kind===0?6.6:5.24),tilt=s*(.17+.47*r());
+  const S=p.s,theta=r()*tau,s=S*(.82+.31*r());
+  const close=p.r<(mobile?24:40)**2,mid=p.r<(mobile?51:78)**2;
+  // Kind 3: Iconic Shukhobrishti Royal Palm along boulevards, Pond & Roundabout
+  if(kind===3){
+   const h=s*(6.2+1.2*r()),girth=S*(.14+.04*r());
+   const lean=s*(.24+.25*r()),top=new T.Vector3(x+Math.cos(theta)*lean,h,z+Math.sin(theta)*lean);
+   const midP=new T.Vector3(x+Math.cos(theta)*lean*.35,h*.55,z+Math.sin(theta)*lean*.35);
+   limb(new T.Vector3(x,0,z),midP,girth*1.25);
+   limb(midP,top,girth*.82);
+   const fronds=close?10:6;
+   for(let k=0;k<fronds;k++){
+    const a=theta+k*(tau/fronds)+r()*.22,len=s*(2.2+0.7*r());
+    for(let seg=0;seg<(close?2:1);seg++){
+     const rad=len*(0.45+seg*0.52),drop=(seg?-.28:.32)*s;
+     dummy.position.set(top.x+Math.cos(a)*rad,top.y+drop,top.z+Math.sin(a)*rad);
+     dummy.rotation.set(seg?.58:.14,-a+.25,0,'YXZ');
+     dummy.scale.set(s*(seg?1.15:1.55),s*.55,s*1.85);
+     const shade=.72+0.25*r();
+     place(canopy,color.setRGB((k%2?.28:.38)*shade,(k%2?.76:.88)*shade,.26*shade));
+    }
+   }
+   return;
+  }
+  const wide=kind===0?.78:kind===1?1.28:kind===4?1.35:1;
+  const radius=S*wide*(1.91+.79*r()),height=s*(kind===1?4.55:kind===0?6.6:kind===4?4.7:5.24),tilt=s*(.17+.47*r());
   const base=new T.Vector3(x,0,z),collar=new T.Vector3(x+.06*Math.sin(theta),.36*s,z+.05*Math.cos(theta));
   const fork=new T.Vector3(x+Math.sin(theta)*tilt,Math.min(height*.49,(1.44+.89*r())*s),z+Math.cos(theta)*tilt);
-  const close=p.r<(mobile?24:40)**2,mid=p.r<(mobile?51:78)**2;
   const girth=S*(.122+.057*r());
   if(close){
    limb(base,collar,girth*1.61);
@@ -144,6 +167,7 @@ export function canopy(scene,trees,mobile,borders){
   }
   limb(close?collar:base,fork,girth);
   const n=kind===0?7:9;
+  const flame=kind===4,golden=tone>=0.52;
   for(let k=0;k<n;k++){
    const a=theta+k*2.4+.69*r(),f=k/(n-1),L=(1.01-f*.67)*(.64+r()*.42)*radius;
    const tip=new T.Vector3(fork.x+Math.cos(a)*L,fork.y+(height-fork.y)*(.35+.65*f)+.61*s*r(),fork.z+Math.sin(a)*L);
@@ -162,8 +186,14 @@ export function canopy(scene,trees,mobile,borders){
     const m=radius*(close?.88:mid?1.12:1.32)*sz;
     dummy.position.set(tip.x+R*Math.cos(dir),tip.y+(rise-.46)*s*1.47,tip.z+R*Math.sin(dir));
     dummy.rotation.set(.46*Math.sin(dir)+.22,az,.76*Math.cos(dir),'YXZ');dummy.scale.set(m,m*(kind===0?1.18:.95),m);
-    const tint=(.46+.62*f+.34*br)*(.73+tone*.49);
-    place(canopy,color.setRGB((.62+tone*.36+(kind===1?.26:0))*tint,tint,(.55+.52*rise+(kind===0?.33:0))*tint))
+    if(flame&&(j%3!==2||rise>0.35)){
+     const v=.75+.38*br;
+     // Kind 4: Krishnachura flame scarlet-orange & Radhachura golden-yellow canopy blossoms
+     place(canopy,golden?color.setRGB(1.18*v,.82*v,.16*v):color.setRGB(1.22*v,.34*v,.14*v));
+    }else{
+     const tint=(.46+.62*f+.34*br)*(.73+tone*.49);
+     place(canopy,color.setRGB((.62+tone*.36+(kind===1?.26:0))*tint,tint,(.55+.52*rise+(kind===0?.33:0))*tint));
+    }
    }
   }
  }
@@ -171,11 +201,13 @@ export function canopy(scene,trees,mobile,borders){
  return ({x,z})=>{
   if((x-X)**2+(z-Z)**2<9)return;
   X=x;Z=z;canopy.count=branch.count=hedge.count=shoots.count=0;
-  const near=[];
-  for(const p of trees){p.r=(x-p.x)**2+(z-p.z)**2;if(p.r<(mobile?73:106)**2)near.push(p)}
+  const near=[],maxR=(mobile?73:106)**2,rad=mobile?73:106;
+  for(const p of trees){p.r=(x-p.x)**2+(z-p.z)**2;if(p.r<maxR)near.push(p)}
+  const ntT=extraTrees?extraTrees(x,z,rad):null;
+  if(ntT)for(const p of ntT){p.r=(x-p.x)**2+(z-p.z)**2;if(p.r<maxR)near.push(p)}
   near.sort((a,b)=>a.r-b.r);
   for(const p of near)tree(p);
-  foliage(x,z);
+  foliage(x,z,extraBorders?extraBorders(x,z,mobile?44:73):null);
   for(const m of [canopy,branch,hedge,shoots]){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}
  }
 }

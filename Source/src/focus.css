@@ -204,6 +204,7 @@ button{touch-action:manipulation}
 #atlas .map-controls button svg{width:17px;height:17px;stroke-width:1.9}
 #atlas .map-controls button:hover{background:rgba(255,255,255,.2)}
 #atlas .map-controls button:active{transform:scale(.93)}
+#cityView,#map3dBtn{font-size:11px;font-weight:700;letter-spacing:.03em}
 #atlas .legend{
  position:absolute;left:12px;bottom:12px;
  display:flex;align-items:center;gap:12px;
@@ -312,9 +313,9 @@ button{touch-action:manipulation}
  font-size:12px;font-weight:600;color:rgba(255,255,255,.72);
  font-variant-numeric:tabular-nums;flex:none;
 }
-.dest-btns{display:grid;grid-template-columns:auto 1fr;gap:8px}
+.dest-btns{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px}
 .dest-btns button{
- border-radius:999px;height:40px;padding:0 18px;
+ border-radius:999px;height:40px;padding:0 16px;
  font-size:13.5px;font-weight:600;letter-spacing:-.01em;
 }
 #walk{
@@ -326,6 +327,11 @@ button{touch-action:manipulation}
  box-shadow:0 4px 16px rgba(0,0,0,.24);
 }
 #travel:not(:disabled):hover{background:#f2f4f7}
+#teleport:not(:disabled){
+ background:#3b82f6;color:#fff;border-color:transparent;
+ box-shadow:0 4px 16px rgba(59,130,246,.32);
+}
+#teleport:not(:disabled):hover{background:#2563eb}
 #atlas #rename{display:flex;gap:6px}
 #atlas #rename[hidden]{display:none}
 #atlas #rename input{

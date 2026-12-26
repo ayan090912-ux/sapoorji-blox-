@@ -71,6 +71,7 @@ function material(scene,name){
  return m
 }
 
+export {unpack as vergeGeometry,material as vergeMaterial,outlineTree};
 export function streetDetails(scene,trees,lights,mobile){
  const dummy=new T.Object3D(),tint=new T.Color();
  const treeMat=material(scene,'VergeTree');

@@ -1,10 +1,16 @@
 import {apartment} from './flats.js';
 // Original, walkable game plans. See INTERIORS-AND-TERRACES.md for scope.
 export const high=b=>b.t===1||b.t===2;
-export const nameOf=(b,floor,unit)=>b.cluster?String(floor*100+unit).padStart(4,'0'):
- (b.t===3?['Club room','Reading room']:['Shop','Studio'])[unit-1];
+export const nameOf=(b,floor,unit)=>{
+ if(b.cluster)return String(floor*100+unit).padStart(4,'0');
+ if(b.ntKind==='mall')return ['Fashion & Lifestyle','Food Court Plaza','Hypermarket Store','Cinema Multiplex'][unit-1]||'Mall Wing';
+ if(b.ntKind==='office')return ['Corporate Atrium','Boardroom Suite','IT Tech Workspace','Sky Lounge'][unit-1]||'Executive Floor';
+ if(b.ntKind==='civic')return ['Exhibition Gallery','Civic Auditorium','Consultation Hall','Visitor Lounge'][unit-1]||'Public Wing';
+ if(b.ntKind==='transit')return ['Ticket Concourse','Viewing Deck / Platform'][unit-1]||'Station Deck';
+ return (b.t===3?['Club room','Reading room']:['Shop','Studio'])[unit-1];
+};
 export const heightOf=b=>3.85+2.75*b.floors+.14;
-export const access=b=>high(b)?['Stairs A','Stairs B','Lift A','Lift B']:['Stairs'];
+export const access=b=>(high(b)||b.floors>=5)?['Stairs A','Stairs B','Lift A','Lift B']:['Stairs'];
 export const gardenLevel=b=>high(b)?7:0;
 export function roofPlan(b){
  const w=b.w,d=b.d;
@@ -15,9 +21,10 @@ export function roofPlan(b){
 }
 export function plan(b,floor,unit=0){
  const roof=floor===b.floors+1,publicRoom=!b.cluster;
- const bhk=publicRoom?0:b.bhk,n=publicRoom?2:b.perFloor;
+ const bhk=publicRoom?0:b.bhk,n=publicRoom?(b.ntKind==='mall'||b.ntKind==='office'||b.ntKind==='civic'?4:2):b.perFloor;
+ const hasTwinAccess=high(b)||b.floors>=5;
  const [w,d]=roof?[b.w,b.d]:unit?[[12,9.6],[9.6,10.3],[12.4,10.4],[15.4,11.4]][bhk]:
-  [publicRoom?14:high(b)?18:13,high(b)?7.6:6.6];
+  [publicRoom?(n===4?20:14):high(b)?18:13,hasTwinAccess?7.6:6.6];
  const a=w/2,h=d/2,CEIL=3.45;
  const mirrored=!!unit&&!publicRoom&&!roof&&unit%2===0;
  const slab=[],solids=[],parts=[],targets=[],areas=[],doors=[];
@@ -92,7 +99,7 @@ export function plan(b,floor,unit=0){
     }
    }
    for(const side of [-1,1]){
-    if(side===1&&!high(b)){part(a-.11,1.5,0,.08,1.34,2.55,'#aacbd6','glass');continue}
+    if(side===1&&!hasTwinAccess){part(a-.11,1.5,0,.08,1.34,2.55,'#aacbd6','glass');continue}
     const i=side<0?0:1,off=high(b)?-1.46:0;
     const ang=side<0?-Math.PI/2:Math.PI/2;
     target('stairs',access(b)[i],side*(a-2.86),off,-ang,i);
@@ -104,10 +111,13 @@ export function plan(b,floor,unit=0){
     }
     part(side*(a-1.26),1.76,off-.79,2.61,.066,.066,'#665c4f','bar',false,side*.54);
     doors.push({x:side*(a-.12),z:off,angle:-ang,label:access(b)[i],y:2.15});
-    if(high(b)){
+    if(hasTwinAccess){
      target('lift',access(b)[i+2],side*(a-1.35),1.05,-ang,i);
+     part(side*(a-.10),1.34,1.05,.04,2.68,2.52,'#d6c3de');
      part(side*(a-.11),1.225,1.05,.175,2.45,2.15,'#373c39','paint',true);
      for(let k of [-1,1])part(side*(a-.213),1.137,1.05+.409*k,.075,2.274,.808,'#a0a59f','metal');
+     part(side*(a-.215),2.56,1.05,.05,.22,.46,'#191d22');
+     part(side*(a-.242),2.56,1.05,.02,.10,.26,'#ff9c38','light');
      part(side*(a-.267),1.25,2.02,.06,.28,.125,'#f0bc68');
      doors.push({x:side*(a-.251),z:1.05,angle:-ang,label:access(b)[i+2],y:2.42})
     }

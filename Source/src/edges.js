@@ -47,12 +47,12 @@ export function streetEdges(scene,lanes,borders,trees,lights,mobile){
  const lines=[];
  for(const [start,end,z,half,y] of lanes){
   const n=Math.ceil((end-start)/.91),step=(end-start)/n;
-  const entries=z===494?buildings.filter(b=>b.z===468||b.z===520):[];
+  const entries=z===485?buildings.filter(b=>b.z===468||b.z===520):[];
   for(const k of [-1,1])for(let j=0;j<n;j++){
    const x=start+step*(j+.5),Z=z+half*k;
-   if((z===494&&k===1||z===548&&k===-1)&&[426,865].some(t=>Math.abs(x-t)<3.25))continue;
-   if(z===494&&Math.abs(x-709)<3.7)continue;
-   if(z!==494&&atBuilding(x,Z,.13))continue;
+   if((z===485&&k===1||z===548&&k===-1)&&[426,865].some(t=>Math.abs(x-t)<3.25))continue;
+   if(z===485&&Math.abs(x-709)<3.7)continue;
+   if(z!==485&&atBuilding(x,Z,.13))continue;
    const crossing=entries.length?entries.some(b=>Math.sign(b.z-z)===k&&Math.abs(b.x-x)<2.33):atApproach(x,Z,.16);
    lines.push({x,z:Z,k,y,step,crossing})
   }
@@ -78,30 +78,18 @@ export function streetEdges(scene,lanes,borders,trees,lights,mobile){
    // Crisp alternating township kerb blocks (off-white / charcoal) for authentic street edges
    const kCol=kerbAlt[(Math.abs(Math.round(x/step))+Math.floor(age*2))%4];
    add(edge,x,y-.002,z,step-.012,crossing?.18:.98+.04*age,1.08,k===1?0:Math.PI,kCol);
-   if(crossing||dist(p)>(mobile?17:29)**2)continue;
-   const floor=Math.abs(z-494)<4?.071:-.013;
-   if(age<.63)add(cover,x,floor,z+k*(.6+age*.19),.59,.059+age*.093,.28,t,'#7b853e');
-   for(let j=0;j<Math.floor(hash(t*2)*6);j++){
-    const r=hash(j+t*4),a=hash(t+j+4);
-    const size=.063+.096*a;
-    add(litter,x+(r-.5)*step,y+.006,z-k*(.014+.86*r*r*r),size,size*.62,size*.49,a*6.28,r<.28?'#96774b':a<.35?'#a69a54':'#6e5438')
-   }
   }
   for(const p of near(trees,mobile?28:49)){
-   const h=Math.abs(p.z-494)<11?.073:Math.abs(p.z-420)<4?.09:.001;
+   const h=Math.abs(p.z-485)<11?.073:Math.abs(p.z-420)<4?.09:.001;
    contact(p.x,p.z,3.31*p.s,2.53*p.s,h);contact(p.x,p.z,.99*p.s,.93*p.s,h+.001)
   }
   for(const p of near(lights,mobile?20:45))if(p.kind==='road'){
-   const h=Math.abs(p.z-494)<11?.073:.042;
+   const h=Math.abs(p.z-485)<11?.073:.042;
    contact(p.x,p.z,1.38,1.34,h)
   }
   for(const b of near(borders,mobile?26:54)){
-   const h=Math.abs(b.z-494)<11?.073:Math.abs(b.z-342)<5.3?.23:Math.abs(b.z-420)<4?.09:.002;
+   const h=Math.abs(b.z-485)<11?.073:Math.abs(b.z-338)<5.3?.23:Math.abs(b.z-420)<4?.09:.002;
    contact(b.x,b.z,b.w*1.86,b.russet?1.39:2.04,h);
-   if(dist(b)<(mobile?14:21)**2){
-    const v=hash(b.x+b.z);
-    add(cover,b.x,h,b.z+Math.cos(v*12)*.45,1.27,.14+v*.176,.61,v*.45,'#617334')
-   }
   }
   for(const b of near(buildings,34)){
    const c=Math.cos(b.a),s=Math.sin(b.a);

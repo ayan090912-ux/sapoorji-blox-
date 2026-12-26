@@ -7,7 +7,7 @@ import {spawn} from '../src/layout.js';
 const {obstacles}=createWorld(new T.Scene(),false,false);
 const valid=(x,z)=>canMove(x,z,obstacles);
 const route=planner(valid);
-assert.equal(homes.length,782);
+assert.equal(homes.length,665);
 const {supported}=await import('../src/residences.js');
 assert.deepEqual(homes.filter(h=>!h.provisional).map(h=>h.gameName).sort(),supported.slice().sort());
 assert.equal(parseAddress('N/99/0301'),null);
@@ -15,7 +15,7 @@ assert.equal(parseAddress('H/658/0301'),null);
 assert.equal(parseAddress('D/256/0402').b.t,0);
 assert.equal(parseAddress('M/86/1406').b.t,1);
 assert.equal(parseAddress('Tower/114/0101').b.provisional,true);
-assert.equal(new Set(homes.map(h=>h.gameName)).size,782);
+assert.equal(new Set(homes.map(h=>h.gameName)).size,665);
 let total=0;
 const failures=[];
 for(const b of homes){
