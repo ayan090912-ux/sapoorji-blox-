@@ -1,0 +1,10 @@
+__pycache__/
+*.blend1
+.env*
+.venv/
+node_modules/
+cache/
+results/
+Walk.html
+data/*.jpg
+!data/screen.jpg

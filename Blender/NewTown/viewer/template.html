@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<title>Amity University · New Town Atlas</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#d8dbd6;color:#f6f7ed;font:14px/1.5 system-ui,-apple-system,sans-serif;user-select:none}
+body{--pad:clamp(14px,2.65vw,38px);--top:max(var(--pad),env(safe-area-inset-top));--bottom:max(var(--pad),env(safe-area-inset-bottom));--glass:#132526eb;--accent:#e0f285}
+main,canvas#scene{width:100%;height:100%;position:fixed;inset:0;touch-action:none}
+#scene{cursor:grab}#scene:active{cursor:grabbing}header,footer{pointer-events:none;display:flex;position:fixed;left:max(var(--pad),env(safe-area-inset-left));right:max(var(--pad),env(safe-area-inset-right));justify-content:space-between;align-items:flex-start}header{top:var(--top)}footer{bottom:var(--bottom);align-items:flex-end}
+nav,summary,.glass,aside{background:var(--glass);border:1px solid #ffffff29;border-radius:16px;box-shadow:0 4px 22px #20281a1c;backdrop-filter:blur(14px);pointer-events:auto}
+nav{display:flex;gap:2px;padding:4px;align-items:center}
+button{font:inherit;cursor:pointer;background:none;border:none;display:flex;align-items:center;justify-content:center;border-radius:12px;height:42px;min-width:42px;color:inherit;gap:8px;font-weight:560;touch-action:manipulation}
+button:hover{background:#ffffff20}button[aria-pressed=true]{background:var(--accent);color:#132526}button:focus-visible{outline:2px solid #e3ed98}
+h1,h2,p{margin:0}h1{font-size:17px;line-height:1.26;letter-spacing:-.4px;font-weight:610}h2{font-size:16px;margin-bottom:10px}
+.title{padding:11px 17px 12px}.label{text-transform:uppercase;font-size:10px;letter-spacing:1.7px;color:var(--accent);font-weight:650;margin-bottom:3px}
+#tools{gap:3px}.ico{font-size:21px;line-height:1;font-weight:430}#modes button{padding:0 17px}#walkpad{touch-action:none;width:110px;height:110px;border-radius:50%;background:#1f2e30b8;border:1px solid #fff8;display:grid;place-items:center;pointer-events:auto}#knob{width:42px;height:42px;border-radius:50%;background:#fff9;border:1px solid white}
+#hint,#key{font-size:12px;padding:9px 14px;border-radius:12px}#hint{align-self:flex-end}
+aside{position:fixed;top:calc(var(--top) + 74px);right:var(--pad);width:min(340px,92%);padding:19px;max-height:calc(100dvh - var(--top) - 150px);overflow:auto;user-select:text}
+aside p+p{margin-top:11px}aside span,small{color:#bdcdca}a{color:var(--accent)}
+#loading{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:16px 22px}
+#key{position:fixed;top:calc(var(--top) + 79px);left:var(--pad)}
+#key b{margin:0 3px 0 9px}#key b:first-child{margin:0 3px 0 0}#map{width:124px;height:124px;border-radius:50%;border:3px solid #e5e7db;box-shadow:0 3px 20px #1e302d44}
+[hidden]{display:none!important}
+@media(max-width:680px),(max-height:480px){#hint{display:none}.title{padding:8px 11px}h1{font-size:14px}.label{font-size:8px;margin-bottom:2px;letter-spacing:1px}#tools{padding:3px;gap:0}#tools button{min-width:35px;height:39px;padding:0 7px}.ico{font-size:19px}#map{width:86px;height:86px}#modes button{padding:0 12px}#key{top:calc(var(--top) + 60px)}aside{top:calc(var(--top) + 59px)}}
+@media(max-width:350px){h1{font-size:12px}.title{padding:9px 7px}#tools button{min-width:31px}}
+</style></head>
+<body>
+<main><canvas id="scene"></canvas><div id="loading" class="glass">Opening campus…</div></main>
+<header><div class="glass title"><div class="label">New Town &nbsp; / &nbsp; Kolkata</div><h1>Amity University</h1></div>
+<nav id="tools">
+<button id="filler" aria-label="Show filler" title="Filler · trees, equipment, decorative details" aria-pressed="true" class="ico">♧</button>
+<button id="trace" aria-label="Confidence colours" title="Confidence colours" aria-pressed="false" class="ico">◩</button>
+<button id="time" aria-label="Night lighting" title="Night lighting" aria-pressed="false" class="ico">☾</button>
+<button id="info" aria-label="Controls and sources" title="Controls and sources" aria-pressed="false" class="ico">i</button>
+</nav></header>
+<div id="key" class="glass" hidden><b style="color:#45d6bd">●</b> Mapped <b style="color:#ffbc64">●</b> Photo estimate <span id="fkey"><b style="color:#cfaff9">●</b> Filler</span></div>
+<aside id="help" hidden><h2>Explore this tile</h2><p><strong>Aerial</strong> · Drag to orbit. Scroll or pinch to zoom. Press R to reset.</p><p><strong>Walk</strong> · Drag to look. Use WASD or the arrow keys to walk. Hold Shift to run. On touchscreens, use the left joystick.</p><p><span>♧</span> Toggle illustrative scenery. <span>◩</span> Check evidence. <span>☾</span> Preview simulated night. No ground survey or measured heights. Road widths and gate symbols are schematic.</p><p>250 m · T_-9_10 · Three mapped footprints. The model includes overhanging buildings. Not for real-world access or navigation.</p><p><small>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · Copernicus DEM · screen adapted from <a href="https://commons.wikimedia.org/wiki/File:Amity_University,_Kolkata.jpg" target="_blank" rel="noopener">KshitizBathwal</a> (CC BY-SA 4.0). See LICENSES.md.</small></p></aside>
+<footer><canvas id="map" width="260" height="260"></canvas><div id="walkpad" hidden><div id="knob"></div></div><div id="hint" class="glass">Drag to orbit · Scroll to zoom</div>
+<nav id="modes"><button id="air" aria-pressed="true">Aerial</button><button id="walk" aria-pressed="false">Walk</button></nav></footer>
+<script id="tile" type="application/json">__PLAN__</script><script id="asset" type="application/octet-stream">__GLB__</script><script>__SCRIPT__</script></body></html>

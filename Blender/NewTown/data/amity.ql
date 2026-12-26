@@ -1,0 +1,1 @@
+[out:json][timeout:60][bbox:22.592,88.482,22.600,88.493];(nwr["building"];nwr["highway"];nwr["amenity"];nwr["landuse"];nwr["leisure"];nwr["natural"];nwr["barrier"];nwr["shop"];nwr["power"];nwr["railway"];nwr["water"];nwr["man_made"];nwr["entrance"];);out meta geom;

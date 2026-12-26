@@ -1,0 +1,35 @@
+{
+  "scope": "Rectangular search, NOT New Town totals. Tags overlap; ways are not individual streets, rivers or stations.",
+  "bbox": [
+    22.53,
+    88.41,
+    22.676,
+    88.543
+  ],
+  "dates": {
+    "built": "2026-12-26T23:34:03Z",
+    "poi": "2026-12-26T23:34:03Z",
+    "context": "2026-12-26T23:32:54Z"
+  },
+  "counts": {
+    "building records": 93523,
+    "height tag": 17,
+    "level tag": 408,
+    "shop": 216,
+    "traffic_sign": 1,
+    "university": 24,
+    "bus_stop": 111,
+    "station": 16,
+    "hospital": 48,
+    "traffic_signals": 12,
+    "school": 37,
+    "police": 6,
+    "cafe": 34,
+    "tree": 947,
+    "street_lamp": 907,
+    "park": 185,
+    "water ways": 1958,
+    "rail ways": 106,
+    "road ways": 1367
+  }
+}

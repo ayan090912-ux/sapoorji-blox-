@@ -1,0 +1,1 @@
+{"name":"newtown-tile-viewer","private":true,"scripts":{"build":"node bundle.cjs"},"dependencies":{"three":"0.187.0","esbuild":"0.25.12"}}

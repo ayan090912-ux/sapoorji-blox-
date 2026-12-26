@@ -1,0 +1,35 @@
+{
+  "blender_version": "4.3.2",
+  "blend": {
+    "objects": 173,
+    "tags": {
+      "real-mapped": 25,
+      "photo-estimated": 7,
+      "filler": 141
+    },
+    "max_vertex_residual_m": {
+      "636817189": 7.453312296142851e-06,
+      "636817190": 1.1545167231358964e-05,
+      "999307541": 7.579259094017382e-06
+    },
+    "OSM_source_features_accounted_for": 24
+  },
+  "glb": {
+    "objects": 170,
+    "tags": {
+      "real-mapped": 25,
+      "photo-estimated": 7,
+      "filler": 138
+    },
+    "max_vertex_residual_m": {
+      "636817189": 7.453312296142851e-06,
+      "636817190": 1.1545167231358964e-05,
+      "999307541": 7.579259094017382e-06
+    },
+    "OSM_source_features_accounted_for": 24,
+    "embedded_images": 7,
+    "unique_meshes": 44,
+    "bytes": 10072896
+  },
+  "note": "Vertex residuals against the frozen source only; not ground accuracy. Heights and sign placement not measured."
+}
