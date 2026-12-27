@@ -1,6 +1,6 @@
 # New Town • Amity University | Batch 01
 
-**T_-9_10 is a review model, not a survey or a finished photoreal city.** Open Walk.html in a WebGL 2 browser in the standalone ZIP (no server, account or install). Or open results/T_-9_10.blend or import results/T_-9_10.glb. The Git branch contains source, preview, inputs and checkpoint, not the heavy generated exports. It does not replace the live game.
+**T_-9_10 is a review model, not a survey or a finished photoreal city.** Download [Walk.html](Walk.html) using **Download raw file**, then open it locally in a WebGL 2 browser. The model is embedded; no server or install is required. For editing, download the [Blender scene](results/T_-9_10.blend) or [GLB](results/T_-9_10.glb). The live game is unchanged.
 
 ![Amity campus, interpretation of west elevation](preview.jpg)
 
@@ -20,7 +20,7 @@ Pilot: 3 OSM footprints, 15 distinct road ways and 5 gate points plus a universi
 
 ## Resume
 
-Run `python3 src/checkpoint.py` from an unpacked archive. Verify progress.json before working. The hashes are for this specific delivery, not equivalent re-exports (Blender files can vary). Do not blindly advance the queue or run the campus generator on other tiles.
+Run `python3 src/checkpoint.py` from this directory after checkout or extraction. Verify progress.json before working. The hashes are for this specific delivery, not equivalent re-exports (Blender files can vary). Do not blindly advance the queue or run the campus generator on other tiles.
 
 1. Secure authorised reference geometry for the planning area. Continue the three Amity edge cells in progress.json one at a time; use shared source IDs to avoid double-counting. The fourth campus footprint lies outside this pilot.
 2. Next priority: Shukhobrishti K-28 when independently identifiable. Keep local pin and any private evidence outside the repo.
