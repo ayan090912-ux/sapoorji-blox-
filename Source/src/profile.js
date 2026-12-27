@@ -1,3 +1,4 @@
+import {studies} from './architecture.js';
 import {presets,skinTones,styles,bodyStyles,outfitStyles,bagStyles,hairColors,pantColors,shoeColors,eyewearStyles,moods} from './avatar.js';
 import {outfitColors} from './layout.js';
 const $=id=>document.getElementById(id);
@@ -9,13 +10,19 @@ const pantNames=['Navy','Charcoal','Olive','Khaki','Denim'];
 const shoeNames=['White','Obsidian','Crimson','Gold','Mint'];
 const sampleNames=['Aarav','Maya','Kabir','Diya','Rohan','Tara','Neel','Ananya','Zara','Vihaan','Riya','Ishaan','Meera','Arjun','Sana'];
 const quickSpawns=[
+ ...Object.values(studies).map(({title,label,sub})=>({match:title,label,sub})),
  {label:'Spriha walk',sub:'Shukhobrishti',match:'Spriha walk'},
  {label:'Pond garden',sub:'Shukhobrishti',match:'Pond garden'},
  {label:'Biswa Bangla Gate',sub:'Kolkata Gate',match:'Biswa Bangla Gate'},
  {label:'New Town Bus Stand',sub:'Narkelbagan Hub',match:'New Town Bus Stand (Narkelbagan)'},
  {label:'Eco Park',sub:'New Town Lake',match:'Eco Park'},
- {label:'Amity University',sub:'Codex GIS GLB',match:'Amity University Kolkata'},
+ {label:"St. Xavier’s",sub:'Academic block',match:"St. Xavier's University"},
+ {label:'Amity University',sub:'New Town' ,match:'Amity University Kolkata'},
  {label:'Axis Mall',sub:'Action Area I',match:'Axis Mall'},
+ {label:'New Town School',sub:'Campus trail',match:'The New Town School'},
+ {label:'DPS New Town',sub:'Campus trail',match:'Delhi Public School, New Town'},
+ {label:'Uniworld City',sub:'Residential',match:'Uniworld City'},
+ {label:'Webel IT Park',sub:'Offices',match:'Webel IT Park'},
  {label:'City Centre 2',sub:'Action Area II',match:'City Centre 2'}
 ];
 

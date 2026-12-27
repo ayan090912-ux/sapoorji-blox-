@@ -9,6 +9,7 @@ import {
 } from '../src/physics.js';
 import { specOf, PERSON_MASS, PERSON_RADIUS } from '../src/vehicles.js';
 import { createWorld, canMove, hitTreeAt } from '../src/world.js';
+import { rides } from '../src/layout.js';
 import { life } from '../src/life.js';
 
 const approx = (a, b, eps = 1e-4, msg = '') =>
@@ -90,7 +91,10 @@ const approx = (a, b, eps = 1e-4, msg = '') =>
   const scene = new T.Scene();
   const world = createWorld(scene, true, true);
   const sim = life(scene, world, false);
-  assert(sim.traffic.length === 36 && sim.fleet.length === 16 && sim.walkers.length >= 16);
+  // Compare with the authored fleet (now includes cargo cycle and buses).
+  assert(sim.traffic.length === 36 && sim.walkers.length >= 16);
+  assert(rides.length >= 16);
+  assert.deepEqual(sim.fleet.map(v=>[v.name,v.ride]),rides.map(v=>[v.name,v.ride]));
   const a = sim.traffic[0], b = sim.traffic[2];
   a.x = 400; a.z = 409; a.laneZ = 409; a.vx = 18; a.vz = 0; a.hitTimer = 1.2;
   b.x = 403.5; b.z = 409; b.laneZ = 409; b.vx = 0; b.vz = 0; b.hitTimer = 0;

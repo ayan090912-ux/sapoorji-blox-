@@ -1,0 +1,187 @@
+legacy_id,osm,source_date,tile,lat,lon,family,mapped_levels,mapped_height_m,needs_verification
+0,w134101085,2026-12-27,T_-33_1,22.577521,88.429627,work,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+1,w134101096,2026-12-27,T_-32_1,22.577837,88.43116,work,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+3,w134101300,2026-12-27,T_-31_0,22.574215,88.433686,education,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+12,w193308962,2026-12-27,T_-32_2,22.579101,88.430763,work,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+13,w193308964,2026-12-27,T_-32_2,22.578741,88.431238,work,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+19,w193309444,2026-12-27,T_-29_2,22.579729,88.437839,work,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+21,w193309447,2026-12-27,T_-30_3,22.580501,88.437164,work,18,,height; orientation; facade and signs; grade; pedestrian entrance
+24,w193475626,2026-12-27,T_-32_1,22.577001,88.431244,work,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+25,w193475634,2026-12-27,T_-32_1,22.577284,88.43228,work,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+27,w193477771,2026-12-27,T_-32_1,22.577379,88.431536,work,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+28,w193478074,2026-12-27,T_-29_0,22.573392,88.437621,retail,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+36,w194273227,2026-12-27,T_-31_-2,22.569925,88.432665,work,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+61,w237520348,2026-12-27,T_-21_4,22.583075,88.458716,retail,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+406,w238222423,2026-12-27,T_-30_-1,22.572571,88.435797,work,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+417,w238605423,2026-12-27,T_-28_2,22.579889,88.441103,retail,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+418,w238688333,2026-12-27,T_-13_2,22.578109,88.476988,education,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+419,w238694805,2026-12-27,T_-15_3,22.580502,88.471703,home,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+432,w348966850,2026-12-27,T_-12_1,22.576085,88.47865,education,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+644,w348967242,2026-12-27,T_-18_2,22.579263,88.465414,home,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+976,w349523459,2026-12-27,T_-19_2,22.579107,88.463013,home,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+1041,w349523536,2026-12-27,T_-21_4,22.582979,88.457408,retail,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+1597,w358077178,2026-12-27,T_-27_19,22.618387,88.444872,home,5,,height; orientation; facade and signs; grade; pedestrian entrance
+4091,w358878921,2026-12-27,T_-9_5,22.584778,88.486658,work,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+4092,w358878924,2026-12-27,T_-10_5,22.585667,88.485769,work,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+4095,w358878929,2026-12-27,T_-11_0,22.57484,88.482818,work,9,,height; orientation; facade and signs; grade; pedestrian entrance
+4097,w358878931,2026-12-27,T_-15_3,22.579995,88.473004,work,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+4099,w358878933,2026-12-27,T_-15_-2,22.56851,88.472501,home,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+4100,w358878934,2026-12-27,T_-11_1,22.575719,88.482402,work,9,,height; orientation; facade and signs; grade; pedestrian entrance
+4104,w358878938,2026-12-27,T_-16_-3,22.567497,88.470689,home,18,,height; orientation; facade and signs; grade; pedestrian entrance
+4109,w358878943,2026-12-27,T_-15_-3,22.568147,88.472819,home,11,,height; orientation; facade and signs; grade; pedestrian entrance
+4110,w358878944,2026-12-27,T_-15_-3,22.568247,88.472058,home,11,,height; orientation; facade and signs; grade; pedestrian entrance
+4111,w358878945,2026-12-27,T_-15_-3,22.568089,88.47158,home,11,,height; orientation; facade and signs; grade; pedestrian entrance
+4112,w358878946,2026-12-27,T_-15_-3,22.56721,88.471969,home,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+4143,w358878980,2026-12-27,T_-16_-3,22.567078,88.470694,retail,4,,height; orientation; facade and signs; grade; pedestrian entrance
+4214,w358879056,2026-12-27,T_-11_2,22.577706,88.482256,work,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+4222,w358879070,2026-12-27,T_-11_2,22.577898,88.48205,home,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+4231,w358879079,2026-12-27,T_-15_-3,22.567644,88.471832,home,11,,height; orientation; facade and signs; grade; pedestrian entrance
+4232,w358879080,2026-12-27,T_-15_-3,22.567501,88.472651,home,11,,height; orientation; facade and signs; grade; pedestrian entrance
+4233,w358879081,2026-12-27,T_-15_-3,22.56772,88.473096,home,11,,height; orientation; facade and signs; grade; pedestrian entrance
+4247,w358879103,2026-12-27,T_-15_-3,22.567235,88.472354,home,1,,height; orientation; facade and signs; grade; pedestrian entrance
+4248,w358879105,2026-12-27,T_-14_6,22.587016,88.473926,home,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+4261,w358886772,2026-12-27,T_-30_-1,22.571647,88.435098,work,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+4297,w358886991,2026-12-27,T_-32_0,22.573527,88.431927,work,10,,height; orientation; facade and signs; grade; pedestrian entrance
+4298,w358886998,2026-12-27,T_-30_-1,22.571202,88.435707,work,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+4300,w358887005,2026-12-27,T_-30_0,22.573399,88.435957,retail,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+4313,w358887081,2026-12-27,T_-31_1,22.576687,88.434502,work,10,,height; orientation; facade and signs; grade; pedestrian entrance
+4314,w358887084,2026-12-27,T_-30_-2,22.57075,88.435517,retail,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+4354,w358887254,2026-12-27,T_-30_-2,22.570597,88.435902,retail,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+5058,w359032069,2026-12-27,T_-12_2,22.577565,88.479915,education,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+7800,w359096939,2026-12-27,T_-19_2,22.579708,88.461736,retail,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+9882,w359314611,2026-12-27,T_-23_5,22.584503,88.452479,home,12,,height; orientation; facade and signs; grade; pedestrian entrance
+9885,w359314614,2026-12-27,T_-23_5,22.584699,88.452312,home,12,,height; orientation; facade and signs; grade; pedestrian entrance
+10181,w359350284,2026-12-27,T_-24_5,22.58477,88.450743,retail,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+15130,w362890953,2026-12-27,T_-16_-3,22.568038,88.470948,home,18,,height; orientation; facade and signs; grade; pedestrian entrance
+15131,w362890954,2026-12-27,T_-16_-3,22.567952,88.470542,home,18,,height; orientation; facade and signs; grade; pedestrian entrance
+15132,w362890955,2026-12-27,T_-15_-3,22.567606,88.471187,home,18,,height; orientation; facade and signs; grade; pedestrian entrance
+15555,w362948078,2026-12-27,T_-29_2,22.579506,88.438391,work,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+15575,w362948114,2026-12-27,T_-32_-1,22.572006,88.430877,work,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+15645,w362948210,2026-12-27,T_-30_2,22.579669,88.435647,retail,18,,height; orientation; facade and signs; grade; pedestrian entrance
+15653,w362948235,2026-12-27,T_-31_1,22.577533,88.434055,work,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+16677,w363284621,2026-12-27,T_-23_3,22.58112,88.453745,retail,2,,height; orientation; facade and signs; grade; pedestrian entrance
+16793,w450791968,2026-12-27,T_-16_-3,22.567844,88.471107,home,2,,height; orientation; facade and signs; grade; pedestrian entrance
+16832,w511546892,2026-12-27,T_-9_2,22.578254,88.486684,retail,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+16833,w513985379,2026-12-27,T_-6_-6,22.560624,88.494522,home,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+16834,w513994244,2026-12-27,T_-12_0,22.573221,88.479699,retail,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+16835,w513994271,2026-12-27,T_-13_1,22.576977,88.47789,home,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+16836,w514006643,2026-12-27,T_-14_4,22.582231,88.47455,retail,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+16837,w514006644,2026-12-27,T_-14_2,22.577787,88.474161,retail,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+16838,w514006655,2026-12-27,T_-11_-3,22.566382,88.481618,retail,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+16840,w514278915,2026-12-27,T_-8_-6,22.559867,88.489945,uem,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+16841,w514278916,2026-12-27,T_-7_-7,22.559209,88.491567,education,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+16842,w514278926,2026-12-27,T_-7_-5,22.561728,88.490559,retail,1,,height; orientation; facade and signs; grade; pedestrian entrance
+16843,w514284958,2026-12-27,T_-19_2,22.578375,88.461587,retail,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+16844,w514438510,2026-12-27,T_-6_4,22.582023,88.493901,home,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+16845,w515069411,2026-12-27,T_-23_5,22.585115,88.453112,education,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+16846,w516770048,2026-12-27,T_-19_3,22.581356,88.461807,home,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+16847,w516770052,2026-12-27,T_-14_1,22.576148,88.474093,work,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+16849,w535333485,2026-12-27,T_-15_3,22.581288,88.472764,education,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+16852,w535333493,2026-12-27,T_-14_7,22.589438,88.475392,education,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+16855,w590992663,2026-12-27,T_-6_-6,22.560956,88.494824,home,20,,height; orientation; facade and signs; grade; pedestrian entrance
+16856,w590992666,2026-12-27,T_-6_-6,22.560416,88.495326,home,17,,height; orientation; facade and signs; grade; pedestrian entrance
+16857,w590992668,2026-12-27,T_-5_-6,22.559997,88.495716,home,20,,height; orientation; facade and signs; grade; pedestrian entrance
+16858,w619154632,2026-12-27,T_-32_-1,22.571383,88.430634,retail,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+16859,w619514893,2026-12-27,T_-6_-5,22.561927,88.493781,horizons,21,,height; orientation; facade and signs; grade; pedestrian entrance
+16860,w619517014,2026-12-27,T_-6_-5,22.562589,88.493818,horizons,22,,height; orientation; facade and signs; grade; pedestrian entrance
+16861,w619517015,2026-12-27,T_-6_-5,22.563036,88.494079,horizons,22,,height; orientation; facade and signs; grade; pedestrian entrance
+16862,w619517019,2026-12-27,T_-6_-5,22.563329,88.494533,horizons,19,,height; orientation; facade and signs; grade; pedestrian entrance
+16863,w619517021,2026-12-27,T_-6_-5,22.562999,88.494881,horizons,17,,height; orientation; facade and signs; grade; pedestrian entrance
+16864,w619517024,2026-12-27,T_-6_-5,22.56259,88.495073,horizon,11,,height; orientation; facade and signs; grade; pedestrian entrance
+16865,w619517027,2026-12-27,T_-6_-5,22.563236,88.495269,horizons,11,,height; orientation; facade and signs; grade; pedestrian entrance
+16866,w619517032,2026-12-27,T_-5_-5,22.563665,88.49556,horizons,11,,height; orientation; facade and signs; grade; pedestrian entrance
+16867,w619518798,2026-12-27,T_-5_-6,22.560667,88.497505,home,14,,height; orientation; facade and signs; grade; pedestrian entrance
+16868,w627327274,2026-12-27,T_-5_-7,22.558947,88.49608,retail,2,,height; orientation; facade and signs; grade; pedestrian entrance
+16897,w636823925,2026-12-27,T_-20_2,22.579577,88.45994,retail,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+16905,w636825118,2026-12-27,T_-25_3,22.58198,88.448513,education,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+16917,w637114344,2026-12-27,T_-8_6,22.587255,88.490113,home,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+16940,w673964145,2026-12-27,T_-17_13,22.603169,88.467086,work,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+16944,w698094798,2026-12-27,T_-22_5,22.585049,88.455927,home,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+16961,w755613985,2026-12-27,T_-16_0,22.573089,88.469055,work,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+16991,w906869326,2026-12-27,T_-18_9,22.59424,88.466522,home,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+17000,w922947204,2026-12-27,T_-18_21,22.621172,88.465089,home,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+17004,w922947208,2026-12-27,T_-20_21,22.620552,88.460616,retail,4,,height; orientation; facade and signs; grade; pedestrian entrance
+17007,w986865092,2026-12-27,T_-31_1,22.577241,88.434554,work,12,,height; orientation; facade and signs; grade; pedestrian entrance
+17008,w986865523,2026-12-27,T_-30_1,22.57755,88.434821,education,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+17009,w986867354,2026-12-27,T_-30_2,22.579016,88.435202,education,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+17011,w986982884,2026-12-27,T_-32_2,22.578266,88.43027,work,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+17029,w986997154,2026-12-27,T_-31_-1,22.571973,88.43342,work,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+17032,w986997159,2026-12-27,T_-30_-2,22.569126,88.435812,work,15,,height; orientation; facade and signs; grade; pedestrian entrance
+17035,w986997162,2026-12-27,T_-30_-2,22.569564,88.436401,work,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+17036,w986997165,2026-12-27,T_-32_-2,22.570512,88.430724,education,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+17042,w986997178,2026-12-27,T_-33_-1,22.572292,88.428177,work,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+17044,w986997180,2026-12-27,T_-34_-1,22.5723,88.427301,education,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+17045,w986997182,2026-12-27,T_-34_-1,22.571784,88.426959,work,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+17582,w999289282,2026-12-27,T_-17_16,22.609546,88.467063,home,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+18156,w1009069512,2026-12-27,T_-7_-6,22.561283,88.491114,home,26,,height; orientation; facade and signs; grade; pedestrian entrance
+18157,w1009069513,2026-12-27,T_-7_-5,22.561842,88.491562,rose,26,,height; orientation; facade and signs; grade; pedestrian entrance
+18158,w1009069514,2026-12-27,T_-7_-5,22.562486,88.491738,rose,26,,height; orientation; facade and signs; grade; pedestrian entrance
+18159,w1009069515,2026-12-27,T_-7_-5,22.562935,88.492349,rose,26,,height; orientation; facade and signs; grade; pedestrian entrance
+18161,w1009069517,2026-12-27,T_-8_-5,22.561902,88.489999,home,26,,height; orientation; facade and signs; grade; pedestrian entrance
+18162,w1009069518,2026-12-27,T_-7_-5,22.563756,88.491078,home,10,,height; orientation; facade and signs; grade; pedestrian entrance
+18163,w1009069519,2026-12-27,T_-7_-5,22.563546,88.491753,work,2,,height; orientation; facade and signs; grade; pedestrian entrance
+18170,w1041205617,2026-12-27,T_-6_-6,22.56131,88.493111,home,19,,height; orientation; facade and signs; grade; pedestrian entrance
+18171,w1041205618,2026-12-27,T_-6_-6,22.561394,88.49358,home,17,,height; orientation; facade and signs; grade; pedestrian entrance
+18172,w1041205619,2026-12-27,T_-7_-6,22.561223,88.492622,home,21,,height; orientation; facade and signs; grade; pedestrian entrance
+18173,w1041205620,2026-12-27,T_-6_-6,22.561449,88.494086,home,9,,height; orientation; facade and signs; grade; pedestrian entrance
+18174,w1041205621,2026-12-27,T_-6_-6,22.561082,88.493871,home,13,,height; orientation; facade and signs; grade; pedestrian entrance
+18175,w1041205622,2026-12-27,T_-6_-6,22.560617,88.493558,home,9,,height; orientation; facade and signs; grade; pedestrian entrance
+18176,w1041205623,2026-12-27,T_-6_-6,22.560418,88.493101,home,16,,height; orientation; facade and signs; grade; pedestrian entrance
+18177,w1041205624,2026-12-27,T_-7_-6,22.560529,88.492692,home,18,,height; orientation; facade and signs; grade; pedestrian entrance
+18178,w1041205625,2026-12-27,T_-7_-6,22.560662,88.492236,home,19,,height; orientation; facade and signs; grade; pedestrian entrance
+18179,w1041205626,2026-12-27,T_-7_-6,22.56105,88.492056,home,22,,height; orientation; facade and signs; grade; pedestrian entrance
+18180,w1041211283,2026-12-27,T_-6_-6,22.559994,88.493947,home,40,,height; orientation; facade and signs; grade; pedestrian entrance
+18181,w1041211284,2026-12-27,T_-5_-6,22.559635,88.495347,retail,2,,height; orientation; facade and signs; grade; pedestrian entrance
+18182,w1041220077,2026-12-27,T_-6_-7,22.559203,88.495147,retail,2,,height; orientation; facade and signs; grade; pedestrian entrance
+18183,w1041339074,2026-12-27,T_-7_-5,22.563133,88.49111,home,2,,height; orientation; facade and signs; grade; pedestrian entrance
+18185,w1079162656,2026-12-27,T_-27_15,22.608906,88.44258,home,5,,height; orientation; facade and signs; grade; pedestrian entrance
+18186,w1111940095,2026-12-27,T_-14_2,22.578681,88.474876,education,4,15.0,orientation; facade and signs; grade; pedestrian entrance
+18197,w1145162192,2026-12-27,T_-17_15,22.607469,88.468047,retail,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+18206,w1158201996,2026-12-27,T_-18_12,22.602274,88.465391,home,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+18218,w1158422523,2026-12-27,T_-17_15,22.609178,88.467398,home,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+18219,w1158422525,2026-12-27,T_-17_15,22.609094,88.467038,home,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+18221,w1158422527,2026-12-27,T_-17_16,22.609986,88.466717,home,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+18223,w1158461743,2026-12-27,T_-17_9,22.593874,88.467728,education,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+18224,w1158461744,2026-12-27,T_-17_9,22.594027,88.466986,home,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+18230,w1159129361,2026-12-27,T_-7_-5,22.56191,88.49274,home,26,,height; orientation; facade and signs; grade; pedestrian entrance
+18231,w1159129362,2026-12-27,T_-6_-5,22.562344,88.493043,home,24,,height; orientation; facade and signs; grade; pedestrian entrance
+18232,w1159129363,2026-12-27,T_-6_-5,22.562819,88.493214,home,26,,height; orientation; facade and signs; grade; pedestrian entrance
+18233,w1159129364,2026-12-27,T_-6_-5,22.563299,88.49356,home,24,,height; orientation; facade and signs; grade; pedestrian entrance
+18234,w1159129365,2026-12-27,T_-6_-5,22.56372,88.493767,home,26,,height; orientation; facade and signs; grade; pedestrian entrance
+18235,w1159129366,2026-12-27,T_-6_-4,22.564614,88.494345,home,26,,height; orientation; facade and signs; grade; pedestrian entrance
+18236,w1159129367,2026-12-27,T_-6_-4,22.564992,88.494636,home,24,,height; orientation; facade and signs; grade; pedestrian entrance
+18237,w1159129368,2026-12-27,T_-6_-4,22.565471,88.494873,home,26,,height; orientation; facade and signs; grade; pedestrian entrance
+18239,w1159129370,2026-12-27,T_-6_-4,22.565839,88.495225,home,24,,height; orientation; facade and signs; grade; pedestrian entrance
+18243,w1159184896,2026-12-27,T_-6_-5,22.562016,88.494262,horizons,18,,height; orientation; facade and signs; grade; pedestrian entrance
+18246,w1159195901,2026-12-27,T_-5_-4,22.564962,88.496128,home,15,,height; orientation; facade and signs; grade; pedestrian entrance
+18247,w1159195902,2026-12-27,T_-5_-4,22.564523,88.496226,home,15,,height; orientation; facade and signs; grade; pedestrian entrance
+18248,w1159195903,2026-12-27,T_-5_-4,22.564153,88.495992,home,15,,height; orientation; facade and signs; grade; pedestrian entrance
+18253,w1159195910,2026-12-27,T_-5_-4,22.564089,88.495566,home,19,,height; orientation; facade and signs; grade; pedestrian entrance
+18260,w1159356998,2026-12-27,T_-5_-5,22.563493,88.496552,home,16,,height; orientation; facade and signs; grade; pedestrian entrance
+18265,w1159366582,2026-12-27,T_-5_-6,22.559784,88.496867,home,14,,height; orientation; facade and signs; grade; pedestrian entrance
+18266,w1159366583,2026-12-27,T_-5_-6,22.560088,88.496875,home,14,,height; orientation; facade and signs; grade; pedestrian entrance
+18267,w1159366584,2026-12-27,T_-5_-6,22.560882,88.49706,home,14,,height; orientation; facade and signs; grade; pedestrian entrance
+18268,w1159366585,2026-12-27,T_-5_-6,22.561156,88.497195,home,14,,height; orientation; facade and signs; grade; pedestrian entrance
+18269,w1159366586,2026-12-27,T_-5_-6,22.560379,88.497419,home,14,,height; orientation; facade and signs; grade; pedestrian entrance
+18274,w1159412650,2026-12-27,T_-5_-6,22.561373,88.496797,home,14,,height; orientation; facade and signs; grade; pedestrian entrance
+18275,w1159412651,2026-12-27,T_-5_-6,22.561067,88.496577,home,14,,height; orientation; facade and signs; grade; pedestrian entrance
+18276,w1159412655,2026-12-27,T_-5_-6,22.560868,88.496038,home,14,,height; orientation; facade and signs; grade; pedestrian entrance
+18277,w1159412656,2026-12-27,T_-5_-6,22.560538,88.496249,home,14,,height; orientation; facade and signs; grade; pedestrian entrance
+18278,w1159412657,2026-12-27,T_-6_-6,22.561464,88.495272,home,14,,height; orientation; facade and signs; grade; pedestrian entrance
+18279,w1159412658,2026-12-27,T_-5_-6,22.561249,88.495607,home,14,,height; orientation; facade and signs; grade; pedestrian entrance
+18280,w1159412659,2026-12-27,T_-5_-5,22.562281,88.495685,home,14,,height; orientation; facade and signs; grade; pedestrian entrance
+18281,w1159412660,2026-12-27,T_-5_-5,22.561974,88.495465,home,14,,height; orientation; facade and signs; grade; pedestrian entrance
+18282,w1159412661,2026-12-27,T_-5_-5,22.561999,88.496537,home,14,,height; orientation; facade and signs; grade; pedestrian entrance
+18283,w1159412662,2026-12-27,T_-5_-5,22.562255,88.496262,home,14,,height; orientation; facade and signs; grade; pedestrian entrance
+18284,w1159423444,2026-12-27,T_-5_-6,22.559499,88.496251,home,25,,height; orientation; facade and signs; grade; pedestrian entrance
+18373,w1180078149,2026-12-27,T_-17_-1,22.571928,88.467887,home,10,,height; orientation; facade and signs; grade; pedestrian entrance
+18387,w1198725504,2026-12-27,T_-25_3,22.582137,88.447214,retail,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+18388,w1215718878,2026-12-27,T_-23_1,22.577492,88.451909,home,4,,height; orientation; facade and signs; grade; pedestrian entrance
+18389,w1230700319,2026-12-27,T_-28_6,22.587443,88.440284,home,6,,height; orientation; facade and signs; grade; pedestrian entrance
+18450,w1336790558,2026-12-27,T_-12_3,22.580837,88.480377,office,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+18467,w1364685539,2026-12-27,T_-33_-1,22.571527,88.4288,education,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+20476,w1432019985,2026-12-27,T_-28_15,22.608967,88.442025,home,5,,height; orientation; facade and signs; grade; pedestrian entrance
+20587,w1525033998,2026-12-27,T_-19_2,22.578776,88.462271,home,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+20672,r5341865,2026-12-27,T_-12_3,22.58177,88.478936,education,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+20674,r5341867,2026-12-27,T_-14_2,22.578327,88.475821,tint,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance
+20686,r18783929,2026-12-27,T_-31_0,22.57476,88.432563,education,,,height; floor count; orientation; facade and signs; grade; pedestrian entrance

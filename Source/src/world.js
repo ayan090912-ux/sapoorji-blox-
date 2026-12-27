@@ -59,7 +59,7 @@ export function createWorld(scene,software=false,coarse=false){
   }
   function line(path,w,y,c){path.slice(1).forEach((b,i)=>segment(path[i],b,w,y,c))}
   box(680,-.24,540,1900,.45,1550,'#86ac60');
-  box(-3200,-.248,-350,12200,.45,8800,'#86ac60');
+  box(-3200,-.248,-1400,12200,.45,10600,'#86ac60');
   roads.forEach((r,i)=>{
     const w=roadWidth(i);
     line(r,i===0?51:w+3.6,.014,'#d2ccc0');
@@ -218,7 +218,7 @@ export function createWorld(scene,software=false,coarse=false){
   // A-Block commercial stores, stepped entertainment plaza, and amphitheatre are built via buildABlockPlaza()
   for(let x=420;x<1120;x+=65)if(clearJunction(x,7)&&!onMinor(x,402.8,2.5)&&!onRoad(x,402.8,.8))car(x,402.8,['#ee8553','#59b1bf','#ffffeb'][Math.floor(rand()*3)]);
 
-  for(const l of landmarks)if(!['ride','street','game'].includes(l.kind))points.push({...l,type:l.kind==='shop'?'shop':'place',description:l.kind==='smoking'?'Designated outdoor seating by the market. Gardens are smoke-free.':'Open Friends to invite someone here, or choose another destination on the map.'});
+  for(const l of landmarks)if(!['ride','street','game','city'].includes(l.kind))points.push({...l,type:l.kind==='shop'?'shop':'place',description:l.kind==='smoking'?'Designated outdoor seating by the market. Gardens are smoke-free.':'Open Friends to invite someone here, or choose another destination on the map.'});
   const materials=new Map(),tint=new THREE.Color();
   for(const b of batches.values()){
     const key=b.color+'|'+b.geo.type+'|'+b.rough+'|'+b.glazing;

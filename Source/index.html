@@ -11,8 +11,9 @@
   <button id="rbxChat" class="rbx-pill" type="button" title="Chat (T)">Chat</button>
   <button id="rbxMap" class="rbx-pill" type="button" title="Map (M)">Map</button>
   <button id="rbxMap3d" class="rbx-pill" type="button" aria-pressed="false" title="map3d 3D Aerial City Explorer (V)">3D Map</button>
-  <button id="rbxAudit" class="rbx-pill" type="button" aria-pressed="false" title="Toggle Codex GIS Provenance Colours (Amity T_-9_10)">Audit</button>
   <button id="gamesBtn" class="rbx-pill" type="button">Games</button>
+  <button id="cityMore" type="button" aria-expanded="false" aria-label="More game controls" class="rbx-pill">•••</button>
+  <button id="rbxAudit" class="rbx-pill" type="button" aria-pressed="false" title="Toggle Codex GIS Provenance Colours (Amity T_-9_10)">Audit</button>
   <button id="rbxArena" class="rbx-pill" type="button" title="Battle Arena">Arena</button>
   <button id="rbxShiftLock" class="rbx-pill" type="button" aria-pressed="false" title="Shift-Lock (L)">Lock</button>
   <button id="rbxTimeCycle" class="rbx-pill" type="button" title="Cycle Day / Sunset / Night">Day</button>
@@ -263,7 +264,7 @@
    <div id="addressNote"  role="status"></div>
    <button id="saveHome" type="button">Save flat &amp; start here</button>
    <div class="address-row" id="homeActions" hidden><button id="walkHome" type="button">Walk home</button><button type="button" id="visitHome">Go to entrance</button></div>
-   <small>Roads © <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">OpenStreetMap contributors</a> · ODbL</small>
+   <small>Map © <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">OpenStreetMap contributors</a> · <a href="https://docs.overturemaps.org/attribution/" rel="noopener" target="_blank">Overture Maps</a> · ODbL</small>
    <small>Optional game address. Low and Tower have no confirmed letter. Saved by nickname in this browser. Anyone using this profile can see it. No residency check.</small>
   </div>
  </div>
@@ -322,7 +323,7 @@
  <div class="atlas-body">
   <div class="mapframe">
    <canvas id="bigmap" width="1440" height="1100"></canvas>
-   <div class="map-credit">Roads © <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">OpenStreetMap contributors</a> · ODbL</div>
+   <div class="map-credit">Map © <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">OpenStreetMap contributors</a> · <a href="https://docs.overturemaps.org/attribution/" rel="noopener" target="_blank">Overture Maps</a> · ODbL</div>
    <div class="map-compass"  aria-hidden="true">↖ N</div>
    <aside class="map-controls">
     <button id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
@@ -342,10 +343,14 @@
   <div class="atlas-side">
    <div class="atlas-search-wrap">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input type="search" id="lookup" placeholder="Eco Park, Axis Mall, Biswa Bangla, E-402…" aria-label="Search map">
+    <input type="search" id="lookup" placeholder="School, café, hospital, block…" aria-label="Search map">
    </div>
    <div class="map-filters" id="mapFilters" role="tablist" aria-label="Waypoint filters">
     <button type="button" class="active" data-filter="all">All</button>
+    <button type="button" data-filter="campus">Schools</button>
+    <button type="button" data-filter="home">Homes</button>
+    <button type="button" data-filter="work">Offices</button>
+    <button type="button" data-filter="city">City</button>
     <button type="button" data-filter="games">Games</button>
     <button type="button" data-filter="places" >Places</button>
     <button type="button" data-filter="shops">Shops</button>
@@ -387,7 +392,11 @@
 <!-- Battle Arena Login Modal & PUBG/BGMI Combat HUD -->
 <dialog id="gameList" class="city-dialog">
  <form method="dialog"><button aria-label="Close games">×</button></form>
- <small>SHUKHOBRISHTI</small><h2>Games</h2>
+ <small>NEW TOWN</small><h2>Games</h2>
+ <section id="cityTrail"><div class="garden-heading"><h3>City passport</h3><span id="cityScore"></span></div>
+ <p><b id="schoolScore"></b> · Find stops in Map → Schools or City. Press E or tap Stamp at the street marker.</p>
+ <button id="cityNext" type="button"></button>
+ <label class="cityDecor"><input id="cityDecor" type="checkbox" checked> Show illustrated façades, signs and planting</label></section>
  <section><div class="garden-heading"><h3>Garden passport</h3><span id="trailCount"></span></div>
  <p>Follow a route on foot or by bike. At the garden arch, press E or tap Play to earn a stamp.</p>
  <div id="gardenRoutes"></div>

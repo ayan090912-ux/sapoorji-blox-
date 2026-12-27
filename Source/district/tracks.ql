@@ -1,0 +1,1 @@
+[out:json][timeout:110];(way[highway~"^(cycleway|steps|footway|path|pedestrian)$"](22.530,88.413,22.652,88.543);way[barrier~"^(fence|wall|hedge)$"](22.530,88.413,22.652,88.543););out geom;

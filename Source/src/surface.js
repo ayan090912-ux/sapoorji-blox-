@@ -125,8 +125,15 @@ export function surface(material,color,foliage,scene){
   s.uniforms.clock=clock;s.uniforms.grain={value:noise()};
   s.vertexShader='varying vec3 localPos;varying vec2 extent; uniform float clock; varying vec3 parkPos;\n'+s.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
-   vec3 obj=(instanceMatrix * vec4(transformed,1.)).xyz;
-   parkPos=obj;localPos=position;extent=vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[2].xyz));
+   // Polygon batches are ordinary Mesh objects. Only InstancedMesh defines
+   // instanceMatrix; compiling the latter path for both made whole blocks vanish.
+   #ifdef USE_INSTANCING
+    mat4 placement = modelMatrix * instanceMatrix;
+   #else
+    mat4 placement = modelMatrix;
+   #endif
+   vec3 obj=(placement * vec4(transformed,1.)).xyz;
+   parkPos=obj;localPos=position;extent=vec2(length(placement[0].xyz),length(placement[2].xyz));
    ${foliage?'transformed.x += 0.022 * smoothstep(2.5,5.,obj.y)*sin(1.6*clock+obj.x*.52+obj.z*.38);':''}
   `);
   s.fragmentShader='varying vec3 localPos;varying vec2 extent;uniform float wet;uniform float dusk;uniform float clock;uniform sampler2D surfacePhoto;uniform sampler2D unrealNorm;uniform sampler2D unrealRough;uniform sampler2D surfTile;uniform sampler2D grain;varying vec3 parkPos;\n'+s.fragmentShader.replace('#include <color_fragment>',`
