@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Campus walk · Model review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#c2dae8;color:#132e32;font:15px system-ui,sans-serif;--panel:#ffffffeb;--ink:#173435;--sel:#174843;--hi:#f5f9ef;--line:#7b989444}
+body.dark{--panel:#101f2aed;--ink:#e8eeef;--sel:#ffce82;--hi:#1e2e33;--line:#c6e8eb39}
+canvas{display:block;width:100%;height:100%;position:fixed;inset:0;cursor:grab}canvas:active{cursor:grabbing}
+header,nav,footer{position:fixed;display:flex;align-items:center;z-index:1}
+header{top:max(18px,env(safe-area-inset-top));left:3%;right:3%;justify-content:space-between;pointer-events:none;color:var(--ink);gap:14px}
+header>div{pointer-events:auto}h1{font-size:clamp(19px,3.1vw,32px);margin:0;letter-spacing:-.045em;line-height:1.06}
+small{display:block;font-weight:750;letter-spacing:.13em;text-transform:uppercase;font-size:10px;margin-bottom:6px}
+button,nav,.actions{background:var(--panel);color:var(--ink);border:0;border-radius:15px;font:inherit;font-weight:650}
+nav,.actions{padding:5px;display:flex;box-shadow:0 6px 26px #071b2929;border:1px solid var(--line);gap:2px}
+button{cursor:pointer;background:transparent;min-height:42px;padding:0 16px;border-radius:10px;white-space:nowrap}
+button:hover{background:var(--line)}button:focus-visible{outline:2px solid #f59345}
+button[aria-pressed=true]{color:var(--hi);background:var(--sel)}
+nav{bottom:max(46px,calc(34px + env(safe-area-inset-bottom)));left:50%;transform:translateX(-50%);max-width:98%}
+footer{justify-content:center;bottom:max(10px,env(safe-area-inset-bottom));left:0;right:0;pointer-events:none}
+footer span{font-size:11px;background:var(--panel);color:var(--ink);padding:4px 10px;border-radius:6px}
+#notice{margin:0;position:absolute;top:45%;width:100%;text-align:center}
+@media(max-width:660px){button{font-size:12px;padding:0 9px}small{font-size:8px}header{align-items:flex-start}.actions{flex-direction:column}footer span{font-size:9px;text-align:center;max-width:96%}nav{width:95%;justify-content:space-evenly}nav button{padding:0 4px;flex:1}}
+</style></head>
+<body><p id="notice">Loading the model…</p>
+<header><div><small>New Town · Exterior study</small><h1></h1></div>
+<div class="actions"><button id="night" aria-pressed="false">Night</button><button id="reset">Reset view</button></div></header>
+<nav aria-label="Campus"></nav>
+<footer><span>Drag to orbit · Pinch / scroll to zoom · © OpenStreetMap contributors &amp; Overture Maps</span></footer>
+<script>/*bundle*/</script></body></html>

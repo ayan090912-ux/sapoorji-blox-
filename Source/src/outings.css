@@ -57,3 +57,10 @@
  #atlas .legend{display:none}
  #atlas .atlas-side{min-height:0}
 }
+#walkCount{color:#92e7cd;font-variant-numeric:tabular-nums}
+#walkStops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#walkStops button{white-space:normal;width:100%;text-align:left;height:auto;min-height:42px;padding:9px 10px;font-size:13px;background:#ffffff0d;color:#f5f5ee;border:1px solid #ffffff19}
+#walkStops button:before{content:'↗';margin-right:.55em;color:#ffce9c}
+#walkStops button[data-found=true]:before{content:'✓';color:#96e8cb}
+#walkStops button:is(:hover,:focus-visible){background:#ffffff20}
+@media(max-width:365px){#walkStops{grid-template-columns:1fr}}

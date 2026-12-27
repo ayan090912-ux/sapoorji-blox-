@@ -14,6 +14,10 @@ Open the [district map](Unreal/README.md#district-map) with **N**. Press **Tab**
 
 Start with a look, enter a display name, and choose **Enter New Town**. Open **Games** in the top bar to play.
 
+## Campus walk · browser edition
+
+[Open the model review](Source/campuses/Campuses.html?raw=1) or use this revision’s **Play.html → Spawn → Newtown School**. Tap **Collect** or press **E** and visit **Games → Campus walk** for six routes. New studies: the Newtown School screen, DPS Newtown rotunda and Aliah University arch court. The new procedural street layer adds detail to existing footprints, not surveyed replicas. [In-game screenshot, Blender/GLB files, coverage and limits](Source/campuses/README.md).
+
 ## New Town street elevations · browser edition
 
 Choose **Spawn → UEM Kolkata**, **Techno International**, **Horizon Tower 7** or **Webel façade** in this revision’s **Play.html**. There are 162 new close-up façades on existing buildings in 69 cells, with illustrative heights and finishes. See the [game preview, model downloads and field checklist](Source/buildings/README.md) and [full Blender / GLB tile manifest](Source/buildings/packs/manifest.csv). This is not a complete city survey.

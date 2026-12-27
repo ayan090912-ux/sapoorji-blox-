@@ -1,3 +1,4 @@
+import {campuses} from './campusWalk.js';
 import {studies} from './architecture.js';
 import {presets,skinTones,styles,bodyStyles,outfitStyles,bagStyles,hairColors,pantColors,shoeColors,eyewearStyles,moods} from './avatar.js';
 import {outfitColors} from './layout.js';
@@ -10,6 +11,7 @@ const pantNames=['Navy','Charcoal','Olive','Khaki','Denim'];
 const shoeNames=['White','Obsidian','Crimson','Gold','Mint'];
 const sampleNames=['Aarav','Maya','Kabir','Diya','Rohan','Tara','Neel','Ananya','Zara','Vihaan','Riya','Ishaan','Meera','Arjun','Sana'];
 const quickSpawns=[
+ ...campuses.map(({name,label,sub})=>({match:name,label,sub})),
  ...Object.values(studies).map(({title,label,sub})=>({match:title,label,sub})),
  {label:'Spriha walk',sub:'Shukhobrishti',match:'Spriha walk'},
  {label:'Pond garden',sub:'Shukhobrishti',match:'Pond garden'},
