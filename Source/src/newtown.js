@@ -3,7 +3,8 @@
 // Shapoorji-grade Unreal PBR materials, multi-story parallax shader glazing, pitched villa roofs,
 // cantilevered apartment balconies, Sector V curtain fins, bevelled kerbstones & VergeLamps.
 import * as T from 'three';
-import ntData from './newtownData.json' with { type: 'json' };
+import { city, extension, makeStops, campusRelief, addStreetscape, provenance } from './city.js';
+import original from './newtownData.json' with { type: 'json' };
 import ntLandmarks from './newtownLandmarks.json' with { type: 'json' };
 import { surface, stoneFinish } from './surface.js';
 import { finish } from './finishes.js';
@@ -11,10 +12,12 @@ import { motor } from './motor.js';
 import { extrudeOsmFootprint, drawMap3DBuildings2D } from './map3d.js';
 import { AMITY_TILE_BOUNDS, inAmityTile, amityHit, createAmityPilot } from './amityPilot.js';
 
+const ntData = {...original, roads:original.roads.concat(city.roads),
+  waters:original.waters.concat(city.water), parks:original.parks.concat(city.parks)};
 export const NEWTOWN_BOUNDS = {
   minX: ntData.bounds[0],
   maxX: ntData.bounds[1],
-  minZ: ntData.bounds[2],
+  minZ: city.north,
   maxZ: ntData.bounds[3],
 };
 
@@ -114,17 +117,24 @@ const osmPolys = ntData.polys || {};
 const osmHoles = ntData.holes || {};
 
 // Pre-built building descriptors (attaching real multi-vertex OSM polygons + courtyard holes & skipping overlap on Hero sites!)
-export const NEWTOWN_BUILDINGS = ntData.buildings.map(([x, z, w, d, a100, floors, bkind, nameIdx], idx) => {
+export const NEWTOWN_BUILDINGS = ntData.buildings.concat(extension).map(([x, z, w, d, a100, floors, bkind, nameIdx], idx) => {
+  const rec = city.footprints[idx - ntData.buildings.length];
+  const prev = city.assigned[idx];
+  const campus = rec?.[8] || (prev && prev[0] === x && prev[1] === z ? prev[2] : 0);
+  if (campus) bkind = 3;
   const nm = ntData.names[nameIdx] || '';
   const ntKind = BTYPE_TO_NT[bkind] || 'apt';
   const a = a100 * 0.01;
-  const heroCovered = nearHeroComplex(x, z) || inAmityTile(x, z);
-  const label = nm || (bkind === 1 ? `New Town Tower ${idx + 1}` : bkind === 2 ? `Sector Arcade ${idx + 1}` : bkind === 3 ? `Civic Complex ${idx + 1}` : `New Town Block ${idx + 1}`);
+  const heroCovered = nearHeroComplex(x, z) || inAmityTile(x,z);
+  const label = nm || ((rec || campus) ? '' : (bkind === 1 ? `New Town Tower ${idx + 1}` : bkind === 2 ? `Sector Arcade ${idx + 1}` : bkind === 3 ? `Civic Complex ${idx + 1}` : `New Town Block ${idx + 1}`));
   const desc = {
     idx,
     x, z, w, d, a, floors, bkind,
-    poly: osmPolys[String(idx)] || null,
-    holes: osmHoles[String(idx)] || null,
+    campus,
+    ...(rec ? {...provenance(rec[0],rec[1]), height:Math.max(0,rec[9]),
+        heightConfidence:rec[9]>0?'real-mapped':'filler', levelsMapped:rec[9]<0, finish:'filler'} : {}),
+    poly: rec?.[4] || osmPolys[String(idx)] || null,
+    holes: rec?.[5] || osmHoles[String(idx)] || null,
     heroCovered,
     name: label,
     gameName: label,
@@ -163,7 +173,7 @@ for (let rIdx = 0; rIdx < ntData.roads.length; rIdx++) {
     const len = Math.hypot(bx - ax, bz - az);
     if (tier <= 1 && len > 22) DRIVABLE_SEGS.push({ ax, az, bx, bz, tier, hw });
     if (tier === 0 && len > 42 && rIdx % 4 === 0 && i === 0) {
-      GANTRY_SPOTS.push({ x: (ax + bx) * 0.5, z: (az + bz) * 0.5, rot: -Math.atan2(bz - az, bx - ax), hw, name: name || 'BISWA BANGLA SARANI' });
+      GANTRY_SPOTS.push({ x: (ax + bx) * 0.5, z: (az + bz) * 0.5, rot: -Math.atan2(bz - az, bx - ax), hw, name: name || 'NEW TOWN' });
     }
 
     const r = hw + 6;
@@ -292,6 +302,22 @@ function nearRoad(x, z, pad = 2.0) {
   return false;
 }
 
+// Flat polygon rings use half-units relative to the building centre.
+export function footprintHit(b, x, z, radius) {
+  x = (x-b.x)*2; z = (z-b.z)*2;
+  if (pointInFlatPoly(x,z,b.poly) && !b.holes?.some(h=>pointInFlatPoly(x,z,h))) return true;
+  function nearEdge(loop) {
+    for(let i=0,j=loop.length-2;i<loop.length;j=i,i+=2){
+      const dx=loop[i]-loop[j], dz=loop[i+1]-loop[j+1];
+      const rx=x-loop[j], rz=z-loop[j+1];
+      const t=Math.max(0,Math.min(1,(rx*dx+rz*dz)/(dx*dx+dz*dz||1)));
+      if((rx-dx*t)**2+(rz-dz*t)**2<4*radius*radius)return true;
+    }
+    return false;
+  }
+  return nearEdge(b.poly) || !!b.holes?.some(nearEdge);
+}
+
 export function isNewtownSurfaceBlocked(x, z) {
   if (x >= 20 && x <= 1365 && z >= 20 && z <= 1060) return false;
   if (nearRoad(x, z, 2.8)) return true;
@@ -302,6 +328,7 @@ export function isNewtownSurfaceBlocked(x, z) {
     for (let i = 0; i < blist.length; i++) {
       const b = blist[i];
       if (b.heroKind === 'park') continue;
+      if (b.poly) { if(footprintHit(b,x,z,1.4)) return true; continue; }
       const dx = x - b.x, dz = z - b.z, c = Math.cos(b.a), s = Math.sin(b.a);
       if (Math.abs(dx * c + dz * s) < b.w * 0.5 + 1.4 && Math.abs(dz * c - dx * s) < b.d * 0.5 + 1.4) return true;
     }
@@ -356,6 +383,7 @@ export function newtownHit(x, z, r = 0.65) {
     for (let i = 0; i < blist.length; i++) {
       const b = blist[i];
       if (b.heroKind) continue;
+      if (b.poly) { if(footprintHit(b,x,z,r)) return true; continue; }
       const dx = x - b.x, dz = z - b.z;
       const c = Math.cos(b.a), s = Math.sin(b.a);
       const u = Math.abs(dx * c + dz * s), v = Math.abs(dz * c - dx * s);
@@ -393,6 +421,16 @@ for (const h of NEWTOWN_HEROES) {
   }
 }
 
+export const CITY_STOPS = makeStops(newtownHit, nearRoad);
+const spotChunks = new Map(), siteChunks = new Map();
+for (const p of CITY_STOPS) hashPush(spotChunks,Math.floor(p.x/CHUNK),Math.floor(p.z/CHUNK),p);
+for (const site of city.sites) {
+  if(site.id===513994267) continue; // The integrated pilot owns campus ground and plantings.
+  const x=site.path.filter((_,i)=>!(i%2)), z=site.path.filter((_,i)=>i%2);
+  hashPush(siteChunks,Math.floor((Math.min(...x)+Math.max(...x))/(2*CHUNK)),
+    Math.floor((Math.min(...z)+Math.max(...z))/(2*CHUNK)),{...site,wings:NEWTOWN_BUILDINGS.filter(b=>b.campus===site.id)});
+}
+
 export function nearbyNewtownDoor(p) {
   const cx = Math.floor(p.x / NAV_CELL), cz = Math.floor(p.z / NAV_CELL);
   let best = null;
@@ -401,7 +439,7 @@ export function nearbyNewtownDoor(p) {
       const list = bGrid.get((cx + dx) + ':' + (cz + dz));
       if (!list) continue;
       for (const b of list) {
-        if (b.heroKind === 'park') continue;
+        if (b.heroKind === 'park' || b.campus || b.source) continue;
         const rx = p.x - b.x, rz = p.z - b.z;
         const reach = b.heroKind ? 22 : Math.max(b.w, b.d) * 0.5 + 6.5;
         if (Math.abs(rx) > reach || Math.abs(rz) > reach) continue;
@@ -563,6 +601,12 @@ export function drawNewtownAtlas(g, cx, cz, k, isMini, halfW, halfH) {
   g.fillStyle = isMini ? '#5c6658' : '#131b18';
   g.fillRect(NEWTOWN_BOUNDS.minX, NEWTOWN_BOUNDS.minZ, NEWTOWN_BOUNDS.maxX - NEWTOWN_BOUNDS.minX, NEWTOWN_BOUNDS.maxZ - NEWTOWN_BOUNDS.minZ);
 
+  if (k>.18) for (const {path,type} of city.sites) {
+    g.fillStyle = type==='hospital'?'#694449':'#265553';
+    g.beginPath();
+    for(let i=0;i<path.length;i+=2)g.lineTo(path[i],path[i+1]);
+    g.closePath();g.fill();
+  }
   const seenPk = new Set();
   g.fillStyle = isMini ? '#5f7356' : '#1d3225';
   for (let ix = cx0; ix <= cx1; ix++) for (let iz = cz0; iz <= cz1; iz++) {
@@ -1071,6 +1115,12 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
     const dummy = new T.Object3D();
     const tint = new T.Color();
 
+    if (spotChunks.has(k) || siteChunks.has(k)) {
+      const decor=new T.Group(); decor.name='CityDecor';
+      addStreetscape(decor,disposables,spotChunks.get(k)||[],siteChunks.get(k)||[],polyShape,isNewtownSurfaceBlocked);
+      decor.visible=document.getElementById('cityDecor')?.checked ?? true;
+      g.add(decor);
+    }
     // 1. Parks
     for (const pk of parkChunks.get(k) || []) {
       const geo = new T.ShapeGeometry(polyShape(pk.outer, pk.holes));
@@ -1209,14 +1259,15 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
         const b = bList[bi];
         const ang = -b.a, c = Math.cos(b.a), s = Math.sin(b.a);
         const toW = (u, v) => ({ x: b.x + c * u - s * v, z: b.z + s * u + c * v });
-        const totalH = Math.max(4.8, b.floors * 3.1 + (b.bkind === 4 ? 1.8 : 3.6));
+        const totalH = b.height || Math.max(4.8, b.floors * 3.1 + (b.bkind === 4 ? 1.8 : 3.6));
         const isGlassIT = b.bkind === 1, isMall = b.bkind === 2, isCivic = b.bkind === 3;
         const isHouse = b.bkind === 4 && b.floors <= 4, isParking = b.bkind === 5, isWorship = b.bkind === 6, isSkylight = b.bkind === 7;
-        const wallCol = isGlassIT ? '#dce2e8' : isMall ? '#efe8da' : isParking ? '#8d9297' : isWorship ? '#f5efe2' : isHouse ? HOUSE_WALLS[(bi + Math.abs(Math.round(b.x))) % HOUSE_WALLS.length] : isCivic ? '#eef1f4' : APT_WALLS[(Math.abs(Math.round(b.x + b.z)) + bi) % APT_WALLS.length];
-        const trimCol = isGlassIT ? '#526470' : isMall ? SHOP_AWNINGS[bi % SHOP_AWNINGS.length] : isWorship ? '#d4822a' : TRIM_COLS[bi % TRIM_COLS.length];
+        const wallCol = b.campus ? '#f0e1c6' : isGlassIT ? '#dce2e8' : isMall ? '#efe8da' : isParking ? '#8d9297' : isWorship ? '#f5efe2' : isHouse ? HOUSE_WALLS[(bi + Math.abs(Math.round(b.x))) % HOUSE_WALLS.length] : isCivic ? '#eef1f4' : APT_WALLS[(Math.abs(Math.round(b.x + b.z)) + bi) % APT_WALLS.length];
+        const trimCol = b.campus ? ['#41787b','#ab583e','#365f77','#b57c4a'][b.campus%4] : isGlassIT ? '#526470' : isMall ? SHOP_AWNINGS[bi % SHOP_AWNINGS.length] : isWorship ? '#d4822a' : TRIM_COLS[bi % TRIM_COLS.length];
         const stiltCol = STILT_COLS[bi % 2];
 
-        aprons.push({ x: b.x, y: 0.075, z: b.z, w: b.w + 2.0, h: 0.15, d: b.d + 2.0, ry: ang });
+        if (b.campus) campusRelief(b, totalH, trimParts, trimCol);
+        if (!b.poly) aprons.push({ x: b.x, y: 0.075, z: b.z, w: b.w + 2.0, h: 0.15, d: b.d + 2.0, ry: ang });
 
         // Exact OSM multi-vertex polygon + courtyard hole extrusion (L/U/H/courtyard/curved shapes!)
         if (b.poly && b.poly.length >= 6) {
@@ -1227,8 +1278,8 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
             for (let i = 0; i < hr.length; i += 2) arr.push(new T.Vector2(hr[i] * 0.5, -hr[i + 1] * 0.5));
             return arr;
           }) : null;
-          extrudeOsmFootprint(polyPlast, polyTrim, polyGlass, pts2, holeLoops, b.x, b.z, 0.15, totalH, wallCol, trimCol, { balconies: b.bkind === 0, floors: b.floors, skylight: isSkylight });
-          if (!isSkylight) trimParts.push({ x: b.x, y: totalH + 1.35, z: b.z, w: Math.min(3.4, b.w * 0.25), h: 2.3, d: Math.min(3.4, b.d * 0.25), ry: ang, col: '#e8e6df' });
+          extrudeOsmFootprint(polyPlast, polyTrim, polyGlass, pts2, holeLoops, b.x, b.z, 0, totalH, wallCol, trimCol, { balconies: b.bkind === 0, floors: b.floors, skylight: isSkylight });
+          if (!isSkylight && !b.source && footprintHit(b,b.x,b.z,0)) trimParts.push({ x: b.x, y: totalH + 1.35, z: b.z, w: Math.min(3.4, b.w * 0.25), h: 2.3, d: Math.min(3.4, b.d * 0.25), ry: ang, col: '#e8e6df' });
           continue;
         }
 
@@ -1451,12 +1502,18 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
     const rad = coarse ? 1 : 2;
     for (let dx = -rad; dx <= rad; dx++) for (let dz = -rad; dz <= rad; dz++) want.add((cx + dx) + ':' + (cz + dz));
     for (const [k, item] of activeChunks) {
-      if (!want.has(k)) { root.remove(item.g); for (const d of item.disposables) d.dispose(); activeChunks.delete(k); }
+      if (!want.has(k)) { root.remove(item.g); item.g.traverse(m=>{if(m.isInstancedMesh)m.dispose()}); for (const d of item.disposables) d.dispose(); activeChunks.delete(k); }
     }
     for (const k of want) {
       if (!activeChunks.has(k)) { const [kx, kz] = k.split(':').map(Number); activeChunks.set(k, buildChunk(kx, kz)); }
     }
   }
 
+  document.getElementById('cityDecor')?.addEventListener('change', e=>{
+    for(const {g} of activeChunks.values()){
+      const deco=g.getObjectByName('CityDecor');
+      if(deco)deco.visible=e.target.checked;
+    }
+  });
   return { update, setAudit: amityPilot.setAudit, root };
 }

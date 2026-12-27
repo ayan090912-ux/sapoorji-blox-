@@ -14,6 +14,12 @@ Open the [district map](Unreal/README.md#district-map) with **N**. Press **Tab**
 
 Start with a look, enter a display name, and choose **Enter New Town**. Open **Games** in the top bar to play.
 
+## Schools and city exploration
+
+Use **Spawn → New Town School** or **DPS New Town**, then **E / Stamp**. **Map → Schools** and **Map → City** list 257 mapped stops, including campuses, food and transport. Start a route from **Games → City passport**. Look for the new northern area and school buildings in the WebGL edition. See [coverage, assets, limitations and collaboration notes](Source/city/README.md).
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) and [Overture Maps Foundation](https://docs.overturemaps.org/attribution/) · ODbL 1.0. Facades and heights are illustrative, not a survey.
+
 ## New in the browser edition
 
 Choose a character model in **Looks**, try on outfits and switch between daylight, sunset and night. Drive the GT Coupé from **Games → Boulevard Sprint** or ride a bicycle, scooter or motorcycle around town. Open **My flat** to see the revised Spandan, Sparsh and Spriha layouts.

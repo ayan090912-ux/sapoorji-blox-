@@ -1,5 +1,5 @@
 import {samples,south,north,station} from './pond.js';
-import {NEWTOWN_BOUNDS,NEWTOWN_HEROES} from './newtown.js';
+import {NEWTOWN_BOUNDS,NEWTOWN_HEROES,CITY_STOPS} from './newtown.js';
 // Ground-truth OSM & ESRI Z18 master layout of Shapoorji Pallonji Shukhobrishti inside full New Town Kolkata.
 export const bounds=NEWTOWN_BOUNDS,spawn={x:711,z:559.0};
 export const outline=[[32,38],[218,38],[278,60],[344,120],[420,178],[520,176],[600,112],[656,115],[705,136],[865,120],[965,165],[1002,95],[1072,95],[1120,118],[1240,182],[1348,170],[1352,394],[1348,595],[1346,900],[1305,1035],[1018,1030],[945,868],[600,868],[555,848],[195,845],[88,745],[88,394],[148,355],[176,260],[132,185],[55,182],[32,152]];
@@ -130,5 +130,6 @@ export const venues=[
 ];
 for(const v of venues)pin(v.name,v.x,v.z,{...v,kind:'game',yaw:0});
 for(const h of NEWTOWN_HEROES)pin(h.name,h.x,h.z,{isHero:true,heroKind:h.heroKind,kind:h.kind,description:h.description,yaw:0});
+for(const place of CITY_STOPS)pin(place.name,place.x,place.z,place);
 export const demoResidents=[['Maya',704,556,'#ff8658'],['Kai',719,553,'#40abed'],['Noor',705.4,572,'#bd6bea']].map(([name,x,z,color],i)=>({name:name+' · demo',x,z,color,angle:i-1,dialog:'Turn on Garden trail in the menu to find six gold stars along the island bridge.'}));
 export const outfitColors=["#3b7fca","#ed8269","#7a9b68","#bc8ced","#d4b15e","#3b434c"];

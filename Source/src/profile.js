@@ -15,6 +15,8 @@ const quickSpawns=[
  {label:'Eco Park',sub:'New Town Lake',match:'Eco Park'},
  {label:'Amity University',sub:'Codex GIS GLB',match:'Amity University Kolkata'},
  {label:'Axis Mall',sub:'Action Area I',match:'Axis Mall'},
+ {label:'New Town School',sub:'Campus trail',match:'The New Town School'},
+ {label:'DPS New Town',sub:'Campus trail',match:'Delhi Public School, New Town'},
  {label:'City Centre 2',sub:'Action Area II',match:'City Centre 2'}
 ];
 

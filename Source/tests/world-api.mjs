@@ -49,3 +49,13 @@ assert(!far.messages.some(m=>m.body==='Tea?'));
 const moving=await (await call({...c,sitting:false,item:'fake',ride:'bike'})).json();
 const rider=moving.players.find(p=>p.id===c.id);assert.equal(rider.ride,'bike');assert.equal(rider.item,'');assert.equal(rider.sitting,false);
 console.log('PASS: nearby chat filtering, shared bench, drink & riding states');
+
+const visitor={...a,id:randomUUID(),key:randomUUID(),x:-3926,z:-5521};
+assert((await (await call({...visitor,message:'Northern stop',scope:'near'})).json()).messageAccepted);
+const nearby=await (await call({...b,x:-3910,z:-5519})).json();
+const visible=nearby.players.find(p=>p.id===visitor.id);
+assert.deepEqual([visible.x,visible.z],[visitor.x,visitor.z]);
+assert(nearby.messages.some(m=>m.scope==='near'&&m.body==='Northern stop'));
+const elsewhere=await (await call({...b,x:-3750,z:-5000})).json();
+assert(!elsewhere.messages.some(m=>m.body==='Northern stop'));
+console.log('PASS: north district presence and nearby-only chat');

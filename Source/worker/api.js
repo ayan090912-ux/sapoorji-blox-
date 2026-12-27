@@ -46,12 +46,14 @@ export async function worldAPI(request,env){
  if(path==='/api/leave'){await db.prepare('DELETE FROM players WHERE id=? AND "key"=?').bind(b.id,b.key).run();return json({ok:true})}
  const name=(typeof b.name==='string'?b.name.replace(/[^\p{L}\p{M}\p{N} _-]/gu,'').trim().slice(0,18):'')||'Guest';
  if(!existing){const count=await db.prepare('SELECT count(*) AS n FROM players WHERE seen_at>?').bind(now-18000).first();if(count.n>=30)return json({error:'Prototype room is full'},429);}
- await db.prepare('INSERT INTO players(id,"key",name,x,z,angle,color,walking,jump,wave,seen_at) VALUES (?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,x=excluded.x,z=excluded.z,angle=excluded.angle,color=excluded.color,walking=excluded.walking,jump=excluded.jump,wave=excluded.wave,seen_at=excluded.seen_at WHERE players."key"=excluded."key"').bind(b.id,b.key,name,clamp(b.x,20,1340,710),clamp(b.z,24,1070,552),clamp(b.angle,-100,100,0),packLook(b),b.walking===true?1:0,clamp(b.jump,0,2.5),b.wave===true?1:0,now).run();
+ // Match the complete game bounds, not just the original residential district.
+ const px=clamp(b.x,-8600,2200,710),pz=clamp(b.z,-6200,3400,552);
+ await db.prepare('INSERT INTO players(id,"key",name,x,z,angle,color,walking,jump,wave,seen_at) VALUES (?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,x=excluded.x,z=excluded.z,angle=excluded.angle,color=excluded.color,walking=excluded.walking,jump=excluded.jump,wave=excluded.wave,seen_at=excluded.seen_at WHERE players."key"=excluded."key"').bind(b.id,b.key,name,px,pz,clamp(b.angle,-100,100,0),packLook(b),b.walking===true?1:0,clamp(b.jump,0,2.5),b.wave===true?1:0,now).run();
  await db.prepare("UPDATE profiles SET name=? WHERE id=? AND name<>?").bind(name,b.id,name).run();
  let messageAccepted=true;
  // Mark positional messages outside the allowed chat character set. These
  // are public at the marked location for 1 hour, never private messages.
- const px=clamp(b.x,20,1340,710),pz=clamp(b.z,24,1070,552);
+
  const tag=b.scope==='near'?'\u001e'+Math.round(px)+','+Math.round(pz)+'|':'';
  if(typeof b.message==='string'&&b.message.trim()){const msg=b.message.replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,160);if(!msg||(existing?.last_message||0)>now-3500)messageAccepted=false;else await db.batch([db.prepare('INSERT INTO messages(player,name,body,created_at) VALUES(?,?,?,?)').bind(b.id,name,tag+msg,now),db.prepare('UPDATE players SET last_message=? WHERE id=? AND "key"=?').bind(now,b.id,b.key)]);}
  const results=await db.batch([

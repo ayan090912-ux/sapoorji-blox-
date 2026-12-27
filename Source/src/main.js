@@ -37,6 +37,7 @@ import {skyline} from './horizon.js';
 import {atBuilding,stepHeightAt} from './garden.js';
 import {inAmityTile,amityGroundAt,AMITY_TILE_BOUNDS} from './amityPilot.js';
 import {skyAt} from './sky.js';
+import {passport} from './passport.js';
 import {bounds,spawn,buildings,landmarks,demoResidents,outfitColors} from './layout.js';
 const $=id=>document.getElementById(id), game=$('game'); let canvas=$('world');
 game.classList.add('not-playing');
@@ -50,10 +51,13 @@ const scene=new THREE.Scene();scene.background=new THREE.Color('#86bae8');scene.
 if(!software){
  const pmrem=new THREE.PMREMGenerator(renderer);pmrem.compileEquirectangularShader();
  const envTex=finish('lighting');
- const applyEnv=()=>{try{scene.environment=pmrem.fromEquirectangular(envTex).texture;scene.environmentIntensity=.42;}catch{}};
- if(envTex.image?.complete||envTex.image?.width)applyEnv();
- else envTex.onUpdate=applyEnv;
- setTimeout(()=>{if(!scene.environment&&(envTex.image?.complete||envTex.image?.width))applyEnv()},900);
+ // Do not start a nested PMREM render from a GPU texture upload.
+ const applyEnv=(tries=0)=>{
+  if(!envTex.image?.width){if(tries<100)setTimeout(()=>applyEnv(tries+1),100);else pmrem.dispose();return}
+  try{scene.environment=pmrem.fromEquirectangular(envTex).texture;scene.environmentIntensity=.42}
+  catch(e){console.warn('Environment lighting unavailable',e)}finally{pmrem.dispose()}
+ };
+ applyEnv();
 }
 const hemi=new THREE.HemisphereLight('#e6f3ff','#7d8f66',1.95);scene.add(hemi);
 const playerBounce=new THREE.PointLight('#dceaff',0,9.5,1.5);scene.add(playerBounce);
@@ -229,6 +233,7 @@ function getStrangers(){
  for(const g of world.guards.active)list.push(g);
  return list;
 }
+const discovery=passport(landmarks,player.root.position,toast);
 function findNearby(){let candidates=world.points.map(p=>({...p,d:Math.hypot(player.root.position.x-p.x,player.root.position.z-p.z)}));
  residents.forEach((r,i)=>candidates.push({type:'stranger',id:'res-'+i,name:r.name.replace(' · demo',''),color:r.color,description:r.dialog,d:Math.hypot(player.root.position.x-r.x,player.root.position.z-r.z)}));
  activity.walkers.forEach(w=>{if(w.root.visible)candidates.push({type:'stranger',id:w.strangerId,name:w.strangerName,color:'#ff9c5c',description:'A neighbour walking along the street.',d:Math.hypot(player.root.position.x-w.root.position.x,player.root.position.z-w.root.position.z)})});
@@ -239,6 +244,8 @@ function findNearby(){let candidates=world.points.map(p=>({...p,d:Math.hypot(pla
  const entrance=nearbyDoor(player.root.position);if(entrance)candidates.push(entrance);
  const garden=candidates.find(p=>p.type==='game'&&p.d<4.4);
  if(garden)return garden;
+ const stop=discovery.nearby();
+ if(stop)return {...stop,type:'city'};
  const priority=p=>p.d-(p.type==='entrance'&&p.d<1.6?2.3:0)-(p.type==='pet'&&p.d<2.4?1.6:0)-(['shop','bench','ride','traffic_ride','parked_ride'].includes(p.type)?1.24:0);
  return candidates.filter(p=>p.d<4.5&&p.type!=='place').sort((a,b)=>priority(a)-priority(b))[0]||null;}
 
@@ -396,6 +403,7 @@ $('strangerCallBtn').onclick=()=>{const s=near&&(near.type==='stranger'||near.ty
 $('scCall').onclick=()=>startStrangerCall(activeStranger);
 
 function interact(){if(trials?.mode==="fetch"){trials.toss();return}if(!joined||isUI())return;if(ride){dismount();return}if(sitting){sitting=false;return}near=findNearby();if(near?.type==='stranger'){openStrangerChat(near);return}if(near?.type==='player'){$('friendsBtn').click();return}if(!near)return;keyboard.clear();
+ if(near.type==='city'){discovery.collect(near);return}
  if(near.type==='game'){playGarden(near);return}
  if(near.type==='arena'){$('rbxArena').click();return}
  if(near.type==='uno'){clubs.openUno();return}
@@ -773,6 +781,9 @@ function toggleShiftLock(){
 }
 if($('rbxMenu'))$('rbxMenu').onclick=()=>{sfx.play('click');drawer(true)};
 if($('rbxChat'))$('rbxChat').onclick=()=>{sfx.play('click');$('chatToggle').click()};
+const extraBar=$('cityMore');
+extraBar.onclick=()=>extraBar.setAttribute('aria-expanded',String(extraBar.getAttribute('aria-expanded')!=='true'));
+$('rbxTopbar').addEventListener('click',e=>{if(e.target!==extraBar)extraBar.setAttribute('aria-expanded','false')});
 if($('rbxMap'))$('rbxMap').onclick=()=>{sfx.play('click');$('mapBtn').click()};
 if($('rbxMap3d'))$('rbxMap3d').onclick=()=>{sfx.play('click');$('bird').click()};
 let auditMode=false;
@@ -794,7 +805,7 @@ const playGarden=outings({sfx,route(p){
  if(trials.mode)trials.cancel();
  keyboard.clear();sitting=false;drawMap.guideTo(p)
 }});
-$('gamesBtn').onclick=()=>{keyboard.clear();$('gameList').showModal();$('gameList').scrollTop=0};
+$('gamesBtn').onclick=()=>{keyboard.clear();discovery.show(drawMap.guideTo);$('gameList').showModal();$('gameList').scrollTop=0};
 $('playArena').onclick=()=>{$('gameList').close();$('rbxArena').click()};
 $('rbxArena').onclick=()=>{sfx.play('click');dismount();keyboard.clear();arena.openLogin()};
 if($('rbxShiftLock'))$('rbxShiftLock').onclick=toggleShiftLock;
@@ -1133,7 +1144,7 @@ function animate(now){if(software)requestAnimationFrame(animate);if(document.hid
  if(collecting)trail(p);
  if(++frame%(software?1:5)===0){
    drawMap(getStrangers());near=findNearby();syncStrangerUI();
-   const action=trials.mode==='fetch'?'':ride?'Park':sitting?'Stand':near?.type==='game'?'Play':near?.type==='arena'?'Battle Arena':near?.type==='uno'?'Play UNO':near?.type==='ludo'?'Play Ludo':near?.type==='hideseek'?'Hide & Seek':near?.type==='hs_tag'?'Tag!':near?.type==='entrance'?'Enter':near?.type==='bin'?(item?'Toss trash':'Dustbin'):near?.type==='pet'?(near.petRef?.follow?'Stay':'Pet'):near?.type==='shop'?'Shop':near?.type==='bench'?'Sit':(near?.type==='ride'||near?.type==='traffic_ride'||near?.type==='parked_ride')?(near?.type==='ride'?'Ride':'Drive'):(near&&near.type!=='stranger'&&near.type!=='player')?'Meet':'';
+   const action=trials.mode==='fetch'?'':ride?'Park':sitting?'Stand':near?.type==='city'?'Stamp':near?.type==='game'?'Play':near?.type==='arena'?'Battle Arena':near?.type==='uno'?'Play UNO':near?.type==='ludo'?'Play Ludo':near?.type==='hideseek'?'Hide & Seek':near?.type==='hs_tag'?'Tag!':near?.type==='entrance'?'Enter':near?.type==='bin'?(item?'Toss trash':'Dustbin'):near?.type==='pet'?(near.petRef?.follow?'Stay':'Pet'):near?.type==='shop'?'Shop':near?.type==='bench'?'Sit':(near?.type==='ride'||near?.type==='traffic_ride'||near?.type==='parked_ride')?(near?.type==='ride'?'Ride':'Drive'):(near&&near.type!=='stranger'&&near.type!=='player')?'Meet':'';
    const use=$('interact');use.hidden=!action;
    if(use.getAttribute('aria-label')!==action){
     use.querySelector('small').textContent=action;use.setAttribute('aria-label',action);

@@ -123,7 +123,8 @@ export function extrudeOsmFootprint(pBuf, cBuf, gBuf, rawPts2, rawHoles2, bx, bz
       if (L < 0.25) continue;
       const ux = edx / L, uz = edz / L;
       // Outward normal for outer CCW loop (and inward toward courtyard for CW hole loop)
-      const nx = edz / L, nz = -edx / L;
+      // Z was reflected above: the old sign buried glazing inside the solid.
+      const nx = -edz / L, nz = edx / L;
 
       if (opt.skylight) {
         pushQuad(gBuf, [x0, y0, z0], [x1, y0, z1], [x1, y1, z1], [x0, y1, z0], colT);
@@ -227,7 +228,7 @@ export function drawMap3DBuildings2D(g, bList, k, isMini) {
           g.closePath();
         }
       }
-      g.fill();
+      g.fill('evenodd');
     } else {
       g.save();
       g.translate(b.x, b.z); g.rotate(b.a);

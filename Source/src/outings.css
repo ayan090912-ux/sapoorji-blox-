@@ -1,4 +1,7 @@
-#atlas .map-filters{grid-template-columns:repeat(6,minmax(0,1fr))}
+#atlas .map-filters{grid-template-columns:repeat(4,minmax(0,1fr))}
+#cityTrail #cityNext{width:100%;background:#8fe2cb;color:#11352e;white-space:normal;height:auto;padding:11px 14px}
+#cityScore,#schoolScore{color:#8fe2cb;font-variant-numeric:tabular-nums}
+@media(max-height:560px){#atlas .map-filters{display:flex;overflow-x:auto}#atlas .map-filters button{min-width:57px}}
 #atlas .map-credit{position:absolute;bottom:8px;right:10px;background:#101418e6;border-radius:5px;color:#cfdbd5;font:11px/1.4 system-ui;padding:3px 6px;pointer-events:auto;z-index:3}
 #atlas .map-credit a{color:inherit;text-decoration:underline}
 #gameList{width:min(510px,94vw)}
@@ -40,4 +43,17 @@
  #gardenRoutes button{column-gap:8px;padding:8px}
  #gardenRoutes span{font-size:11px}
  #gardenRoutes strong{font-size:12px}
+}
+.cityDecor{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:12px;color:#cad8dd}
+.cityDecor input{width:18px;height:18px;accent-color:#8fe2cb}
+#cityMore{display:none}
+@media(max-width:680px){
+ #game.playing #rbxTopbar{right:auto;width:max-content;max-width:calc(100vw - 20px);gap:1px;flex-wrap:wrap}
+ #game.playing #rbxTopbar .rbx-pill{padding:0 8px;min-width:33px;height:36px;font-size:12px}
+ #game.playing #rbxTopbar #cityMore{display:flex;align-items:center;justify-content:center}
+ #cityMore[aria-expanded=false]~button{display:none}
+ #game.playing #rbxTopbar:has(#cityMore[aria-expanded=true]){max-width:min(330px,calc(100vw - 20px))}
+ #atlas .map-credit{font-size:9px;bottom:auto;right:auto;top:6px}
+ #atlas .legend{display:none}
+ #atlas .atlas-side{min-height:0}
 }
