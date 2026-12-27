@@ -1,7 +1,7 @@
 // Full New Town (Action Areas I, II & III, Sector V MAR, Eco Park, Biswa Bangla Gate)
-// 19 Bespoke Blender 5.3.0 Hero Landmarks + 1,288 real multi-vertex OSM polygon extrusions +
+// 39 Bespoke Blender 5.3.0 Hero Landmarks + 1,463 real multi-vertex OSM polygon extrusions & 25 courtyard holes +
 // Shapoorji-grade Unreal PBR materials, multi-story parallax shader glazing, pitched villa roofs,
-// bevelled Kolkata blue-white kerbstones, landscaped medians, overhead expressway gantries & VergeLamps.
+// cantilevered apartment balconies, Sector V curtain fins, bevelled kerbstones & VergeLamps.
 import * as T from 'three';
 import ntData from './newtownData.json' with { type: 'json' };
 import ntLandmarks from './newtownLandmarks.json' with { type: 'json' };
@@ -18,29 +18,49 @@ export const NEWTOWN_BOUNDS = {
 };
 
 const KIND_TO_NT = { gate: 'transit', transit: 'transit', mall: 'mall', office: 'office', civic: 'civic', park: 'civic' };
-const BTYPE_TO_NT = ['apt', 'office', 'mall', 'civic', 'apt'];
+const BTYPE_TO_NT = ['apt', 'office', 'mall', 'civic', 'apt', 'civic', 'civic', 'office'];
 
-// Hero bespoke Blender 5.3.0 monument placements (verified dry coordinates + road alignments)
+// 39 Hero bespoke Blender 5.3.0 monument placements (100% OSM-verified dry coordinates + clearances)
 const HERO_PLACEMENTS = [
-  { key: 'Hero_BiswaBanglaGate',   x: -3899, z: 916,   ry: 0.0,  clearR: 42 },
-  { key: 'Hero_ConventionCentre',  x: -3795, z: 620,   ry: 0.15, clearR: 62 },
+  { key: 'Hero_BiswaBanglaGate',   x: -3874, z: 936,   ry: 0.0,  clearR: 52 },
+  { key: 'Hero_ConventionCentre',  x: -3735, z: 394,   ry: 0.14, clearR: 120 },
+  { key: 'Hero_HIDCOBhawan',       x: -3786, z: 726,   ry: 0.14, clearR: 42 },
+  { key: 'Hero_RabindraTirtha',    x: -3788, z: 806,   ry: 0.18, clearR: 38 },
   { key: 'Hero_Westin',            x: -4711, z: -1537, ry: 0.25, clearR: 52 },
-  { key: 'Hero_WaxMuseum',         x: -4644, z: -1524, ry: 0.22, clearR: 36 },
-  { key: 'Hero_AxisMall',          x: -4935, z: 1091,  ry: 0.12, clearR: 54 },
-  { key: 'Hero_CityCentre2',       x: -7975, z: -3445, ry: 0.08, clearR: 64 },
-  { key: 'Hero_NazrulTirtha',      x: -6548, z: 1397,  ry: 0.14, clearR: 42 },
-  { key: 'Hero_RabindraTirtha',    x: -3788, z: 806,   ry: 0.18, clearR: 42 },
-  { key: 'Hero_TCSEcospace',       x: -2274, z: -542,  ry: 0.10, clearR: 66 },
+  { key: 'Hero_WaxMuseum',         x: -4644, z: -1524, ry: 0.22, clearR: 34 },
+  { key: 'Hero_TaalKutir',         x: -4929, z: -707,  ry: 0.10, clearR: 54 },
+  { key: 'Hero_AxisMall',          x: -5216, z: 1233,  ry: 0.12, clearR: 72 },
+  { key: 'Hero_CentralMall',       x: -5494, z: 905,   ry: 0.12, clearR: 86 },
+  { key: 'Hero_Novotel',           x: -5006, z: 1178,  ry: 0.15, clearR: 54 },
+  { key: 'Hero_PridePlaza',        x: -4961, z: 898,   ry: 0.15, clearR: 44 },
+  { key: 'Hero_Fairfield',         x: -4242, z: 1056,  ry: 0.14, clearR: 42 },
+  { key: 'Hero_CityCentre2',       x: -7952, z: -3454, ry: 0.08, clearR: 78 },
+  { key: 'Hero_TajCityCentre',     x: -7969, z: -3568, ry: 0.08, clearR: 44 },
+  { key: 'Hero_NazrulTirtha',      x: -6547, z: 1394,  ry: 0.14, clearR: 44 },
+  { key: 'Hero_CoalIndia',         x: -6702, z: 1413,  ry: 0.14, clearR: 68 },
   { key: 'Hero_DLF1',              x: -6279, z: 1382,  ry: 0.12, clearR: 62 },
-  { key: 'Hero_Technopolis',       x: -7630, z: 1958,  ry: 0.20, clearR: 44 },
-  { key: 'Hero_UnitechCandor',     x: -2820, z: 1130,  ry: 0.10, clearR: 60 },
-  { key: 'Hero_TataMedical',       x: -2905, z: 1002,  ry: 0.15, clearR: 56 },
-  { key: 'Hero_Novotel',           x: -5032, z: 1218,  ry: 0.15, clearR: 46 },
-  { key: 'Hero_Rosedale',          x: -1144, z: 2209,  ry: 0.0,  clearR: 58 },
-  { key: 'Hero_Uniworld',          x: -947,  z: 1905,  ry: 0.10, clearR: 56 },
-  { key: 'Hero_EcoWonders',        x: -4930, z: -1540, ry: 0.30, clearR: 48 },
-  { key: 'Hero_Eiffel',            x: -5000, z: -1710, ry: 0.20, clearR: 30 },
+  { key: 'Hero_GodrejWaterside',   x: -7410, z: 2810,  ry: 0.14, clearR: 82 },
+  { key: 'Hero_AdventzInfinity',   x: -7853, z: 2123,  ry: 0.18, clearR: 46 },
+  { key: 'Hero_Technopolis',       x: -7624, z: 2051,  ry: 0.16, clearR: 52 },
+  { key: 'Hero_MartinBurn',        x: -7736, z: 1984,  ry: 0.18, clearR: 36 },
+  { key: 'Hero_TCSEcospace',       x: -2274, z: -542,  ry: 0.10, clearR: 72 },
+  { key: 'Hero_ManiCasadona',      x: -2558, z: -368,  ry: 0.12, clearR: 92 },
+  { key: 'Hero_DLF2',              x: -2237, z: 439,   ry: 0.10, clearR: 88 },
+  { key: 'Hero_Cognizant',         x: -2565, z: 945,   ry: 0.12, clearR: 96 },
+  { key: 'Hero_UnitechCandor',     x: -2642, z: 1126,  ry: 0.10, clearR: 66 },
+  { key: 'Hero_TataMedical',       x: -2955, z: 743,   ry: 0.15, clearR: 86 },
+  { key: 'Hero_AmityUniversity',   x: -2769, z: -1683, ry: 0.14, clearR: 72 },
+  { key: 'Hero_StXaviers',         x: -1403, z: 2481,  ry: 0.08, clearR: 76 },
+  { key: 'Hero_Rosedale',          x: -1144, z: 2140,  ry: 0.0,  clearR: 48 },
+  { key: 'Hero_Uniworld',          x: -520,  z: 2345,  ry: 0.10, clearR: 36 },
+  { key: 'Hero_Eiffel',            x: -5066, z: -703,  ry: 0.20, clearR: 32 },
   { key: 'Hero_EcoIsland',         x: -5280, z: -1250, ry: 0.15, clearR: 42 },
+  { key: 'Hero_TajMahal',          x: -5606, z: -2517, ry: 0.0,  clearR: 26 },
+  { key: 'Hero_PyramidGiza',       x: -5661, z: -2508, ry: 0.0,  clearR: 28 },
+  { key: 'Hero_Colosseum',         x: -5590, z: -2466, ry: 0.0,  clearR: 24 },
+  { key: 'Hero_Petra',             x: -5663, z: -2556, ry: 0.0,  clearR: 22 },
+  { key: 'Hero_GreatWall',         x: -5555, z: -2492, ry: 0.0,  clearR: 32 },
+  { key: 'Hero_ChristRedeemer',    x: -5666, z: -2641, ry: 0.0,  clearR: 20 },
 ];
 
 export const NEWTOWN_HEROES = ntData.heroes.map(([name, x, z, kind, description]) => ({
@@ -88,8 +108,9 @@ const hashPush = (map, gx, gz, item) => {
 const inShukhoRough = (x, z) => x > 42 && x < 1318 && z > 48 && z < 1018;
 const nearHeroComplex = (x, z) => HERO_PLACEMENTS.some(h => (x - h.x) ** 2 + (z - h.z) ** 2 < h.clearR ** 2);
 const osmPolys = ntData.polys || {};
+const osmHoles = ntData.holes || {};
 
-// Pre-built building descriptors (attaching real multi-vertex OSM polygons & skipping generic overlap on Hero sites!)
+// Pre-built building descriptors (attaching real multi-vertex OSM polygons + courtyard holes & skipping overlap on Hero sites!)
 export const NEWTOWN_BUILDINGS = ntData.buildings.map(([x, z, w, d, a100, floors, bkind, nameIdx], idx) => {
   const nm = ntData.names[nameIdx] || '';
   const ntKind = BTYPE_TO_NT[bkind] || 'apt';
@@ -100,6 +121,7 @@ export const NEWTOWN_BUILDINGS = ntData.buildings.map(([x, z, w, d, a100, floors
     idx,
     x, z, w, d, a, floors, bkind,
     poly: osmPolys[String(idx)] || null,
+    holes: osmHoles[String(idx)] || null,
     heroCovered,
     name: label,
     gameName: label,
@@ -881,14 +903,21 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
 
   // Monument bilingual sky signs above key landmarks
   for (const [title, sub, x, y, z, bg, fg, acc, rotY] of [
-    ['BISWA BANGLA GATE', 'বিশ্ব বাংলা গেট · NEW TOWN KOLKATA', -3899, 27, 946, '#12283d', '#ffffff', '#63c5ff', 0],
+    ['BISWA BANGLA GATE', 'বিশ্ব বাংলা গেট · NEW TOWN KOLKATA', -3874, 27, 968, '#12283d', '#ffffff', '#63c5ff', 0],
     ['THE WESTIN KOLKATA', 'MOTHER\'S WAX MUSEUM · OPPOSITE ECO PARK', -4711, 14, -1502, '#1d2b3a', '#ffffff', '#e6c27a', 0.25],
-    ['AXIS MALL · AA-I', 'SHOPPING · MULTIPLEX · ACTION AREA I', -4935, 16, 1126, '#1a2028', '#ffffff', '#f04e37', 0.12],
-    ['CITY CENTRE 2', 'CELEBRATION KUND · CHINAR PARK · AA-II', -7975, 17, -3406, '#281d18', '#ffffff', '#e8a23a', 0.08],
-    ['ECO PARK · SEVEN WONDERS', 'PRAKRITI TIRTHA · NEW TOWN LAKE', -4920, 6.2, -1512, '#1b4a33', '#ffffff', '#b8e06c', 0.3],
-    ['NAZRUL TIRTHA', 'ABIN DESIGN STUDIO · NEW TOWN', -6548, 12, 1426, '#23272b', '#ffffff', '#ffb86c', 0.14],
+    ['AXIS MALL · AA-I', 'SHOPPING · MULTIPLEX · ACTION AREA I', -5216, 16, 1272, '#1a2028', '#ffffff', '#f04e37', 0.12],
+    ['CENTRAL MALL · CENTRO', 'ACTION AREA I · MAJOR ARTERIAL ROAD', -5494, 15, 955, '#1e252e', '#ffffff', '#f5a623', 0.12],
+    ['CITY CENTRE 2', 'CELEBRATION KUND · CHINAR PARK · AA-II', -7952, 17, -3415, '#281d18', '#ffffff', '#e8a23a', 0.08],
+    ['ECO PARK · SEVEN WONDERS', 'PRAKRITI TIRTHA · NEW TOWN LAKE', -5606, 6.8, -2485, '#1b4a33', '#ffffff', '#b8e06c', 0.0],
+    ['COAL INDIA · COAL BHAWAN', 'RAJ REWAL · SOLAR-LOUVERED HEADQUARTERS', -6702, 16, 1455, '#2c201b', '#ffffff', '#ff9f43', 0.14],
+    ['MANI CASADONA', 'LEED GOLD SKY-BRIDGE · ACTION AREA II', -2558, 17, -315, '#152432', '#ffffff', '#63c5ff', 0.12],
+    ['AMITY UNIVERSITY KOLKATA', 'HARSHRINGAR JALI CAMPUS · AA-II', -2769, 14, -1630, '#1e2a2f', '#ffffff', '#ffd166', 0.14],
+    ['ST. XAVIER\'S UNIVERSITY', 'ACTION AREA III · NEW TOWN', -1403, 15, 2530, '#2a1b18', '#ffffff', '#ff9f70', 0.08],
+    ['TAJ TAAL KUTIR', 'STUDIO LOTUS · ECO PARK LAKEFRONT', -4929, 11, -660, '#2b1814', '#ffffff', '#f0b86e', 0.10],
+    ['NAZRUL TIRTHA', 'ABIN DESIGN STUDIO · NEW TOWN', -6547, 12, 1430, '#23272b', '#ffffff', '#ffb86c', 0.14],
     ['TCS ECOSPACE', 'AMBUJA NEOTIA · ACTION AREA II', -2274, 15, -498, '#16292a', '#ffffff', '#4cd964', 0.1],
     ['DLF IT PARK 1', 'HAFEEZ CONTRACTOR · ACTION AREA I', -6279, 16, 1424, '#182430', '#ffffff', '#5ac8fa', 0.12],
+    ['GODREJ WATERSIDE', 'SECTOR V WATERFRONT IT TOWERS', -7410, 16, 2848, '#15262e', '#ffffff', '#58d5c9', 0.14],
   ]) {
     const sm = new T.Mesh(new T.PlaneGeometry(18, 4.4), makeMonumentSign(title, sub, bg, fg, acc));
     sm.position.set(x, y, z); sm.rotation.y = rotY;
@@ -1150,7 +1179,7 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
       g.add(deckM, railM, pierM);
     }
 
-    // 6. REAL NON-RECTANGULAR POLYGONS + PITCHED HOUSES + L-WING APARTMENTS + COLORFUL MARKETS!
+    // 6. REAL NON-RECTANGULAR POLYGONS + COURTYARD HOLES + PITCHED HOUSES + BALCONIES + ARCHITECTURAL FACADES
     const bList = bldChunks.get(k) || [];
     if (bList.length) {
       const aprons = [], darkCores = [], plasterMass = [], glazingSkins = [], trimParts = [], pitchedRoofs = [];
@@ -1161,38 +1190,78 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
         const ang = -b.a, c = Math.cos(b.a), s = Math.sin(b.a);
         const toW = (u, v) => ({ x: b.x + c * u - s * v, z: b.z + s * u + c * v });
         const totalH = Math.max(4.8, b.floors * 3.1 + (b.bkind === 4 ? 1.8 : 3.6));
-        const isGlassIT = b.bkind === 1, isMall = b.bkind === 2, isHouse = b.bkind === 4 && b.floors <= 4;
-        const wallCol = isGlassIT ? '#dce2e8' : isMall ? '#efe8da' : isHouse ? HOUSE_WALLS[(bi + Math.abs(Math.round(b.x))) % HOUSE_WALLS.length] : b.bkind === 3 ? '#eef1f4' : APT_WALLS[(Math.abs(Math.round(b.x + b.z)) + bi) % APT_WALLS.length];
-        const trimCol = isGlassIT ? '#526470' : isMall ? SHOP_AWNINGS[bi % SHOP_AWNINGS.length] : TRIM_COLS[bi % TRIM_COLS.length];
+        const isGlassIT = b.bkind === 1, isMall = b.bkind === 2, isCivic = b.bkind === 3;
+        const isHouse = b.bkind === 4 && b.floors <= 4, isParking = b.bkind === 5, isWorship = b.bkind === 6, isSkylight = b.bkind === 7;
+        const wallCol = isGlassIT ? '#dce2e8' : isMall ? '#efe8da' : isParking ? '#8d9297' : isWorship ? '#f5efe2' : isHouse ? HOUSE_WALLS[(bi + Math.abs(Math.round(b.x))) % HOUSE_WALLS.length] : isCivic ? '#eef1f4' : APT_WALLS[(Math.abs(Math.round(b.x + b.z)) + bi) % APT_WALLS.length];
+        const trimCol = isGlassIT ? '#526470' : isMall ? SHOP_AWNINGS[bi % SHOP_AWNINGS.length] : isWorship ? '#d4822a' : TRIM_COLS[bi % TRIM_COLS.length];
         const stiltCol = STILT_COLS[bi % 2];
 
         aprons.push({ x: b.x, y: 0.075, z: b.z, w: b.w + 2.0, h: 0.15, d: b.d + 2.0, ry: ang });
 
-        // Exact OSM multi-vertex polygon extrusion (L/U/H/courtyard/hex/curved shapes!)
-        if (b.poly && b.poly.length >= 10) {
+        // Exact OSM multi-vertex polygon + courtyard hole extrusion (L/U/H/courtyard/curved shapes!)
+        if (b.poly && b.poly.length >= 6) {
           const pts2 = [];
           for (let i = 0; i < b.poly.length; i += 2) pts2.push(new T.Vector2(b.poly[i] * 0.5, -b.poly[i + 1] * 0.5));
-          extrudeOsmFootprint(polyPlast, polyTrim, polyGlass, pts2, b.x, b.z, 0.15, totalH, wallCol, trimCol);
-          // Rooftop stair mumty room on center
-          trimParts.push({ x: b.x, y: totalH + 1.35, z: b.z, w: 3.4, h: 2.4, d: 3.4, ry: ang, col: '#e8e6df' });
+          const holeLoops = b.holes ? b.holes.map(hr => {
+            const arr = [];
+            for (let i = 0; i < hr.length; i += 2) arr.push(new T.Vector2(hr[i] * 0.5, -hr[i + 1] * 0.5));
+            return arr;
+          }) : null;
+          extrudeOsmFootprint(polyPlast, polyTrim, polyGlass, pts2, holeLoops, b.x, b.z, 0.15, totalH, wallCol, trimCol, { balconies: b.bkind === 0, floors: b.floors, skylight: isSkylight });
+          if (!isSkylight) trimParts.push({ x: b.x, y: totalH + 1.35, z: b.z, w: Math.min(3.4, b.w * 0.25), h: 2.3, d: Math.min(3.4, b.d * 0.25), ry: ang, col: '#e8e6df' });
           continue;
         }
 
-        // Low-rise Independent Houses / Sector Villas -> Pitched/Hipped Terracotta & Slate Roofs + Verandas!
+        // Parking Decks (bkind === 5): open multi-story concrete floor trays & low perimeter curbs
+        if (isParking) {
+          const decks = Math.max(2, Math.min(5, b.floors));
+          darkCores.push({ x: b.x, y: (decks * 2.8) * 0.5, z: b.z, w: Math.max(4, b.w - 3.6), h: decks * 2.8, d: Math.max(4, b.d - 3.6), ry: ang });
+          for (let f = 0; f <= decks; f++) {
+            trimParts.push({ x: b.x, y: 0.4 + f * 2.8, z: b.z, w: b.w, h: 0.55, d: b.d, ry: ang, col: '#c6c9cc' });
+          }
+          continue;
+        }
+
+        // Places of Worship (bkind === 6): Plinth + sandstone shrine + Shikhara spire or Dome
+        if (isWorship) {
+          plasterMass.push({ x: b.x, y: 0.7, z: b.z, w: b.w + 1.4, h: 1.4, d: b.d + 1.4, ry: ang, col: '#e9dfd0' });
+          plasterMass.push({ x: b.x, y: 3.4, z: b.z, w: b.w * 0.86, h: 4.4, d: b.d * 0.86, ry: ang, col: wallCol });
+          pitchedRoofs.push({ x: b.x, y: 7.8, z: b.z, w: Math.min(b.w, b.d) * 0.55, h: 4.8, d: Math.min(b.w, b.d) * 0.55, ry: ang, col: trimCol });
+          continue;
+        }
+
+        // Plotted Independent Houses / Sector Villas (bkind === 4): Multi-tier terraces, pitched or parapet roofs + water tank
         if (isHouse) {
           const sw = Math.max(4.5, b.w), sd = Math.max(4.5, b.d), roofCol = HOUSE_ROOFS[(bi + Math.abs(Math.round(b.z))) % HOUSE_ROOFS.length];
-          plasterMass.push({ x: b.x, y: totalH * 0.5, z: b.z, w: sw, h: totalH, d: sd, ry: ang, col: wallCol });
-          glazingSkins.push({ x: b.x, y: totalH * 0.52, z: b.z, w: Math.max(2.2, sw - 1.6), h: Math.max(2.4, totalH - 1.2), d: sd + 0.12, ry: ang });
-          glazingSkins.push({ x: b.x, y: totalH * 0.52, z: b.z, w: sw + 0.12, h: Math.max(2.4, totalH - 1.2), d: Math.max(2.2, sd - 1.6), ry: ang });
-          const roofH = Math.max(1.8, Math.min(4.2, Math.min(sw, sd) * 0.28));
-          pitchedRoofs.push({ x: b.x, y: totalH + roofH * 0.5 - 0.1, z: b.z, w: sw + 1.2, h: roofH, d: sd + 1.2, ry: ang, col: roofCol });
-          // Ground porch veranda canopy
+          const hasPitched = (bi + Math.round(b.x)) % 2 === 0;
+          const twoTier = b.floors >= 2 && sw > 7.5 && sd > 7.5 && bi % 3 !== 0;
+          const mainH = twoTier ? totalH * 0.68 : totalH;
+          plasterMass.push({ x: b.x, y: mainH * 0.5, z: b.z, w: sw, h: mainH, d: sd, ry: ang, col: wallCol });
+          glazingSkins.push({ x: b.x, y: mainH * 0.52, z: b.z, w: Math.max(2.2, sw - 1.6), h: Math.max(2.2, mainH - 1.1), d: sd + 0.12, ry: ang });
+          glazingSkins.push({ x: b.x, y: mainH * 0.52, z: b.z, w: sw + 0.12, h: Math.max(2.2, mainH - 1.1), d: Math.max(2.2, sd - 1.6), ry: ang });
+          if (twoTier) {
+            const uP = toW(-sw * 0.12, -sd * 0.10), uH = totalH * 0.36;
+            plasterMass.push({ x: uP.x, y: mainH + uH * 0.5, z: uP.z, w: sw * 0.66, h: uH, d: sd * 0.68, ry: ang, col: wallCol });
+            glazingSkins.push({ x: uP.x, y: mainH + uH * 0.5, z: uP.z, w: sw * 0.50, h: uH * 0.72, d: sd * 0.68 + 0.12, ry: ang });
+            trimParts.push({ x: b.x, y: mainH + 0.42, z: b.z, w: sw + 0.3, h: 0.75, d: sd + 0.3, ry: ang, col: '#ebe6da' });
+          }
+          const topBase = twoTier ? mainH + totalH * 0.36 : mainH;
+          if (hasPitched) {
+            const rP = twoTier ? toW(-sw * 0.12, -sd * 0.10) : { x: b.x, z: b.z };
+            const rw = twoTier ? sw * 0.66 + 1.0 : sw + 1.1, rd = twoTier ? sd * 0.68 + 1.0 : sd + 1.1;
+            const roofH = Math.max(1.7, Math.min(3.8, Math.min(rw, rd) * 0.28));
+            pitchedRoofs.push({ x: rP.x, y: topBase + roofH * 0.5 - 0.1, z: rP.z, w: rw, h: roofH, d: rd, ry: ang, col: roofCol });
+          } else {
+            trimParts.push({ x: b.x, y: topBase + 0.35, z: b.z, w: sw + 0.25, h: 0.70, d: sd + 0.25, ry: ang, col: roofCol });
+            const tk = toW(sw * 0.18, -sd * 0.18);
+            trimParts.push({ x: tk.x, y: topBase + 0.95, z: tk.z, w: 1.4, h: 1.3, d: 1.4, ry: ang, col: '#2b5876' }); // classic Kolkata terrace water tank!
+          }
           const vp = toW(0, sd * 0.5 + 0.8);
-          trimParts.push({ x: vp.x, y: Math.min(3.3, totalH * 0.65), z: vp.z, w: Math.min(sw * 0.6, 4.4), h: 0.26, d: 1.8, ry: ang, col: roofCol });
+          trimParts.push({ x: vp.x, y: Math.min(3.3, mainH * 0.65), z: vp.z, w: Math.min(sw * 0.6, 4.4), h: 0.26, d: 1.8, ry: ang, col: roofCol });
           continue;
         }
 
-        // Distinct L-Wing / Twin-Wing / Stepped-Crown multi-story towers
+        // Distinct L-Wing / Twin-Wing / Stepped-Crown Multi-Story Towers (Apartments, IT, Malls, Institutional)
         const splitTwin = b.w > 34 && b.d > 34 && !isMall;
         const lWing = !splitTwin && b.bkind === 0 && b.w > 22 && b.d > 14 && bi % 3 === 1;
         const subTowers = splitTwin
@@ -1231,17 +1300,41 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
           glazingSkins.push({ x: wp.x, y: midY, z: wp.z, w: sw + 0.14, h: gH, d: gD, ry: ang });
 
           trimParts.push({ x: wp.x, y: baseH + 0.08, z: wp.z, w: sw + 0.34, h: 0.24, d: sd + 0.34, ry: ang, col: '#ebe6da' });
-          const bandStep = b.floors > 8 ? 3 : 2;
+          const bandStep = b.floors > 12 ? 3 : 2;
           for (let f = bandStep; f < b.floors; f += bandStep) {
             const fy = baseH + f * 3.1;
-            if (fy < H - 1.2) trimParts.push({ x: wp.x, y: fy, z: wp.z, w: sw + 0.34, h: 0.20, d: sd + 0.34, ry: ang, col: isGlassIT ? trimCol : '#f1efe9' });
+            if (fy < H - 1.2) {
+              trimParts.push({ x: wp.x, y: fy, z: wp.z, w: sw + (isCivic ? 0.75 : 0.36), h: 0.22, d: sd + (isCivic ? 0.75 : 0.36), ry: ang, col: isGlassIT ? trimCol : isCivic ? '#dcd5c6' : '#f1efe9' });
+            }
           }
-          if (b.bkind === 0 && sw > 10) for (const cv of [-1, 1]) {
-            const coreP = toW(sub.u, sub.v + cv * (sd * 0.5 + 0.16));
-            trimParts.push({ x: coreP.x, y: midY + 0.2, z: coreP.z, w: Math.min(3.0, sw * 0.18), h: shaftH + 0.6, d: 0.42, ry: ang, col: '#4f606e' });
+
+          // Projecting staggered balconies on Apartments OR Vertical ACP Curtain Mullion Fins on IT/Glass towers!
+          if (!coarse && b.bkind === 0 && sw > 10 && b.floors >= 5) {
+            const balStep = b.floors > 12 ? 3 : 2;
+            const bw = Math.min(4.8, sw * 0.28);
+            for (const cv of [-1, 1]) {
+              const coreP = toW(sub.u, sub.v + cv * (sd * 0.5 + 0.16));
+              trimParts.push({ x: coreP.x, y: midY + 0.2, z: coreP.z, w: Math.min(3.0, sw * 0.18), h: shaftH + 0.6, d: 0.44, ry: ang, col: '#4f606e' });
+              for (const cu of [-0.28, 0.28]) {
+                for (let f = 2; f < b.floors; f += balStep) {
+                  const fy = baseH + f * 3.1 - 1.3;
+                  if (fy >= H - 1.2) break;
+                  const bp = toW(sub.u + cu * sw, sub.v + cv * (sd * 0.5 + 0.55));
+                  trimParts.push({ x: bp.x, y: fy, z: bp.z, w: bw, h: 0.18, d: 1.15, ry: ang, col: '#e8e4da' });
+                  darkCores.push({ x: bp.x, y: fy + 0.45, z: bp.z, w: bw, h: 0.72, d: 1.12, ry: ang });
+                }
+              }
+            }
+          } else if (!coarse && isGlassIT && sw > 12) {
+            const finCount = Math.min(4, Math.floor(sw / 10));
+            for (let fi = 1; fi <= finCount; fi++) {
+              const fu = -sw * 0.5 + (sw * fi) / (finCount + 1);
+              const fp = toW(sub.u + fu, sub.v);
+              trimParts.push({ x: fp.x, y: midY, z: fp.z, w: 0.34, h: shaftH, d: sd + 0.45, ry: ang, col: '#4c5b67' });
+            }
           }
+
           if (isGlassIT && sw > 10) {
-            // Sleek upper stepped mechanical penthouse crown on IT blocks
             trimParts.push({ x: wp.x, y: H + 2.2, z: wp.z, w: sw * 0.68, h: 4.2, d: sd * 0.68, ry: ang, col: '#3a4650' });
           } else {
             trimParts.push({ x: wp.x, y: H + 0.14, z: wp.z, w: sw + 0.44, h: 0.36, d: sd + 0.44, ry: ang, col: trimCol });

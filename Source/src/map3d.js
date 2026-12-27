@@ -64,23 +64,36 @@ export function decodeMap3DMesh(encoded, material = null) {
   return material ? new T.Mesh(g, material) : g;
 }
 
-/**
- * Extrude real multi-vertex OSM footprints using map3d CCW winding check & ShapeUtils ear-clipping.
- * Adds stilt plinth base, main architectural wall mass, parapet cornice cap, and multi-story glazing strips.
- */
-export function extrudeOsmFootprint(pBuf, cBuf, gBuf, rawPts2, bx, bz, y0, y1, wallHex, trimHex) {
-  if (!rawPts2 || rawPts2.length < 3) return;
-  // Enforce map3d CCW winding check (area > 0 in Shape coords (x, -z)) so outward walls never flip inside-out
+function ensureWinding(pts2, ccw = true) {
   let area = 0;
-  for (let i = 0; i < rawPts2.length; i++) {
-    const j = (i + 1) % rawPts2.length;
-    area += rawPts2[i].x * rawPts2[j].y - rawPts2[j].x * rawPts2[i].y;
+  for (let i = 0; i < pts2.length; i++) {
+    const j = (i + 1) % pts2.length;
+    area += pts2[i].x * pts2[j].y - pts2[j].x * pts2[i].y;
   }
-  if (Math.abs(area) < 0.25) return;
-  const pts2 = area > 0 ? rawPts2 : [...rawPts2].reverse();
-  const n = pts2.length;
+  if (Math.abs(area) < 0.2) return null;
+  if (ccw) return area > 0 ? pts2 : [...pts2].reverse();
+  return area < 0 ? pts2 : [...pts2].reverse();
+}
 
-  const colW = new T.Color(wallHex), colT = new T.Color(trimHex), colD = new T.Color('#34393c');
+/**
+ * Extrude real multi-vertex OSM footprints + courtyard holes using map3d CCW/CW winding checks
+ * and ShapeUtils ear-clipping. Adds stilt colonnade base, floor stringcourses, bay pilasters,
+ * multi-story facade glazing/balcony bands, parapet coping, and open courtyard walls.
+ */
+export function extrudeOsmFootprint(pBuf, cBuf, gBuf, rawPts2, rawHoles2, bx, bz, y0, y1, wallHex, trimHex, opt = {}) {
+  if (!rawPts2 || rawPts2.length < 3) return;
+  const pts2 = ensureWinding(rawPts2, true);
+  if (!pts2) return;
+  const holeLoops = [];
+  if (Array.isArray(rawHoles2)) {
+    for (const h of rawHoles2) {
+      if (!h || h.length < 3) continue;
+      const hw = ensureWinding(h, false);
+      if (hw) holeLoops.push(hw);
+    }
+  }
+
+  const colW = new T.Color(wallHex), colT = new T.Color(trimHex), colD = new T.Color('#34393c'), colBalc = new T.Color('#d9d4c9');
   const pushTri = (buf, a, b, c, color) => {
     buf.pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
@@ -96,43 +109,94 @@ export function extrudeOsmFootprint(pBuf, cBuf, gBuf, rawPts2, bx, bz, y0, y1, w
     pushTri(buf, p00, p11, p01, color);
   };
 
-  const stiltH = Math.min(3.5, y1 * 0.38);
-  for (let i = 0; i < n; i++) {
-    const p0 = pts2[i], p1 = pts2[(i + 1) % n];
-    const x0 = bx + p0.x, z0 = bz - p0.y;
-    const x1 = bx + p1.x, z1 = bz - p1.y;
-    const edx = x1 - x0, edz = z1 - z0, L = Math.hypot(edx, edz);
-    if (L < 0.25) continue;
-    const ux = edx / L, uz = edz / L;
-    const nx = edz / L, nz = -edx / L;
+  const stiltH = opt.skylight ? y0 : Math.min(3.5, y1 * 0.36);
+  const floors = Math.max(1, opt.floors || Math.round(y1 / 3.1));
+  const isBalc = !!opt.balconies;
 
-    pushQuad(pBuf, [x0, y0, z0], [x1, y0, z1], [x1, stiltH, z1], [x0, stiltH, z0], colD);
-    pushQuad(pBuf, [x0, stiltH, z0], [x1, stiltH, z1], [x1, y1, z1], [x0, y1, z0], colW);
-    pushQuad(cBuf, [x0 + nx * 0.18, y1, z0 + nz * 0.18], [x1 + nx * 0.18, y1, z1 + nz * 0.18], [x1 + nx * 0.18, y1 + 0.65, z1 + nz * 0.18], [x0 + nx * 0.18, y1 + 0.65, z0 + nz * 0.18], colT);
+  const emitWallRing = (ring, isOuter) => {
+    const n = ring.length;
+    for (let i = 0; i < n; i++) {
+      const p0 = ring[i], p1 = ring[(i + 1) % n];
+      const x0 = bx + p0.x, z0 = bz - p0.y;
+      const x1 = bx + p1.x, z1 = bz - p1.y;
+      const edx = x1 - x0, edz = z1 - z0, L = Math.hypot(edx, edz);
+      if (L < 0.25) continue;
+      const ux = edx / L, uz = edz / L;
+      // Outward normal for outer CCW loop (and inward toward courtyard for CW hole loop)
+      const nx = edz / L, nz = -edx / L;
 
-    if (L >= 3.0 && y1 - stiltH >= 2.8) {
-      const mx0 = x0 + ux * 0.55 + nx * 0.11, mz0 = z0 + uz * 0.55 + nz * 0.11;
-      const mx1 = x1 - ux * 0.55 + nx * 0.11, mz1 = z1 - uz * 0.55 + nz * 0.11;
-      pushQuad(gBuf, [mx0, stiltH + 0.35, mz0], [mx1, stiltH + 0.35, mz1], [mx1, y1 - 0.3, mz1], [mx0, y1 - 0.3, mz0], colT);
+      if (opt.skylight) {
+        pushQuad(gBuf, [x0, y0, z0], [x1, y0, z1], [x1, y1, z1], [x0, y1, z0], colT);
+        continue;
+      }
+
+      // Ground dark stilt recess + perimeter podium plinth cornice
+      pushQuad(pBuf, [x0, y0, z0], [x1, y0, z1], [x1, stiltH, z1], [x0, stiltH, z0], colD);
+      if (isOuter && stiltH >= 2.2) {
+        pushQuad(cBuf, [x0 + nx * 0.22, stiltH, z0 + nz * 0.22], [x1 + nx * 0.22, stiltH, z1 + nz * 0.22], [x1 + nx * 0.22, stiltH + 0.26, z1 + nz * 0.22], [x0 + nx * 0.22, stiltH + 0.26, z0 + nz * 0.22], colT);
+      }
+
+      // Upper architectural facade & parapet coping
+      pushQuad(pBuf, [x0, stiltH, z0], [x1, stiltH, z1], [x1, y1, z1], [x0, y1, z0], colW);
+      pushQuad(cBuf, [x0 + nx * 0.20, y1, z0 + nz * 0.20], [x1 + nx * 0.20, y1, z1 + nz * 0.20], [x1 + nx * 0.20, y1 + 0.65, z1 + nz * 0.20], [x0 + nx * 0.20, y1 + 0.65, z0 + nz * 0.20], colT);
+
+      // Multi-story exterior window glazing strip
+      if (L >= 2.8 && y1 - stiltH >= 2.6) {
+        const mx0 = x0 + ux * 0.45 + nx * 0.12, mz0 = z0 + uz * 0.45 + nz * 0.12;
+        const mx1 = x1 - ux * 0.45 + nx * 0.12, mz1 = z1 - uz * 0.45 + nz * 0.12;
+        pushQuad(gBuf, [mx0, stiltH + 0.35, mz0], [mx1, stiltH + 0.35, mz1], [mx1, y1 - 0.30, mz1], [mx0, y1 - 0.30, mz0], colT);
+      }
+
+      // Floor stringcourse / balcony relief bands across taller facades (`isOuter`)
+      if (isOuter && L >= 5.5 && floors >= 3) {
+        const bandStep = floors >= 10 ? 2 : 1;
+        const proj = isBalc ? 0.55 : 0.22;
+        for (let f = bandStep; f < floors; f += bandStep) {
+          const fy = stiltH + f * ((y1 - stiltH) / floors);
+          if (fy >= y1 - 0.8) break;
+          const bx0 = x0 + ux * 0.35 + nx * proj, bz0 = z0 + uz * 0.35 + nz * proj;
+          const bx1 = x1 - ux * 0.35 + nx * proj, bz1 = z1 - uz * 0.35 + nz * proj;
+          pushQuad(cBuf, [bx0, fy - 0.12, bz0], [bx1, fy - 0.12, bz1], [bx1, fy + 0.16, bz1], [bx0, fy + 0.16, bz0], isBalc ? colBalc : colT);
+          // Horizontal soffit/top ledge so projecting bands read solidly from elevated camera angles!
+          pushQuad(cBuf, [x0 + ux * 0.35, fy + 0.16, z0 + uz * 0.35], [x1 - ux * 0.35, fy + 0.16, z1 - uz * 0.35], [bx1, fy + 0.16, bz1], [bx0, fy + 0.16, bz0], colT);
+        }
+      }
+
+      // Structural bay pilasters along long straight/curved facades
+      if (isOuter && L >= 11.0 && y1 > 6.0) {
+        const bays = Math.min(5, Math.floor(L / 8.5));
+        for (let b = 1; b <= bays; b++) {
+          const frac = b / (bays + 1);
+          const px = x0 + edx * frac, pz = z0 + edz * frac;
+          const pw = 0.28, pnx = nx * 0.22, pnz = nz * 0.22;
+          pushQuad(cBuf, [px - ux * pw + pnx, stiltH, pz - uz * pw + pnz], [px + ux * pw + pnx, stiltH, pz + uz * pw + pnz], [px + ux * pw + pnx, y1, pz + uz * pw + pnz], [px - ux * pw + pnx, y1, pz - uz * pw + pnz], colT);
+        }
+      }
     }
-  }
+  };
 
-  for (const [ia, ib, ic] of T.ShapeUtils.triangulateShape(pts2, [])) {
-    const a = pts2[ia], b = pts2[ib], c = pts2[ic];
+  emitWallRing(pts2, true);
+  for (const h of holeLoops) emitWallRing(h, false);
+
+  const capTarget = opt.skylight ? gBuf : cBuf;
+  for (const [ia, ib, ic] of T.ShapeUtils.triangulateShape(pts2, holeLoops)) {
+    const allPts = holeLoops.length ? [pts2, ...holeLoops].flat() : pts2;
+    const a = allPts[ia], b = allPts[ib], c = allPts[ic];
+    if (!a || !b || !c) continue;
     const ax = bx + a.x, az = bz - a.y, px = bx + b.x, pz = bz - b.y, qx = bx + c.x, qz = bz - c.y;
     const cross = (px - ax) * (qz - az) - (pz - az) * (qx - ax);
-    if (cross <= 0) pushTri(cBuf, [ax, y1 + 0.05, az], [px, y1 + 0.05, pz], [qx, y1 + 0.05, qz], colT);
-    else pushTri(cBuf, [ax, y1 + 0.05, az], [qx, y1 + 0.05, qz], [px, y1 + 0.05, pz], colT);
+    if (cross <= 0) pushTri(capTarget, [ax, y1 + 0.05, az], [px, y1 + 0.05, pz], [qx, y1 + 0.05, qz], colT);
+    else pushTri(capTarget, [ax, y1 + 0.05, az], [qx, y1 + 0.05, qz], [px, y1 + 0.05, pz], colT);
   }
 }
 
 /**
- * Draw 2.5D extruded map3d building footprints with directional elevation shadows onto 2D atlas canvas.
+ * Draw 2.5D extruded map3d building footprints + courtyard holes onto 2D atlas canvas.
  */
 export function drawMap3DBuildings2D(g, bList, k, isMini) {
   const bCols = isMini
-    ? ['#565a55', '#4c5c66', '#5c544e', '#4d5b54', '#58564e']
-    : ['#d6cbb9', '#73a6c2', '#dc9e6b', '#cf9186', '#cdc4ae'];
+    ? ['#565a55', '#4c5c66', '#5c544e', '#4d5b54', '#58564e', '#44484d', '#685947', '#4e6974']
+    : ['#d6cbb9', '#73a6c2', '#dc9e6b', '#cf9186', '#cdc4ae', '#6f777f', '#e5b869', '#82c5df'];
   const drawShadow = !isMini && k > 0.35;
   for (let i = 0; i < bList.length; i++) {
     const b = bList[i];
@@ -153,7 +217,17 @@ export function drawMap3DBuildings2D(g, bList, k, isMini) {
         const px = b.x + b.poly[j] * 0.5, pz = b.z + b.poly[j + 1] * 0.5;
         if (j === 0) g.moveTo(px, pz); else g.lineTo(px, pz);
       }
-      g.closePath(); g.fill();
+      g.closePath();
+      if (b.holes) {
+        for (const hr of b.holes) {
+          for (let j = hr.length - 2; j >= 0; j -= 2) {
+            const hx = b.x + hr[j] * 0.5, hz = b.z + hr[j + 1] * 0.5;
+            if (j === hr.length - 2) g.moveTo(hx, hz); else g.lineTo(hx, hz);
+          }
+          g.closePath();
+        }
+      }
+      g.fill();
     } else {
       g.save();
       g.translate(b.x, b.z); g.rotate(b.a);
