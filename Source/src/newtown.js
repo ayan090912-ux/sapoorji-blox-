@@ -1,8 +1,8 @@
-// Full Greater Kolkata + New Town + Sector V + Shukhobrishti
-// 41 Bespoke Blender 5.3.0 New Town / Sector V Hero Landmarks + 20,735 real OSM/Ghar-Jabo/Overture footprints +
-// Full 26 km x 26 km Kolkata Digital Twin (Howrah Bridge, Howrah Station + Live PIDS, Hooghly River & Ghats,
-// Vidyasagar Setu, Victoria Memorial, CCU Airport, Salt Lake Stadium, Science City, Dakshineswar Temple, 14k+ buildings) +
-// Codex Amity GIS Pilot T_-9_10 & Shapoorji-grade Unreal PBR materials.
+// Full New Town (Sector V, Action Areas I, II & III, Eco Park, Biswa Bangla Gate, Amity T_-9_10 & Shukhobrishti)
+// Powered by anshulsinghrs/Kolkata_digital-Twin urban architecture:
+// Miter-joined GLSL ribbon roads + concrete sidewalks, 5-cluster dappled GLSL tree canopies,
+// weathered architectural facades with louvered shutters & rooftop water tanks, 14 signalized junctions,
+// Kolkata/New Town bus terminuses & shelters, 41 Bespoke Blender 5.3 Landmarks + all 6 GitHub Vehicle GLBs.
 import * as T from 'three';
 import ntData from './newtownData.json' with { type: 'json' };
 import ntLandmarks from './newtownLandmarks.json' with { type: 'json' };
@@ -11,11 +11,21 @@ import { finish } from './finishes.js';
 import { motor } from './motor.js';
 import { extrudeOsmFootprint, drawMap3DBuildings2D } from './map3d.js';
 import { AMITY_TILE_BOUNDS, inAmityTile, amityHit, createAmityPilot } from './amityPilot.js';
-import { KOLKATA_BOUNDS, KOLKATA_HEROES, KOLKATA_ATLAS_ROADS, KOLKATA_META, kolkataGroundAt, kolkataHit, drawKolkataTwinAtlas, createKolkataTwin } from './kolkataTwin.js';
+import {
+  buildRibbonRoadsGeometry,
+  makeRepoRibbonMaterial,
+  makeRepoTreeResources,
+  makeRepoBuildingMaterial,
+  createSignalsAndFacilities,
+  createNewtownVehicleSystem,
+} from './newtownRepoKit.js';
 
-export { kolkataGroundAt };
-
-export const NEWTOWN_BOUNDS = { ...KOLKATA_BOUNDS };
+export const NEWTOWN_BOUNDS = {
+  minX: ntData.bounds[0],
+  maxX: ntData.bounds[1],
+  minZ: ntData.bounds[2],
+  maxZ: ntData.bounds[3],
+};
 
 const KIND_TO_NT = { gate: 'transit', transit: 'transit', mall: 'mall', office: 'office', civic: 'civic', park: 'civic' };
 const BTYPE_TO_NT = ['apt', 'office', 'mall', 'civic', 'apt', 'civic', 'civic', 'office'];
@@ -69,7 +79,7 @@ const HERO_FIX_COORDS = {
   'Rabindra Tirtha': [-3701, 824],
 };
 
-export const NEWTOWN_HEROES = [
+const baseHeroes = [
   ...ntData.heroes.map(([name, rawX, rawZ, kind, description]) => {
     const isAmity = name === 'Amity University Kolkata';
     const fix = HERO_FIX_COORDS[name];
@@ -115,8 +125,37 @@ export const NEWTOWN_HEROES = [
     w: 42, d: 38, a: 0, floors: 18, bhk: 2, perFloor: 4, t: 3,
     family: 'Sector V · Infinity Benchmark', gameName: 'Infinity Benchmark (Sector V)', cluster: false,
   },
-  ...KOLKATA_HEROES,
 ];
+
+// Add named New Town Bus Stands, Colleges, Schools, Hospitals, Police & Markets from OSM facilities
+const seenHeroNames = new Set(baseHeroes.map(h => h.name));
+for (const [fKind, fName, fx, fz] of ntData.facilities || []) {
+  if (!['bus_station', 'college', 'school', 'hospital', 'market', 'police'].includes(fKind)) continue;
+  if (seenHeroNames.has(fName)) continue;
+  seenHeroNames.add(fName);
+  const heroKind = fKind === 'bus_station' ? 'transit' : fKind === 'market' ? 'mall' : 'civic';
+  baseHeroes.push({
+    name: fName,
+    x: fx,
+    z: fz,
+    kind: fKind === 'market' ? 'shop' : 'place',
+    heroKind,
+    ntKind: KIND_TO_NT[heroKind] || 'civic',
+    description: `New Town ${fKind.replace('_', ' ')} facility mapped from OSM (${fName}).`,
+    w: fKind === 'bus_station' ? 28 : 42,
+    d: fKind === 'bus_station' ? 18 : 34,
+    a: 0,
+    floors: fKind === 'bus_station' ? 1 : 5,
+    bhk: 2,
+    perFloor: 4,
+    t: fKind === 'market' ? 4 : 3,
+    family: 'New Town · ' + fName,
+    gameName: fName,
+    cluster: false,
+  });
+}
+
+export const NEWTOWN_HEROES = baseHeroes;
 
 const NAV_CELL = 48;
 const CHUNK = 360;
@@ -189,7 +228,7 @@ for (const h of NEWTOWN_HEROES) {
   for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) hashPush(bGrid, cx + dx, cz + dz, h);
 }
 
-const ROAD_HW = [11.5, 6.5, 4.8, 3.5];
+const ROAD_HW = [11.5, 6.5, 4.8, 3.5, 1.5];
 const DRIVABLE_SEGS = [];
 const GANTRY_SPOTS = [];
 for (let rIdx = 0; rIdx < ntData.roads.length; rIdx++) {
@@ -280,6 +319,14 @@ for (const [width, flat] of ntData.canals) {
     const mx = (flat[i] + flat[i + 2]) * 0.5, mz = (flat[i + 1] + flat[i + 3]) * 0.5;
     hashPush(canalChunks, Math.floor(mx / CHUNK), Math.floor(mz / CHUNK), [width, flat[i], flat[i + 1], flat[i + 2], flat[i + 3]]);
   }
+}
+
+for (const [tx, tz, sc10] of ntData.trees || []) {
+  if (inShukhoRough(tx, tz) || inAmityTile(tx, tz)) continue;
+  const tone = Math.abs(Math.sin(tx * 0.13 + tz * 0.09));
+  hashPush(treeChunks, Math.floor(tx / 120), Math.floor(tz / 120), {
+    x: tx, z: tz, s: (sc10 || 10) * 0.1, tone, kind: Math.floor(tone * 4) % 4,
+  });
 }
 
 for (const [outer, holes, name] of ntData.parks) {
@@ -388,7 +435,6 @@ export const queryNewtownBorders = (x, z, r = 73) => {
 export function newtownHit(x, z, r = 0.65) {
   if (x < NEWTOWN_BOUNDS.minX || x > NEWTOWN_BOUNDS.maxX || z < NEWTOWN_BOUNDS.minZ || z > NEWTOWN_BOUNDS.maxZ) return true;
   if (inAmityTile(x, z)) return amityHit(x, z, r);
-  if (kolkataHit(x, z, r)) return true;
   const cx = Math.floor(x / NAV_CELL), cz = Math.floor(z / NAV_CELL);
   const key = cx + ':' + cz;
   const blist = bGrid.get(key);
@@ -478,11 +524,8 @@ function buildNavGraph() {
     adj[u].push([v, d]); adj[v].push([u, d]);
   };
   for (const [tier, flat] of ntData.roads) {
-    const mul = tier === 0 ? 0.85 : tier === 1 ? 0.95 : tier === 2 ? 1.05 : 1.25;
+    const mul = tier === 0 ? 0.85 : tier === 1 ? 0.95 : tier === 2 ? 1.05 : tier === 4 ? 1.15 : 1.25;
     for (let i = 0; i < flat.length - 2; i += 2) link(snap(flat[i], flat[i + 1]), snap(flat[i + 2], flat[i + 3]), mul);
-  }
-  for (const flat of KOLKATA_ATLAS_ROADS) {
-    for (let i = 0; i < flat.length - 2; i += 2) link(snap(flat[i], flat[i + 1]), snap(flat[i + 2], flat[i + 3]), 0.95);
   }
   const traceSpine = pts => {
     for (let i = 0; i < pts.length - 1; i++) link(snap(pts[i][0], pts[i][1]), snap(pts[i + 1][0], pts[i + 1][1]), 0.9);
@@ -491,25 +534,18 @@ function buildNavGraph() {
   traceSpine([[1292, 420], [1312, 596], [1292, 740], [1278, 898], [1290, 908]]);
   traceSpine([[708, 420], [401, 420], [212, 420], [90, 420], [-25, 420]]);
   traceSpine([[1254, 898], [1278, 898]]);
-  // Bridge river-crossing decks + approach ramps across Howrah Bridge, Vidyasagar Setu & Nivedita Setu
-  const br = KOLKATA_META.bridge;
-  traceSpine([
-    [br.cx - br.dx * 340, br.cz - br.dz * 340],
-    [br.cx, br.cz],
-    [br.cx + br.dx * 340, br.cz + br.dz * 340],
-  ]);
 
+  const okGraphNode = i => !newtownHit(rev[i][0], rev[i][1], 0.72);
   const startSeed = snap(1290, 908);
   const mainComp = new Uint8Array(rev.length);
   const bfsMain = seed => {
     const q = [seed];
     mainComp[seed] = 1;
     for (let qi = 0; qi < q.length; qi++) {
-      for (const [v] of adj[q[qi]]) if (!mainComp[v]) { mainComp[v] = 1; q.push(v); }
+      for (const [v] of adj[q[qi]]) if (!mainComp[v] && okGraphNode(v)) { mainComp[v] = 1; q.push(v); }
     }
   };
   bfsMain(startSeed);
-  // Bridge all landmark locations & isolated road components into mainComp cleanly
   const cellMap = new Map();
   const addCell = i => {
     const ck = Math.floor(rev[i][0] / 120) + ':' + Math.floor(rev[i][1] / 120);
@@ -518,11 +554,23 @@ function buildNavGraph() {
   for (let i = 0; i < rev.length; i++) if (mainComp[i]) addCell(i);
 
   const linkToMain = (tx, tz) => {
-    const p = snap(tx, tz);
-    if (mainComp[p]) return;
+    let px = tx, pz = tz;
+    if (newtownHit(px, pz, 0.72)) {
+      for (let rad = 6; rad <= 48; rad += 6) {
+        let found = false;
+        for (let k = 0; k < 12 && !found; k++) {
+          const ang = (k / 12) * Math.PI * 2;
+          const cx = Math.round(tx + Math.cos(ang) * rad), cz = Math.round(tz + Math.sin(ang) * rad);
+          if (!newtownHit(cx, cz, 0.72)) { px = cx; pz = cz; found = true; }
+        }
+        if (found) break;
+      }
+    }
+    const p = snap(px, pz);
+    if (mainComp[p] || newtownHit(rev[p][0], rev[p][1], 0.72)) return;
     let best = -1, bd = Infinity;
     for (let i = 0; i < rev.length; i++) {
-      if (!mainComp[i]) continue;
+      if (!mainComp[i] || newtownHit(rev[i][0], rev[i][1], 0.72)) continue;
       const d = Math.hypot(rev[i][0] - rev[p][0], rev[i][1] - rev[p][1]);
       if (d < bd) { bd = d; best = i; }
     }
@@ -532,9 +580,6 @@ function buildNavGraph() {
       addCell(p);
     }
   };
-  // Anchor bridge endpoints & all Greater Kolkata / New Town heroes cleanly onto connected graph
-  linkToMain(br.cx - br.dx * 340, br.cz - br.dz * 340);
-  linkToMain(br.cx + br.dx * 340, br.cz + br.dz * 340);
   for (const h of NEWTOWN_HEROES) linkToMain(h.x, h.z);
   cellMap.clear();
   for (let i = 0; i < rev.length; i++) if (mainComp[i]) addCell(i);
@@ -544,6 +589,7 @@ function buildNavGraph() {
 
 export function planNewtownRoute(start, end) {
   const { rev, adj, cellMap } = buildNavGraph();
+  const okNode = i => !newtownHit(rev[i][0], rev[i][1], 0.72);
   const findNearest = (x, z) => {
     const cx = Math.floor(x / 120), cz = Math.floor(z / 120);
     let best = -1, bestD = Infinity;
@@ -554,6 +600,7 @@ export function planNewtownRoute(start, end) {
           const arr = cellMap.get((cx + dx) + ':' + (cz + dz));
           if (!arr) continue;
           for (const i of arr) {
+            if (!okNode(i)) continue;
             const d = Math.hypot(rev[i][0] - x, rev[i][1] - z);
             if (d < bestD) { bestD = d; best = i; }
           }
@@ -563,7 +610,7 @@ export function planNewtownRoute(start, end) {
     }
     if (best === -1) {
       for (let i = 0; i < rev.length; i++) {
-        if (!adj[i].length) continue;
+        if (!adj[i].length || !okNode(i)) continue;
         const d = Math.hypot(rev[i][0] - x, rev[i][1] - z);
         if (d < bestD) { bestD = d; best = i; }
       }
@@ -584,7 +631,7 @@ export function planNewtownRoute(start, end) {
     if (closed[u]) continue; closed[u] = 1;
     if (u === g) { const pts = [{ x: end.x, z: end.z }]; let cur = g; while (cur !== -1) { pts.push({ x: rev[cur][0], z: rev[cur][1] }); cur = parent[cur]; } pts.push({ x: start.x, z: start.z }); return pts.reverse(); }
     for (const [v, w] of adj[u]) {
-      if (closed[v]) continue;
+      if (closed[v] || (v !== g && !okNode(v))) continue;
       const nd = dist[u] + w;
       if (nd < dist[v]) { dist[v] = nd; parent[v] = u; push(v, nd + Math.hypot(rev[v][0] - gx, rev[v][1] - gz) * 0.85); }
     }
@@ -646,7 +693,6 @@ export function drawNewtownAtlas(g, cx, cz, k, isMini, halfW, halfH) {
 
   g.fillStyle = isMini ? '#5c6658' : '#131b18';
   g.fillRect(NEWTOWN_BOUNDS.minX, NEWTOWN_BOUNDS.minZ, NEWTOWN_BOUNDS.maxX - NEWTOWN_BOUNDS.minX, NEWTOWN_BOUNDS.maxZ - NEWTOWN_BOUNDS.minZ);
-  drawKolkataTwinAtlas(g, cx, cz, k, isMini, halfW, halfH);
 
   const seenPk = new Set();
   g.fillStyle = isMini ? '#5f7356' : '#1d3225';
@@ -740,9 +786,7 @@ export function drawNewtownAtlas(g, cx, cz, k, isMini, halfW, halfH) {
     for (const [label, zx, zz] of [
       ['ACTION AREA I', -5350, 1280], ['ACTION AREA II', -4600, -520], ['ACTION AREA III', -1050, 1550],
       ['ECO PARK', -5250, -1380], ['SALT LAKE SEC V', -7550, 2150], ['SHUKHOBRISHTI', 680, 540],
-      ['HOWRAH JUNCTION', -18700, 4850], ['HOWRAH BRIDGE', -17780, 4737], ['BBD BAG', -16450, 4600],
-      ['MAIDAN · VICTORIA', -16550, 7350], ['SALT LAKE STADIUM', -10200, 4300], ['SCIENCE CITY', -10400, 8150],
-      ['CCU AIRPORT', -6750, -5850], ['DAKSHINESWAR', -16350, -6850]
+      ['NEW TOWN BUS STAND', -6070, 1240], ['AMITY T_-9_10', -2860, -1668]
     ]) {
       g.fillText(label, zx, zz);
     }
@@ -970,6 +1014,9 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
   surface(matMetroPier, '#aba596', false, scene);
 
   const matTreeFar = assets.treeMat || new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.84, side: T.DoubleSide });
+  const matRepoRibbon = makeRepoRibbonMaterial(scene);
+  const matRepoBuilding = makeRepoBuildingMaterial(scene);
+  const repoTrees = makeRepoTreeResources();
 
   const boxGeo = new T.BoxGeometry(1, 1, 1);
   const cylGeo = new T.CylinderGeometry(0.5, 0.5, 1, 16);
@@ -1085,7 +1132,7 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
   // =========================================================================
   // POOLED NEAR-PLAYER STREETLIGHTS (VergeLamp) + WARM GROUND GLOW + HERO CARS
   // =========================================================================
-  const lampCountMax = coarse ? 35 : 85;
+  const lampCountMax = coarse ? 45 : 135;
   const lampPool = new T.InstancedMesh(assets.lampGeo || boxGeo, assets.lampMat || new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.65 }), lampCountMax);
   lampPool.name = 'NewTownLamps';
   lampPool.count = 0; lampPool.frustumCulled = false; lampPool.castShadow = !coarse;
@@ -1106,11 +1153,12 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
 
   if (!coarse) {
     const parkedCars = [
-      ['roxx', '#1e2124', -3936, 945, 0.3], ['thar', '#b83227', -3864, 948, -0.4],
-      ['suv', '#f2f3f5', -4910, 1126, 0.1], ['roxx', '#2b455e', -4965, 1122, -0.2],
-      ['thar', '#1f2326', -4680, -1502, 0.2], ['suv', '#dcd8cf', -4735, -1498, 0.2],
-      ['suv', '#30485e', -7945, -3406, 0.15], ['hatchback', '#e07a3d', -8002, -3404, -0.15],
-      ['roxx', '#26292c', -4900, -1505, 0.6], ['car', '#eae6dc', -6250, 1418, 0.1],
+      ['taxi', '#f5b700', -3922, 952, 0.25], ['roxx', '#1e2124', -3936, 945, 0.3], ['thar', '#b83227', -3864, 948, -0.4],
+      ['bus', '#2476b5', -6052, 1260, 0.14], ['taxi', '#f5b700', -6082, 1256, 0.14], ['auto', '#236650', -6105, 1258, 0.2],
+      ['bus', '#2476b5', -5445, 2036, 0.12], ['taxi', '#f5b700', -5202, 1185, 0.1], ['suv', '#f2f3f5', -4910, 1126, 0.1],
+      ['roxx', '#2b455e', -4965, 1122, -0.2], ['thar', '#1f2326', -4680, -1502, 0.2], ['suv', '#dcd8cf', -4735, -1498, 0.2],
+      ['taxi', '#f5b700', -7935, -3404, 0.15], ['suv', '#30485e', -7945, -3406, 0.15], ['hatchback', '#e07a3d', -8002, -3404, -0.15],
+      ['truck', '#d34c37', -7840, 2750, 0.18], ['roxx', '#26292c', -4900, -1505, 0.6], ['car', '#eae6dc', -6250, 1418, 0.1],
     ];
     for (const [kind, col, cx, cz, ry] of parkedCars) {
       const mesh = motor(scene, kind, col, false);
@@ -1130,7 +1178,7 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
       lampPool.instanceMatrix.needsUpdate = true; glowPool.instanceMatrix.needsUpdate = true;
       return;
     }
-    const nearLamps = queryCellMap(lampChunks, p.x, p.z, coarse ? 95 : 145)
+    const nearLamps = queryCellMap(lampChunks, p.x, p.z, coarse ? 115 : 170)
       .sort((a, b) => ((a.x - p.x) ** 2 + (a.z - p.z) ** 2) - ((b.x - p.x) ** 2 + (b.z - p.z) ** 2));
     const dum = new T.Object3D();
     lampPool.count = 0; glowPool.count = 0;
@@ -1193,82 +1241,44 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
       cm.instanceMatrix.needsUpdate = true; g.add(cm);
     }
 
-    // 4. Streets, Sidewalks, MAR Green Medians & Blue-White / Charcoal-White Bevelled Kerbstones
-    const segs = [];
-    for (const r of roadChunks.get(k) || []) {
-      for (let i = 0; i < r.flat.length - 2; i += 2) {
-        const ax = r.flat[i], az = r.flat[i + 1], bx = r.flat[i + 2], bz = r.flat[i + 3];
-        const mx = (ax + bx) * 0.5, mz = (az + bz) * 0.5;
-        if (Math.floor(mx / CHUNK) !== cx || Math.floor(mz / CHUNK) !== cz) continue;
-        if (inAmityTile(mx, mz)) continue;
-        const len = Math.hypot(bx - ax, bz - az);
-        if (len < 0.8) continue;
-        segs.push({ ax, az, bx, bz, mx, mz, len, hw: r.hw, tier: r.tier, ry: -Math.atan2(bz - az, bx - ax) });
+    // 4. Streets, Sidewalks, MAR Green Medians & Blue-White Kerbstones (Kolkata_digital-Twin Ribbon GLSL!)
+    const rList = roadChunks.get(k) || [];
+    if (rList.length) {
+      const ribbonGeo = buildRibbonRoadsGeometry(rList, cx, cz, CHUNK, (mx, mz) => inAmityTile(mx, mz) || inShukhoRough(mx, mz));
+      if (ribbonGeo) {
+        disposables.push(ribbonGeo);
+        const rMesh = new T.Mesh(ribbonGeo, matRepoRibbon);
+        rMesh.receiveShadow = true;
+        g.add(rMesh);
       }
-    }
-
-    if (segs.length) {
-      const roadM = new T.InstancedMesh(boxGeo, matRoadMain, segs.length);
-      const hubM = new T.InstancedMesh(cylGeo, matRoadMain, segs.length);
-      const sidewalkItems = [], medianItems = [], stripeItems = [], kerbItems = [];
-
-      for (let i = 0; i < segs.length; i++) {
-        const s = segs[i];
-        const yAsph = s.tier <= 1 ? 0.044 : 0.040;
-        dummy.position.set(s.mx, yAsph, s.mz); dummy.rotation.set(0, s.ry, 0); dummy.scale.set(s.len + 0.6, 0.042, s.hw * 2);
-        dummy.updateMatrix(); roadM.setMatrixAt(i, dummy.matrix);
-        dummy.position.set(s.ax, yAsph, s.az); dummy.rotation.set(0, 0, 0); dummy.scale.set(s.hw * 2, 0.042, s.hw * 2);
-        dummy.updateMatrix(); hubM.setMatrixAt(i, dummy.matrix);
-
-        const len = s.len, dx = (s.bx - s.ax) / len, dz = (s.bz - s.az) / len, nx = -dz, nz = dx;
-        if (s.tier <= 2 && len > 8) {
-          const swW = s.tier === 0 ? 3.2 : s.tier === 1 ? 2.4 : 1.7;
-          for (const side of [-1, 1]) sidewalkItems.push({ x: s.mx + nx * side * (s.hw + swW * 0.5 + 0.16), z: s.mz + nz * side * (s.hw + swW * 0.5 + 0.16), l: len, w: swW, ry: s.ry });
-        }
-        if (s.tier === 0 && len > 16) medianItems.push({ x: s.mx, z: s.mz, l: len - 5, w: 2.2, ry: s.ry });
-        if (len > 10) {
-          for (let dist = 4; dist < len - 4; dist += 6.8) {
-            const sx = s.ax + dx * dist, sz = s.az + dz * dist;
-            if (s.tier === 0) {
-              stripeItems.push({ x: sx + nx * 5.6, z: sz + nz * 5.6, l: 3.4, w: 0.22, ry: s.ry });
-              stripeItems.push({ x: sx - nx * 5.6, z: sz - nz * 5.6, l: 3.4, w: 0.22, ry: s.ry });
-            } else stripeItems.push({ x: sx, z: sz, l: 3.2, w: 0.18, ry: s.ry });
-          }
-          if (s.tier <= 1 && len > 28) {
-            const cxZ = s.ax + dx * 3.5, czZ = s.az + dz * 3.5, halfS = Math.floor(s.hw - 1.2);
-            for (let kZ = -halfS; kZ <= halfS; kZ += 1.4) {
-              if (s.tier === 0 && Math.abs(kZ) < 1.5) continue;
-              stripeItems.push({ x: cxZ + nx * kZ, z: czZ + nz * kZ, l: 3.8, w: 0.52, ry: s.ry });
+      const medianItems = [], kerbItems = [];
+      for (const r of rList) {
+        if (r.tier > 2) continue;
+        for (let i = 0; i < r.flat.length - 2; i += 2) {
+          const ax = r.flat[i], az = r.flat[i + 1], bx = r.flat[i + 2], bz = r.flat[i + 3];
+          const mx = (ax + bx) * 0.5, mz = (az + bz) * 0.5;
+          if (Math.floor(mx / CHUNK) !== cx || Math.floor(mz / CHUNK) !== cz) continue;
+          if (inAmityTile(mx, mz) || inShukhoRough(mx, mz)) continue;
+          const len = Math.hypot(bx - ax, bz - az);
+          if (len < 10) continue;
+          const dx = (bx - ax) / len, dz = (bz - az) / len, nx = -dz, nz = dx;
+          const ry = -Math.atan2(dz, dx);
+          if (r.tier === 0 && len > 16) medianItems.push({ x: mx, z: mz, l: len - 5, w: 2.2, ry });
+          if (r.tier <= 1 || (!coarse && r.tier === 2 && len > 18)) {
+            const stepK = 4.2, blueWhite = r.tier <= 1;
+            for (let dist = 3; dist < len - 3; dist += stepK) {
+              const kxB = ax + dx * dist, kzB = az + dz * dist;
+              const colHex = (Math.floor(dist / stepK) % 2 === 0) ? '#efeee8' : (blueWhite ? '#295a9c' : '#3a3f42');
+              for (const side of [-1, 1]) kerbItems.push({ x: kxB + nx * side * (r.hw + 0.08), z: kzB + nz * side * (r.hw + 0.08), l: stepK - 0.04, ry: ry + (side > 0 ? 0 : Math.PI), col: colHex });
+              if (r.tier === 0) for (const side of [-1, 1]) kerbItems.push({ x: kxB + nx * side * 1.12, z: kzB + nz * side * 1.12, l: stepK - 0.04, ry: ry + (side > 0 ? Math.PI : 0), col: colHex });
             }
           }
         }
-        if (s.tier <= 2 && len > 10) {
-          const stepK = 3.8, blueWhite = s.tier <= 1;
-          for (let dist = 3; dist < len - 3; dist += stepK) {
-            const kxB = s.ax + dx * dist, kzB = s.az + dz * dist;
-            const colHex = (Math.floor(dist / stepK) % 2 === 0) ? '#efeee8' : (blueWhite ? '#295a9c' : '#3a3f42');
-            for (const side of [-1, 1]) kerbItems.push({ x: kxB + nx * side * (s.hw + 0.08), z: kzB + nz * side * (s.hw + 0.08), l: stepK - 0.04, ry: s.ry + (side > 0 ? 0 : Math.PI), col: colHex });
-            if (s.tier === 0) for (const side of [-1, 1]) kerbItems.push({ x: kxB + nx * side * 1.12, z: kzB + nz * side * 1.12, l: stepK - 0.04, ry: s.ry + (side > 0 ? Math.PI : 0), col: colHex });
-          }
-        }
-      }
-      roadM.instanceMatrix.needsUpdate = true; roadM.receiveShadow = true;
-      hubM.instanceMatrix.needsUpdate = true; hubM.receiveShadow = true; g.add(roadM, hubM);
-
-      if (sidewalkItems.length) {
-        const swM = new T.InstancedMesh(boxGeo, matSidewalk, sidewalkItems.length);
-        sidewalkItems.forEach((s, i) => { dummy.position.set(s.x, 0.072, s.z); dummy.rotation.set(0, s.ry, 0); dummy.scale.set(s.l, 0.09, s.w); dummy.updateMatrix(); swM.setMatrixAt(i, dummy.matrix); });
-        swM.instanceMatrix.needsUpdate = true; swM.receiveShadow = true; g.add(swM);
       }
       if (medianItems.length) {
         const mdM = new T.InstancedMesh(boxGeo, matPark, medianItems.length);
         medianItems.forEach((m, i) => { dummy.position.set(m.x, 0.095, m.z); dummy.rotation.set(0, m.ry, 0); dummy.scale.set(m.l, 0.11, m.w); dummy.updateMatrix(); mdM.setMatrixAt(i, dummy.matrix); });
         mdM.instanceMatrix.needsUpdate = true; mdM.receiveShadow = true; g.add(mdM);
-      }
-      if (stripeItems.length) {
-        const stM = new T.InstancedMesh(boxGeo, matStripe, stripeItems.length);
-        stripeItems.forEach((s, i) => { dummy.position.set(s.x, 0.070, s.z); dummy.rotation.set(0, s.ry, 0); dummy.scale.set(s.l, 0.012, s.w); dummy.updateMatrix(); stM.setMatrixAt(i, dummy.matrix); });
-        stM.instanceMatrix.needsUpdate = true; g.add(stM);
       }
       if (kerbItems.length) {
         const kbM = new T.InstancedMesh(kerbGeo, matKerb, kerbItems.length);
@@ -1297,8 +1307,10 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
     // 6. REAL NON-RECTANGULAR POLYGONS + COURTYARD HOLES + PITCHED HOUSES + BALCONIES + ARCHITECTURAL FACADES
     const bList = bldChunks.get(k) || [];
     if (bList.length) {
-      const aprons = [], darkCores = [], plasterMass = [], glazingSkins = [], trimParts = [], pitchedRoofs = [];
-      const polyPlast = { pos: [], nrm: [], col: [] }, polyTrim = { pos: [], nrm: [], col: [] }, polyGlass = { pos: [], nrm: [], col: [] };
+      const aprons = [], darkCores = [], plasterMass = [], glazingSkins = [], trimParts = [], pitchedRoofs = [], tankParts = [];
+      const polyPlast = { pos: [], nrm: [], col: [], cell: [], info: [] };
+      const polyTrim = { pos: [], nrm: [], col: [], cell: [], info: [] };
+      const polyGlass = { pos: [], nrm: [], col: [] };
 
       for (let bi = 0; bi < bList.length; bi++) {
         const b = bList[bi];
@@ -1327,7 +1339,7 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
             trimParts.push({ x: b.x, y: totalH + 1.35, z: b.z, w: Math.min(3.4, b.w * 0.25), h: 2.3, d: Math.min(3.4, b.d * 0.25), ry: ang, col: '#e8e6df' });
             if (b.floors >= 2) {
               const tkP = toW(b.w * 0.22, -b.d * 0.18);
-              trimParts.push({ x: tkP.x, y: totalH + 0.85, z: tkP.z, w: 1.5, h: 1.4, d: 1.5, ry: ang, col: '#255876' });
+              tankParts.push({ x: tkP.x, y: totalH + 0.95, z: tkP.z, w: 1.5, h: 1.6, d: 1.5, ry: ang, col: (bi % 3 === 0) ? '#214d72' : '#1e2024' });
             }
           }
           if (b.sign && !coarse) {
@@ -1492,6 +1504,12 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
         pg.setAttribute('position', new T.Float32BufferAttribute(buf.pos, 3));
         pg.setAttribute('normal', new T.Float32BufferAttribute(buf.nrm, 3));
         pg.setAttribute('color', new T.Float32BufferAttribute(buf.col, 3));
+        if (buf.cell && buf.cell.length === (buf.pos.length / 3) * 2) {
+          pg.setAttribute('aCell', new T.Float32BufferAttribute(buf.cell, 2));
+        }
+        if (buf.info && buf.info.length === buf.pos.length) {
+          pg.setAttribute('aInfo', new T.Float32BufferAttribute(buf.info, 3));
+        }
         disposables.push(pg);
         const m = new T.Mesh(pg, mat);
         m.castShadow = shadows && !coarse; m.receiveShadow = true; g.add(m);
@@ -1502,13 +1520,14 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
       emitBatch(plasterMass, matPlaster, true, true);
       emitBatch(glazingSkins, matCityGlazing, false, false);
       emitBatch(trimParts, matTrim, true, true);
+      emitBatch(tankParts, matTrim, true, true, cylGeo);
       emitBatch(pitchedRoofs, matRoofPitched, true, true, hipRoofGeo);
-      emitPolyGeo(polyPlast, matVtxPlaster, true);
-      emitPolyGeo(polyTrim, matVtxPlaster, true);
+      emitPolyGeo(polyPlast, matRepoBuilding, true);
+      emitPolyGeo(polyTrim, matRepoBuilding, true);
       emitPolyGeo(polyGlass, matWorldGlazing, false);
     }
 
-    // 7. Distant Shapoorji VergeTree Silhouettes
+    // 7. Kolkata_digital-Twin 5-Cluster Dappled Foliage Trees & Trunks
     const chunkTrees = [];
     const tx0 = Math.floor((cx * CHUNK) / 120), tx1 = Math.floor(((cx + 1) * CHUNK) / 120);
     const tz0 = Math.floor((cz * CHUNK) / 120), tz1 = Math.floor(((cz + 1) * CHUNK) / 120);
@@ -1516,20 +1535,26 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
       for (const tr of treeChunks.get(tx + ':' + tz) || []) if (Math.floor(tr.x / CHUNK) === cx && Math.floor(tr.z / CHUNK) === cz) chunkTrees.push(tr);
     }
     if (chunkTrees.length) {
-      const cap = Math.min(chunkTrees.length, coarse ? 45 : 110);
-      const fm = new T.InstancedMesh(farTreeGeo, matTreeFar, cap);
+      const cap = Math.min(chunkTrees.length, coarse ? 55 : 165);
+      const fm = new T.InstancedMesh(repoTrees.canopyGeo, repoTrees.canopyMat, cap);
+      const tm = new T.InstancedMesh(repoTrees.trunkGeo, repoTrees.trunkMat, cap);
       const stride = Math.max(1, Math.floor(chunkTrees.length / cap));
+      const GREENS = ['#385124', '#425b28', '#2e4422', '#4c5f2b', '#3a4e1f', '#2a3c20'];
       let idx = 0;
       for (let i = 0; i < chunkTrees.length && idx < cap; i += stride) {
-        const tr = chunkTrees[i], kA = tr.tone * 8;
-        dummy.position.set(tr.x, 0.02, tr.z); dummy.rotation.set(0, kA, 0); dummy.scale.setScalar(tr.s * 0.85);
+        const tr = chunkTrees[i], kA = tr.tone * 8, sc = tr.s * 0.85;
+        dummy.position.set(tr.x, 0.02, tr.z); dummy.rotation.set(0, kA, 0); dummy.scale.set(sc * (0.95 + (tr.tone % 0.3)), sc, sc * (0.95 + (tr.tone % 0.3)));
         dummy.updateMatrix(); fm.setMatrixAt(idx, dummy.matrix);
-        fm.setColorAt(idx, tint.setRGB(0.87 + 0.16 * Math.cos(kA), 0.99 + 0.12 * Math.sin(kA), 0.88 + 0.12 * Math.sin(kA)));
+        dummy.scale.setScalar(sc); dummy.updateMatrix(); tm.setMatrixAt(idx, dummy.matrix);
+        tint.set(GREENS[Math.floor(tr.tone * 29) % GREENS.length]).multiplyScalar(0.84 + tr.tone * 0.28);
+        fm.setColorAt(idx, tint);
         idx++;
       }
-      fm.count = idx; fm.instanceMatrix.needsUpdate = true;
+      fm.count = idx; tm.count = idx;
+      fm.instanceMatrix.needsUpdate = true; tm.instanceMatrix.needsUpdate = true;
       if (fm.instanceColor) fm.instanceColor.needsUpdate = true;
-      fm.castShadow = !coarse; fm.receiveShadow = true; g.add(fm);
+      fm.castShadow = !coarse; fm.receiveShadow = true; tm.receiveShadow = true;
+      g.add(fm, tm);
     }
 
     root.add(g);
@@ -1537,11 +1562,17 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
   }
 
   const amityPilot = createAmityPilot(scene, root, software, coarse);
-  const kolkataTwin = createKolkataTwin(scene, root, software, coarse);
+  const sigFacGrp = createSignalsAndFacilities(scene, root, ntData.signals || [], ntData.facilities || [], makeMonumentSign, coarse);
+  const busStations = (ntData.facilities || []).filter(f => f[0] === 'bus_station');
+  const vehSys = createNewtownVehicleSystem(scene, root, DRIVABLE_SEGS, busStations, ntData.signals || [], coarse);
+  let lastT = 0;
 
   function update(p, overhead = false, time = 0) {
+    const dt = lastT ? Math.min(0.08, Math.max(0.001, time - lastT)) : 0.016;
+    lastT = time;
     amityPilot.update(p, overhead);
-    kolkataTwin.update(p, time);
+    sigFacGrp.userData.updateSignals?.(time);
+    vehSys.update(p, dt, time);
     if ((p.x - lastPropX) ** 2 + (p.z - lastPropZ) ** 2 >= 16) {
       lastPropX = p.x; lastPropZ = p.z; updateNearProps(p);
     } else {

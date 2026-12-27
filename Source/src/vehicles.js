@@ -8,6 +8,7 @@ export const VEHICLE_SPECS = {
   commuter_bike:  { label: 'Commuter Bike',  speed: 26, radius: 0.72, halfW: 0.48, halfL: 1.08, mass: 215,  restitution: 0.28, camDist: 7.2,  dismount: 1.8, motor: true,  enclosed: false, cycle: true },
   sportbike:      { label: 'Sports Bike',    speed: 34, radius: 0.75, halfW: 0.50, halfL: 1.12, mass: 265,  restitution: 0.32, camDist: 7.6,  dismount: 1.9, motor: true,  enclosed: false, cycle: true },
   auto:           { label: 'Auto Rickshaw',  speed: 22, radius: 1.05, halfW: 0.86, halfL: 1.48, mass: 480,  restitution: 0.26, camDist: 10.5, dismount: 2.3, motor: true,  enclosed: true,  cycle: false },
+  taxi:           { label: 'Yellow Taxi',    speed: 30, radius: 1.24, halfW: 0.92, halfL: 2.15, mass: 1280, restitution: 0.25, camDist: 12.6, dismount: 2.7, motor: true,  enclosed: true,  cycle: false },
   hatchback:      { label: 'Hatchback',      speed: 31, radius: 1.18, halfW: 1.02, halfL: 2.02, mass: 1080, restitution: 0.24, camDist: 12.2, dismount: 2.6, motor: true,  enclosed: true,  cycle: false },
   car:            { label: 'GT Coupé',       speed: 33, radius: 1.24, halfW: 1.06, halfL: 2.26, mass: 1420, restitution: 0.26, camDist: 13.0, dismount: 2.7, motor: true,  enclosed: true,  cycle: false },
   thar:           { label: 'Mahindra Thar',  speed: 31, radius: 1.32, halfW: 1.08, halfL: 2.18, mass: 1920, restitution: 0.24, camDist: 13.8, dismount: 2.8, motor: true,  enclosed: true,  cycle: false },

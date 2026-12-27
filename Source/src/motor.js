@@ -10,13 +10,14 @@ const lamp='#fff6d7',red='#bb2621',dark='#171b20',rubber='#202025',rim='#c5c6c0'
 function shell(kind,paint){
  const key=kind+paint;if(cache.has(key))return cache.get(key);
  const pos=[],nrm=[],rgb=[],props=[],axes=[],index=[],c=new T.Color();
- const hatch=kind==='hatchback',truck=kind==='truck',pickup=kind==='pickup',bus=kind==='bus';
+ const hatch=kind==='hatchback',truck=kind==='truck',pickup=kind==='pickup',bus=kind==='bus',taxi=kind==='taxi';
  const thar=kind==='thar',roxx=kind==='roxx';
  const suv=kind==='suv',van=kind==='van',auto=kind==='auto',utility=suv||van||auto||hatch;
  const offset=suv?.14:van?.38:auto?.32:0;
+ const tCol=taxi?'#f5b700':paint;
  const apply=(geo,col,rough=.47,ax=null)=>{
   const a=geo.attributes.position,b=geo.attributes.normal,start=pos.length/3;c.set(col);
-  const shine=col===lamp?1:col===red?2:col===glass?3:col===paint?4:0;
+  const shine=col===lamp?1:col===red?2:col===glass?3:col===tCol?4:0;
   for(let i=0;i<a.count;i++){
    pos.push(a.getX(i),a.getY(i),a.getZ(i));nrm.push(b.getX(i),b.getY(i),b.getZ(i));
    rgb.push(c.r,c.g,c.b);props.push(rough,shine);axes.push(ax?.[0]||0,ax?.[1]||0)
@@ -77,7 +78,27 @@ function shell(kind,paint){
     block(k*.945,1.66,-1.56,.05,.46,.56,glass,.01);
     // Roof rails on Thar Roxx
     block(k*.74,2.17,cabZ,.07,.06,cabLen-.45,chrome,.02);
-   }else{
+   // Hindustan Ambassador Yellow Taxi (matching Kolkata_digital-Twin model_vehicles.py)
+ }else if(taxi){
+  block(0,.46,0,1.70,.48,4.25,'#f5b700',.08);
+  block(0,.68,1.25,1.62,.28,1.45,'#f5b700',.07);
+  block(0,.65,-1.35,1.60,.26,1.25,'#f5b700',.07);
+  block(0,.98,-.08,1.50,.58,2.10,glass,.06);
+  block(0,1.30,-.08,1.46,.12,1.95,'#f5b700',.05);
+  block(0,1.42,.15,.60,.14,.25,'#f4f4f0',.02); // TAXI roof board
+  block(0,.42,2.14,1.72,.18,.10,chrome,.03);
+  block(0,.42,-2.14,1.72,.18,.10,chrome,.03);
+  block(0,.58,2.05,1.10,.22,.08,chrome,.02);
+  for(const k of [-1,1]){
+   block(k*.62,.62,2.07,.24,.20,.08,lamp,.04);
+   block(k*.62,.60,-2.07,.20,.22,.08,red,.03);
+   for(const wz of [-1.22,1.22]){
+    const axis=[.28,wz];
+    tube(k*.80,.28,wz,.28,.22,rubber,axis);
+    tube(k*.92,.28,wz,.14,.04,chrome,axis);
+   }
+  }
+ }else{
     block(k*.945,1.66,-.02,.05,.52,.94,glass,.01);
     block(k*.945,1.66,-1.12,.05,.48,.92,glass,.01);
    }
@@ -141,7 +162,27 @@ function shell(kind,paint){
    block(0,1.76,-1.52,2.096,2.22,2.57,'#dad8cd',.054);
    for(let j=0;j<10;j++)block(0,.89+j*.184,-2.821,2.04,.025,.04,chrome);
    block(0,1.25,-1.52,2.12,.22,2.67,paint);
-  }else{
+  // Hindustan Ambassador Yellow Taxi (matching Kolkata_digital-Twin model_vehicles.py)
+ }else if(taxi){
+  block(0,.46,0,1.70,.48,4.25,'#f5b700',.08);
+  block(0,.68,1.25,1.62,.28,1.45,'#f5b700',.07);
+  block(0,.65,-1.35,1.60,.26,1.25,'#f5b700',.07);
+  block(0,.98,-.08,1.50,.58,2.10,glass,.06);
+  block(0,1.30,-.08,1.46,.12,1.95,'#f5b700',.05);
+  block(0,1.42,.15,.60,.14,.25,'#f4f4f0',.02); // TAXI roof board
+  block(0,.42,2.14,1.72,.18,.10,chrome,.03);
+  block(0,.42,-2.14,1.72,.18,.10,chrome,.03);
+  block(0,.58,2.05,1.10,.22,.08,chrome,.02);
+  for(const k of [-1,1]){
+   block(k*.62,.62,2.07,.24,.20,.08,lamp,.04);
+   block(k*.62,.60,-2.07,.20,.22,.08,red,.03);
+   for(const wz of [-1.22,1.22]){
+    const axis=[.28,wz];
+    tube(k*.80,.28,wz,.28,.22,rubber,axis);
+    tube(k*.92,.28,wz,.14,.04,chrome,axis);
+   }
+  }
+ }else{
    block(0,.71,-1.49,2.065,.26,2.52,dark,.04);
    block(0,1.014,-2.664,2.058,.59,.144,paint,.066);
    block(0,1.176,-2.741,.392,.082,.03,dark,.015);
@@ -153,7 +194,27 @@ function shell(kind,paint){
    if(truck){
     for(let j=0;j<14;j++)block(k*1.052,1.74,-.33-.18*j,.044,2.107,.026,chrome);
     block(k*.563,1.752,-2.864,.049,2.13,.048,chrome);
-   }else{
+   // Hindustan Ambassador Yellow Taxi (matching Kolkata_digital-Twin model_vehicles.py)
+ }else if(taxi){
+  block(0,.46,0,1.70,.48,4.25,'#f5b700',.08);
+  block(0,.68,1.25,1.62,.28,1.45,'#f5b700',.07);
+  block(0,.65,-1.35,1.60,.26,1.25,'#f5b700',.07);
+  block(0,.98,-.08,1.50,.58,2.10,glass,.06);
+  block(0,1.30,-.08,1.46,.12,1.95,'#f5b700',.05);
+  block(0,1.42,.15,.60,.14,.25,'#f4f4f0',.02); // TAXI roof board
+  block(0,.42,2.14,1.72,.18,.10,chrome,.03);
+  block(0,.42,-2.14,1.72,.18,.10,chrome,.03);
+  block(0,.58,2.05,1.10,.22,.08,chrome,.02);
+  for(const k of [-1,1]){
+   block(k*.62,.62,2.07,.24,.20,.08,lamp,.04);
+   block(k*.62,.60,-2.07,.20,.22,.08,red,.03);
+   for(const wz of [-1.22,1.22]){
+    const axis=[.28,wz];
+    tube(k*.80,.28,wz,.28,.22,rubber,axis);
+    tube(k*.92,.28,wz,.14,.04,chrome,axis);
+   }
+  }
+ }else{
     block(k*.96,1.026,-1.47,.18,.58,2.48,paint,.056);
     block(k*.96,1.328,-1.47,.18,.039,2.48,dark,.015);
     block(k*.831,1.475,-.39,.102,.64,.12,chrome,.039);
@@ -193,7 +254,27 @@ function shell(kind,paint){
   if(!isKolkataBlue){
    block(0,2.83,-.25,1.54,.16,2.85,'#dce2e6',.05);
    block(0,2.85,-.25,1.26,.08,2.45,dark,.02);
-  }else{
+  // Hindustan Ambassador Yellow Taxi (matching Kolkata_digital-Twin model_vehicles.py)
+ }else if(taxi){
+  block(0,.46,0,1.70,.48,4.25,'#f5b700',.08);
+  block(0,.68,1.25,1.62,.28,1.45,'#f5b700',.07);
+  block(0,.65,-1.35,1.60,.26,1.25,'#f5b700',.07);
+  block(0,.98,-.08,1.50,.58,2.10,glass,.06);
+  block(0,1.30,-.08,1.46,.12,1.95,'#f5b700',.05);
+  block(0,1.42,.15,.60,.14,.25,'#f4f4f0',.02); // TAXI roof board
+  block(0,.42,2.14,1.72,.18,.10,chrome,.03);
+  block(0,.42,-2.14,1.72,.18,.10,chrome,.03);
+  block(0,.58,2.05,1.10,.22,.08,chrome,.02);
+  for(const k of [-1,1]){
+   block(k*.62,.62,2.07,.24,.20,.08,lamp,.04);
+   block(k*.62,.60,-2.07,.20,.22,.08,red,.03);
+   for(const wz of [-1.22,1.22]){
+    const axis=[.28,wz];
+    tube(k*.80,.28,wz,.28,.22,rubber,axis);
+    tube(k*.92,.28,wz,.14,.04,chrome,axis);
+   }
+  }
+ }else{
    for(const rz of [-1.4,1.2])block(0,2.78,rz,1.02,.07,.86,'#cfd6da',.02);
   }
   // Panoramic front windscreen & glowing route destination header board
@@ -242,6 +323,26 @@ function shell(kind,paint){
      block(k*1.25,.52+.14*Math.cos(a),wz+.14*Math.sin(a),.025,.24,.07,rim,0,a,0,0,axis);
     }
     tube(k*1.25,.52,wz,.09,.05,chrome,axis);
+   }
+  }
+ // Hindustan Ambassador Yellow Taxi (matching Kolkata_digital-Twin model_vehicles.py)
+ }else if(taxi){
+  block(0,.46,0,1.70,.48,4.25,'#f5b700',.08);
+  block(0,.68,1.25,1.62,.28,1.45,'#f5b700',.07);
+  block(0,.65,-1.35,1.60,.26,1.25,'#f5b700',.07);
+  block(0,.98,-.08,1.50,.58,2.10,glass,.06);
+  block(0,1.30,-.08,1.46,.12,1.95,'#f5b700',.05);
+  block(0,1.42,.15,.60,.14,.25,'#f4f4f0',.02); // TAXI roof board
+  block(0,.42,2.14,1.72,.18,.10,chrome,.03);
+  block(0,.42,-2.14,1.72,.18,.10,chrome,.03);
+  block(0,.58,2.05,1.10,.22,.08,chrome,.02);
+  for(const k of [-1,1]){
+   block(k*.62,.62,2.07,.24,.20,.08,lamp,.04);
+   block(k*.62,.60,-2.07,.20,.22,.08,red,.03);
+   for(const wz of [-1.22,1.22]){
+    const axis=[.28,wz];
+    tube(k*.80,.28,wz,.28,.22,rubber,axis);
+    tube(k*.92,.28,wz,.14,.04,chrome,axis);
    }
   }
  }else{

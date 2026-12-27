@@ -298,9 +298,9 @@ export function atlas({player,remotes,toast,valid,pockets,guide,teleport,enter3D
  }
  $('mapBtn').onclick=open;mini.parentElement.onclick=open;$('mapX').onclick=()=>panel.hidden=true;
  $('zoomIn').onclick=()=>{zoom=Math.min(12,zoom*1.6);render()};
- $('zoomOut').onclick=()=>{zoom=Math.max(.028,zoom/1.6);if(zoom<=.045){zoom=.035;cx=-9800;cz=2200}render()};
+ $('zoomOut').onclick=()=>{zoom=Math.max(.11,zoom/1.6);if(zoom<=.15){zoom=.145;cx=-3200;cz=-150}render()};
  if($('map3dBtn'))$('map3dBtn').onclick=()=>{panel.hidden=true;enter3D?.({x:cx,z:cz})};
- if($('cityView'))$('cityView').onclick=()=>{zoom=0.042;cx=-9800;cz=2200;render()};
+ if($('cityView'))$('cityView').onclick=()=>{zoom=0.16;cx=-3200;cz=-150;render()};
  $('locate').onclick=()=>{zoom=4.2;cx=player.root.position.x;cz=player.root.position.z;render()};
  $('travel').onclick=()=>{if(pin){panel.hidden=true;previous=null;toast('Route set · '+pin.name)}};
  if($('teleport'))$('teleport').onclick=()=>{if(pin&&teleport){panel.hidden=true;teleport(pin);toast('Arrived at '+pin.name)}};
@@ -309,7 +309,7 @@ export function atlas({player,remotes,toast,valid,pockets,guide,teleport,enter3D
  big.addEventListener('wheel',e=>{
   e.preventDefault();
   const factor=e.deltaY<0?1.22:1/1.22;
-  zoom=Math.max(.028,Math.min(12,zoom*factor));
+  zoom=Math.max(.11,Math.min(12,zoom*factor));
   render();
  },{passive:false});
 

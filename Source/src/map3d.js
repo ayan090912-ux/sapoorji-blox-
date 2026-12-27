@@ -94,7 +94,13 @@ export function extrudeOsmFootprint(pBuf, cBuf, gBuf, rawPts2, rawHoles2, bx, bz
   }
 
   const colW = new T.Color(wallHex), colT = new T.Color(trimHex), colD = new T.Color('#34393c'), colBalc = new T.Color('#d9d4c9');
-  const pushTri = (buf, a, b, c, color) => {
+  const seed = Math.abs((bx * 0.13 + bz * 0.29) % 97);
+  const stiltH = opt.skylight ? y0 : Math.min(3.5, y1 * 0.36);
+  const floors = Math.max(1, opt.floors || Math.round(y1 / 3.1));
+  const isBalc = !!opt.balconies;
+  const wallFloors = Math.max(1, Math.round((y1 - stiltH) / 3.1));
+
+  const pushTri = (buf, a, b, c, color, uvA = [0, 0], uvB = [0, 0], uvC = [0, 0], kind = 0, fl = 0) => {
     buf.pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
     const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
@@ -103,15 +109,13 @@ export function extrudeOsmFootprint(pBuf, cBuf, gBuf, rawPts2, rawHoles2, bx, bz
     nx /= nl; ny /= nl; nz /= nl;
     buf.nrm.push(nx, ny, nz, nx, ny, nz, nx, ny, nz);
     buf.col.push(color.r, color.g, color.b, color.r, color.g, color.b, color.r, color.g, color.b);
+    if (buf.cell) buf.cell.push(uvA[0], uvA[1], uvB[0], uvB[1], uvC[0], uvC[1]);
+    if (buf.info) buf.info.push(seed, kind, fl, seed, kind, fl, seed, kind, fl);
   };
-  const pushQuad = (buf, p00, p10, p11, p01, color) => {
-    pushTri(buf, p00, p10, p11, color);
-    pushTri(buf, p00, p11, p01, color);
+  const pushQuad = (buf, p00, p10, p11, p01, color, uMax = 0, vMax = 0, kind = 0, fl = 0) => {
+    pushTri(buf, p00, p10, p11, color, [0, 0], [uMax, 0], [uMax, vMax], kind, fl);
+    pushTri(buf, p00, p11, p01, color, [0, 0], [uMax, vMax], [0, vMax], kind, fl);
   };
-
-  const stiltH = opt.skylight ? y0 : Math.min(3.5, y1 * 0.36);
-  const floors = Math.max(1, opt.floors || Math.round(y1 / 3.1));
-  const isBalc = !!opt.balconies;
 
   const emitWallRing = (ring, isOuter) => {
     const n = ring.length;
@@ -131,13 +135,14 @@ export function extrudeOsmFootprint(pBuf, cBuf, gBuf, rawPts2, rawHoles2, bx, bz
       }
 
       // Ground dark stilt recess + perimeter podium plinth cornice
-      pushQuad(pBuf, [x0, y0, z0], [x1, y0, z1], [x1, stiltH, z1], [x0, stiltH, z0], colD);
+      pushQuad(pBuf, [x0, y0, z0], [x1, y0, z1], [x1, stiltH, z1], [x0, stiltH, z0], colD, 0, 0, 0, 0);
       if (isOuter && stiltH >= 2.2) {
         pushQuad(cBuf, [x0 + nx * 0.22, stiltH, z0 + nz * 0.22], [x1 + nx * 0.22, stiltH, z1 + nz * 0.22], [x1 + nx * 0.22, stiltH + 0.26, z1 + nz * 0.22], [x0 + nx * 0.22, stiltH + 0.26, z0 + nz * 0.22], colT);
       }
 
-      // Upper architectural facade & parapet coping
-      pushQuad(pBuf, [x0, stiltH, z0], [x1, stiltH, z1], [x1, y1, z1], [x0, y1, z0], colW);
+      // Upper architectural facade & parapet coping with Kolkata_digital-Twin louvered window UVs (aCell/aInfo)
+      const bays = L < 2.4 ? 0 : Math.max(1, Math.round(L / 2.8));
+      pushQuad(pBuf, [x0, stiltH, z0], [x1, stiltH, z1], [x1, y1, z1], [x0, y1, z0], colW, bays, wallFloors, bays ? 1 : 0, wallFloors);
       pushQuad(cBuf, [x0 + nx * 0.20, y1, z0 + nz * 0.20], [x1 + nx * 0.20, y1, z1 + nz * 0.20], [x1 + nx * 0.20, y1 + 0.65, z1 + nz * 0.20], [x0 + nx * 0.20, y1 + 0.65, z0 + nz * 0.20], colT);
 
       // Multi-story exterior window glazing strip

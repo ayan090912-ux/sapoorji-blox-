@@ -15,7 +15,7 @@ import {twoWheeler} from './transport.js';
 import {motor} from './motor.js';
 function model(scene,kind,color,software,hero){
  if(!software&&isTwoWheeler(kind))return twoWheeler(scene,kind,color);
- if(!software&&['car','suv','thar','roxx','van','auto','pickup','truck','hatchback','bus'].includes(kind))return motor(scene,kind,color,hero);
+ if(!software&&['car','suv','thar','roxx','van','auto','taxi','pickup','truck','hatchback','bus'].includes(kind))return motor(scene,kind,color,hero);
  return vehicle(scene,kind,color)
 }
 function vehicle(scene,kind,color){
