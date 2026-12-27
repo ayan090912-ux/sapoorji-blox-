@@ -3,6 +3,7 @@ import {pavement} from './pond.js';
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {atBuilding,stepHeightAt} from './garden.js';
+import {amityGroundAt} from './amityPilot.js';
 import {isEnclosed,isTwoWheeler} from './vehicles.js';
 import {contour,portrait} from './tailoring.js';
 import {makeNameplate} from './roblox.js';
@@ -498,13 +499,14 @@ export function makeAvatar(scene,color='#3b7fca',skin=skinTones[1],style=0){
    groceryBag.visible=item==='grocery_bag'&&!ride;
 
    const {x,z}=root.position;
-   const stairY=stepHeightAt(x,z);
+   const stairY=stepHeightAt(x,z)??amityGroundAt(x,z);
    const deck=Math.abs(x-711)<2.6&&z>=598.2&&z<615.8;
    const ground=stairY!==null?stairY:(atBuilding(x,z,.15)?.172:deck?.293:((x-711)/10)**2+((z-606.8)/6.2)**2<1?.26:pavement(x,z)||(x>397&&x<1140&&Math.abs(z-342)<3.05?.136:0)||(Math.abs(x-711)<4&&z>547&&z<629?.156:.058));
    sh.position.set(x,ground+.014,z);
    const sScale=Math.max(.55,1-jump*.16);
    sh.scale.setScalar(sScale);
    body.position.y=ground-.041+jump;
+   if(nameplate)nameplate.position.y=ground+1.95;
 
    // Crisp landing squash & spring-back feel
    if(prevJump>.18&&jump<=.02)squash=.84;

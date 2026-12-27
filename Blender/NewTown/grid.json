@@ -1,0 +1,11 @@
+{
+ "crs":"EPSG:32645","origin":[655000,2497000],"tile_m":250,
+ "vertical_reference_m":2.25,"height_datum":"EGM2008; local Z=0 at reference",
+ "candidate_ij_inclusive":[-39,-19,13,45],
+ "audit_bbox_s_w_n_e":[22.530,88.410,22.676,88.543],
+ "active":[-9,10],"next_context":[[-8,10],[-9,9],[-8,9]],
+ "evidence":"OSM + Copernicus, campus aerial interpretation. Not surveyed.",
+ "heights_m":{"636817189":11.2,"636817190":23.8,"999307541":42.3},
+ "photo_date":"2018-12-31","seed":148,
+ "scope":"One pilot only; planning grid includes outside land and is not an administrative boundary."
+}

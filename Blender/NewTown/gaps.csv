@@ -1,0 +1,186 @@
+tile,class,item,evidence,needs_check,next_action
+T_-9_10,unverified,Gate point | 10870223984,OSM node/10870223984,"Mapped point only, no gate measurements",Public facade reference if permitted
+T_-9_10,unverified,Gate point | 10870223985,OSM node/10870223985,"Mapped point only, no gate measurements",Public facade reference if permitted
+T_-9_10,unverified,Gate point | 11140737597,OSM node/11140737597,"Mapped point only, no gate measurements",Public facade reference if permitted
+T_-9_10,unverified,Gate point | 11363424101,OSM node/11363424101,"Mapped point only, no gate measurements",Public facade reference if permitted
+T_-9_10,unverified,Gate point | 11363424102,OSM node/11363424102,"Mapped point only, no gate measurements",Public facade reference if permitted
+T_-9_10,unverified,Way | 513994265,OSM way/513994265,"Mapped centreline only. Surface, widths, lanes and kerbs uncertain",Measure safely; verify signs and circulation
+T_-9_10,unverified,Way | 1026646705,OSM way/1026646705,"Mapped centreline only. Surface, widths, lanes and kerbs uncertain",Measure safely; verify signs and circulation
+T_-9_10,unverified,Way | 1026646706,OSM way/1026646706,"Mapped centreline only. Surface, widths, lanes and kerbs uncertain",Measure safely; verify signs and circulation
+T_-9_10,unverified,Way | 1026646707,OSM way/1026646707,"Mapped centreline only. Surface, widths, lanes and kerbs uncertain",Measure safely; verify signs and circulation
+T_-9_10,unverified,Way | 1026646708,OSM way/1026646708,"Mapped centreline only. Surface, widths, lanes and kerbs uncertain",Measure safely; verify signs and circulation
+T_-9_10,unverified,Way | 1026646709,OSM way/1026646709,"Mapped centreline only. Surface, widths, lanes and kerbs uncertain",Measure safely; verify signs and circulation
+T_-9_10,unverified,Way | 1026646713,OSM way/1026646713,"Mapped centreline only. Surface, widths, lanes and kerbs uncertain",Measure safely; verify signs and circulation
+T_-9_10,unverified,Way | 1026646714,OSM way/1026646714,"Mapped centreline only. Surface, widths, lanes and kerbs uncertain",Measure safely; verify signs and circulation
+T_-9_10,unverified,Way | 1026649505,OSM way/1026649505,"Mapped centreline only. Surface, widths, lanes and kerbs uncertain",Measure safely; verify signs and circulation
+T_-9_10,unverified,Way | 1026649506,OSM way/1026649506,"Mapped centreline only. Surface, widths, lanes and kerbs uncertain",Measure safely; verify signs and circulation
+T_-9_10,unverified,Way | 1026649507,OSM way/1026649507,"Mapped centreline only. Surface, widths, lanes and kerbs uncertain",Measure safely; verify signs and circulation
+T_-9_10,unverified,Way | 1039275919,OSM way/1039275919,"Mapped centreline only. Surface, widths, lanes and kerbs uncertain",Measure safely; verify signs and circulation
+T_-9_10,unverified,Way | 1039278706,OSM way/1039278706,"Mapped centreline only. Surface, widths, lanes and kerbs uncertain",Measure safely; verify signs and circulation
+T_-9_10,unverified,Way | 1225350311,OSM way/1225350311,"Mapped centreline only. Surface, widths, lanes and kerbs uncertain",Measure safely; verify signs and circulation
+T_-9_10,unverified,Way | 1225350312,OSM way/1225350312,"Mapped centreline only. Surface, widths, lanes and kerbs uncertain",Measure safely; verify signs and circulation
+T_-9_10,photo-estimated,Fascia | AMITY UNIVERSITY,"OSM way/636817190 + KshitizBathwal, Amity University Kolkata, Wikimedia Commons","height 23.8 m; appearance, count, dimensions and exact offsets",Compare current authorised photographs and measured elevation
+T_-9_10,photo-estimated,Courtyard | hardscape,"KshitizBathwal, Amity University Kolkata, Wikimedia Commons","appearance, count, dimensions and exact offsets",Compare current authorised photographs and measured elevation
+T_-9_10,photo-estimated,North | curtain wall,"OSM way/999307541 + KshitizBathwal, Amity University Kolkata, Wikimedia Commons","height 42.3 m; appearance, count, dimensions and exact offsets",Compare current authorised photographs and measured elevation
+T_-9_10,photo-estimated,East | screens,"OSM way/636817190 + KshitizBathwal, Amity University Kolkata, Wikimedia Commons","height 23.8 m; appearance, count, dimensions and exact offsets",Compare current authorised photographs and measured elevation
+T_-9_10,photo-estimated,Hall | folded eaves,"OSM way/636817189 + KshitizBathwal, Amity University Kolkata, Wikimedia Commons","height 11.2 m; appearance, count, dimensions and exact offsets",Compare current authorised photographs and measured elevation
+T_-9_10,photo-estimated,Forecourt | fan steps,"KshitizBathwal, Amity University Kolkata, Wikimedia Commons","appearance, count, dimensions and exact offsets",Compare current authorised photographs and measured elevation
+T_-9_10,photo-estimated,Garden | entry triangle,"KshitizBathwal, Amity University Kolkata, Wikimedia Commons","appearance, count, dimensions and exact offsets",Compare current authorised photographs and measured elevation
+T_-9_10,filler,Canopy 2.001,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 2.002,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 0.001,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 1.001,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 0.002,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 1.002,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 1.003,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 2.003,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 2.004,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 1.004,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 0.003,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 2.005,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 3.001,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 4.001,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 3.002,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 3.003,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 3.004,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 4.002,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 3.005,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 4.003,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 4.004,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 4.005,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 4.006,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 4.007,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 3.006,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 3.007,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 3.008,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 3.009,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 3.010,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 4.008,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 3.011,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 3.012,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 3.013,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 3.014,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 3.015,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 4.009,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 3.016,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 4.010,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 3.017,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 4.011,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 4.012,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 3.018,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 3.019,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 3.020,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 3.021,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 3.022,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 4.013,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 3.023,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 3.024,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 4.014,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 3.025,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 3.026,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 4.015,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 4.016,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 3.027,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 4.017,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 3.028,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 3.029,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 3.030,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 4.018,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 3.031,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 4.019,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 3.032,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 4.020,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 3.033,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 0.004,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 1.005,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 0.005,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 2.006,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 4.021,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 2.007,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 2.008,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 1.006,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 0.006,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 0.007,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 2.009,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 2.010,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 2.011,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 4.022,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 2.012,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 2.013,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 2.014,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 1.007,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 2.015,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 3.034,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 0.008,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 1.008,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 0.009,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 2.016,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 2.017,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 4.023,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 2.018,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 2.019,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 1.009,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 1.010,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 4.024,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 2.020,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 0.010,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 1.011,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 0.011,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 2.021,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 3.035,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 2.022,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 0.012,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 1.012,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 4.025,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 2.023,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 0.013,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 4.026,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 0.014,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 4.027,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 1.013,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 0.015,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 2.024,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 0.016,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 0.017,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 1.014,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 2.025,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 1.015,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 2.026,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 4.028,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 1.016,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 2.027,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 0.018,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 1.017,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 2.028,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 0.019,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 2.029,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 2.030,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 0.020,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Canopy 0.021,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Grade | verges,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Edges | dashed lines,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Paving | median and sidewalks,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Plant | screens and equipment,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Roof | panel modules,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Plaza | inlays,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,filler,Border | shrubs,Procedural visual aid,Invented detail; no exact placement evidence,Hide or replace after survey
+T_-9_10,missing,Candidate 01 near E+153 N+248 m,Overture 2026-12-16.0,"No high-overlap OSM footprint. Could be canopy, object or duplicate. Not built.",Confirm current permanent outline or reject
+T_-9_10,missing,Candidate 02 near E+75 N+223 m,Overture 2026-12-16.0,"No high-overlap OSM footprint. Could be canopy, object or duplicate. Not built.",Confirm current permanent outline or reject
+T_-9_10,missing,Candidate 03 near E+207 N+183 m,Overture 2026-12-16.0,"No high-overlap OSM footprint. Could be canopy, object or duplicate. Not built.",Confirm current permanent outline or reject
+T_-9_10,missing,Candidate 04 near E+196 N+183 m,Overture 2026-12-16.0,"No high-overlap OSM footprint. Could be canopy, object or duplicate. Not built.",Confirm current permanent outline or reject
+T_-9_10,missing,Candidate 05 near E+72 N+193 m,Overture 2026-12-16.0,"No high-overlap OSM footprint. Could be canopy, object or duplicate. Not built.",Confirm current permanent outline or reject
+T_-9_10,missing,Candidate 06 near E+137 N+35 m,Overture 2026-12-16.0,"No high-overlap OSM footprint. Could be canopy, object or duplicate. Not built.",Confirm current permanent outline or reject
+T_-9_10,missing,Candidate 07 near E+65 N+125 m,Overture 2026-12-16.0,"No high-overlap OSM footprint. Could be canopy, object or duplicate. Not built.",Confirm current permanent outline or reject
+T_-9_10,missing,Candidate 08 near E+65 N+131 m,Overture 2026-12-16.0,"No high-overlap OSM footprint. Could be canopy, object or duplicate. Not built.",Confirm current permanent outline or reject
+T_-9_10,missing,Candidate 09 near E+34 N+161 m,Overture 2026-12-16.0,"No high-overlap OSM footprint. Could be canopy, object or duplicate. Not built.",Confirm current permanent outline or reject
+T_-9_10,missing,Candidate 10 near E+67 N+151 m,Overture 2026-12-16.0,"No high-overlap OSM footprint. Could be canopy, object or duplicate. Not built.",Confirm current permanent outline or reject
+T_-9_10,missing,Candidate 11 near E+62 N+101 m,Overture 2026-12-16.0,"No high-overlap OSM footprint. Could be canopy, object or duplicate. Not built.",Confirm current permanent outline or reject
+T_-9_10,missing,Candidate 12 near E+15 N+106 m,Overture 2026-12-16.0,"No high-overlap OSM footprint. Could be canopy, object or duplicate. Not built.",Confirm current permanent outline or reject
+T_-9_10,missing,Candidate 13 near E+59 N+81 m,Overture 2026-12-16.0,"No high-overlap OSM footprint. Could be canopy, object or duplicate. Not built.",Confirm current permanent outline or reject
+T_-9_10,missing,Candidate 14 near E+253 N+159 m,Overture 2026-12-16.0,"No high-overlap OSM footprint. Could be canopy, object or duplicate. Not built.",Confirm current permanent outline or reject
+T_-9_10,missing,Places,2026-12-16.0,19 POI records at only 6 distinct positions (0.1 m). No verified storefront locations.,Check current on-site signs and public directories
+T_-9_10,unverified,Height datum,Copernicus DSM,Not bare earth; levelled platforms and simplified road heights.,Ground and threshold survey
+T_-9_10,missing,Street detail,OSM pilot extract,"No verified lighting or signal point inventory here. Bus stops, shop signs and accessibility not field checked.",Survey roadside inventory; avoid inferred labels
+T_-8_9,outside scope,South-east campus wing,OSM 636817191,"Outside the pilot, not built","Process adjoining footprints, deduplicate by OSM ID"
+region,missing,Planning boundary,No verified GIS layer,AA I / II / III / CBD limits not established,Obtain licensed official polygons before coverage claims
+unassigned,missing,Residential priority,No verified footprint ID,K-28 not located securely. No personal coordinate stored.,Use an approved public block plan or local-only identification

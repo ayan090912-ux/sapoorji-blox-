@@ -1,0 +1,38 @@
+{
+  "batch": 1,
+  "state": "review, not surveyed",
+  "processed": [
+    "T_-9_10"
+  ],
+  "approved": [],
+  "total_candidate_cells": 3445,
+  "city_limits_verified": false,
+  "owned_footprints": [
+    636817189,
+    636817190,
+    999307541
+  ],
+  "next_context": [
+    "T_-8_10",
+    "T_-9_9",
+    "T_-8_9"
+  ],
+  "notes": "Build neighbours individually. Reference the three owned ways; do not duplicate. K-28 priority requires verified identification, then major corridors, then remaining districts.",
+  "sha256": {
+    "grid.json": "69a86d666cfbc1674eddc698f248a97363b16d188c0299e582508112004f2ae6",
+    "data/tile.json": "14de5f167afca7dd5ac518549f1d7677e4590070e937fd8279aea985875ea9c6",
+    "data/screen.jpg": "3a3d390fbc5658c89b0b639d27d42b26d09769f397a3b73fc71c3194ecdf8eef",
+    "checks/qa.json": "1d415c1ddaf9099152ef2ff31e55e770b145b9229f0faef633a0637e748d30b1",
+    "checks/inventory.json": "f6163fde042bf8b709fd236ab861859614a66c75866cbf1981d8acab0bfd1612",
+    "checks/overture.json": "a3857043bba3e0d7f48794e8ad6b670ba6761f3d3b6bc77b3d5411fff1319d12",
+    "gaps.csv": "821a3e5853c6bd86f4e1af2d711b5b6b5355ebaf3134f4d9a5a55660d8de5cc3",
+    "tiles.csv": "8e54b803d7d00fe4f19dc38b71bf9f18c3df63022d5a74865bea2c722d12ecda",
+    "Coverage.png": "bfc4029331b41c039ad4e307846f7afc1af69298404450092adc35cd1d593a88",
+    "results/T_-9_10.glb": "929757377b58fc3394da9550eb601c32c6d0d8c09de893afd3c2b9f5c4e2ee78",
+    "results/T_-9_10.blend": "1826be1f8e9764a629446cbaf28d4c504bab862378d11f3322f8cdca413288c8",
+    "Walk.html": "d9c705d08233ae72c8a5a22d3f98bda60bbc1225c4d071c4a5ffb32fcca7636b",
+    "results/Amity.png": "4e8804ede39b9f1d9284a0804a88c44d07a7846a0f447bdbae16b1896e274f13",
+    "results/Courtyard.png": "7a61db02388e7da1d17a0de387aec9d74aaf3be8d9efa6ab6301f6b3e5b3a085",
+    "results/Ortho.png": "47bfbefd4f98047abdbee6142e33f2e0e93026bcd9a34113fc13858ca1bb9ad0"
+  }
+}

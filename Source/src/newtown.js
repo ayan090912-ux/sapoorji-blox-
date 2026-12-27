@@ -9,6 +9,7 @@ import { surface, stoneFinish } from './surface.js';
 import { finish } from './finishes.js';
 import { motor } from './motor.js';
 import { extrudeOsmFootprint, drawMap3DBuildings2D } from './map3d.js';
+import { AMITY_TILE_BOUNDS, inAmityTile, amityHit, createAmityPilot } from './amityPilot.js';
 
 export const NEWTOWN_BOUNDS = {
   minX: ntData.bounds[0],
@@ -49,7 +50,6 @@ const HERO_PLACEMENTS = [
   { key: 'Hero_Cognizant',         x: -2565, z: 945,   ry: 0.12, clearR: 96 },
   { key: 'Hero_UnitechCandor',     x: -2642, z: 1126,  ry: 0.10, clearR: 66 },
   { key: 'Hero_TataMedical',       x: -2955, z: 743,   ry: 0.15, clearR: 86 },
-  { key: 'Hero_AmityUniversity',   x: -2769, z: -1683, ry: 0.14, clearR: 72 },
   { key: 'Hero_StXaviers',         x: -1403, z: 2481,  ry: 0.08, clearR: 76 },
   { key: 'Hero_Rosedale',          x: -1144, z: 2140,  ry: 0.0,  clearR: 48 },
   { key: 'Hero_Uniworld',          x: -520,  z: 2345,  ry: 0.10, clearR: 36 },
@@ -63,25 +63,28 @@ const HERO_PLACEMENTS = [
   { key: 'Hero_ChristRedeemer',    x: -5666, z: -2641, ry: 0.0,  clearR: 20 },
 ];
 
-export const NEWTOWN_HEROES = ntData.heroes.map(([name, x, z, kind, description]) => ({
-  name,
-  x,
-  z,
-  kind: kind === 'mall' ? 'shop' : 'place',
-  heroKind: kind,
-  ntKind: KIND_TO_NT[kind] || 'civic',
-  description,
-  w: kind === 'mall' ? 56 : kind === 'office' ? 42 : kind === 'gate' ? 36 : 38,
-  d: kind === 'mall' ? 42 : kind === 'office' ? 36 : kind === 'gate' ? 36 : 32,
-  a: 0,
-  floors: kind === 'office' ? 18 : kind === 'mall' ? 5 : kind === 'gate' ? 2 : 6,
-  bhk: 2,
-  perFloor: 4,
-  t: kind === 'mall' ? 4 : 3,
-  family: 'New Town · ' + name,
-  gameName: name,
-  cluster: false,
-}));
+export const NEWTOWN_HEROES = ntData.heroes.map(([name, x, z, kind, description]) => {
+  const isAmity = name === 'Amity University Kolkata';
+  return {
+    name,
+    x: isAmity ? AMITY_TILE_BOUNDS.center.x : x,
+    z: isAmity ? AMITY_TILE_BOUNDS.center.z : z,
+    kind: kind === 'mall' ? 'shop' : 'place',
+    heroKind: kind,
+    ntKind: KIND_TO_NT[kind] || 'civic',
+    description: isAmity ? 'Codex GIS Tile T_-9_10 (250m × 250m) · Photographic PBR, Copernicus GLO-30 fan steps & provenance audit' : description,
+    w: kind === 'mall' ? 56 : kind === 'office' ? 42 : kind === 'gate' ? 36 : 38,
+    d: kind === 'mall' ? 42 : kind === 'office' ? 36 : kind === 'gate' ? 36 : 32,
+    a: 0,
+    floors: kind === 'office' ? 18 : kind === 'mall' ? 5 : kind === 'gate' ? 2 : 6,
+    bhk: 2,
+    perFloor: 4,
+    t: kind === 'mall' ? 4 : 3,
+    family: 'New Town · ' + name,
+    gameName: name,
+    cluster: false,
+  };
+});
 
 const NAV_CELL = 48;
 const CHUNK = 360;
@@ -115,7 +118,7 @@ export const NEWTOWN_BUILDINGS = ntData.buildings.map(([x, z, w, d, a100, floors
   const nm = ntData.names[nameIdx] || '';
   const ntKind = BTYPE_TO_NT[bkind] || 'apt';
   const a = a100 * 0.01;
-  const heroCovered = nearHeroComplex(x, z);
+  const heroCovered = nearHeroComplex(x, z) || inAmityTile(x, z);
   const label = nm || (bkind === 1 ? `New Town Tower ${idx + 1}` : bkind === 2 ? `Sector Arcade ${idx + 1}` : bkind === 3 ? `Civic Complex ${idx + 1}` : `New Town Block ${idx + 1}`);
   const desc = {
     idx,
@@ -181,7 +184,7 @@ for (let rIdx = 0; rIdx < ntData.roads.length; rIdx++) {
       if (tier <= 1) {
         for (let s = 12; s < len - 10; s += tier === 0 ? 28 : 34) {
           const px = ax + dx * s, pz = az + dz * s;
-          if (inShukhoRough(px, pz)) continue;
+          if (inShukhoRough(px, pz) || inAmityTile(px, pz)) continue;
           const side = tier === 0 ? 1 : ((Math.round(s / 34) % 2) ? 1 : -1);
           const lx = px + nx * side * (hw + 1.1), lz = pz + nz * side * (hw + 1.1);
           hashPush(lampChunks, Math.floor(px / 120), Math.floor(pz / 120), { x: lx, z: lz, rot: rot + (side > 0 ? Math.PI : 0), road: true });
@@ -200,7 +203,7 @@ for (let rIdx = 0; rIdx < ntData.roads.length; rIdx++) {
       } else if (tier === 2 && len > 22) {
         const s = len * 0.5;
         const px = ax + dx * s, pz = az + dz * s;
-        if (!inShukhoRough(px, pz)) {
+        if (!inShukhoRough(px, pz) && !inAmityTile(px, pz)) {
           hashPush(lampChunks, Math.floor(px / 120), Math.floor(pz / 120), { x: px + nx * (hw + 0.9), z: pz + nz * (hw + 0.9), rot: rot + Math.PI, road: true });
           const tx = px - nx * (hw + 2.6), tz = pz - nz * (hw + 2.6);
           const tone = Math.abs(Math.sin(tx * 0.11));
@@ -251,7 +254,7 @@ for (const [outer, holes, name] of ntData.parks) {
     const step = area > 80000 ? 46 : 30;
     for (let gx = bb.minX + 18; gx < bb.maxX - 18; gx += step) {
       for (let gz = bb.minZ + 18; gz < bb.maxZ - 18; gz += step) {
-        if (inShukhoRough(gx, gz) || !pointInFlatPoly(gx, gz, outer)) continue;
+        if (inShukhoRough(gx, gz) || inAmityTile(gx, gz) || !pointInFlatPoly(gx, gz, outer)) continue;
         const t = Math.abs(Math.sin(gx * 0.09 + gz * 0.13));
         hashPush(treeChunks, Math.floor(gx / 120), Math.floor(gz / 120), {
           x: gx + Math.sin(gz) * 5, z: gz + Math.cos(gx) * 5, s: 1.05 + t * 0.45, tone: t, kind: t < 0.25 ? 4 : t < 0.42 ? 3 : Math.floor(t * 3) % 3,
@@ -345,6 +348,7 @@ export const queryNewtownBorders = (x, z, r = 73) => {
 
 export function newtownHit(x, z, r = 0.65) {
   if (x < NEWTOWN_BOUNDS.minX || x > NEWTOWN_BOUNDS.maxX || z < NEWTOWN_BOUNDS.minZ || z > NEWTOWN_BOUNDS.maxZ) return true;
+  if (inAmityTile(x, z)) return amityHit(x, z, r);
   const cx = Math.floor(x / NAV_CELL), cz = Math.floor(z / NAV_CELL);
   const key = cx + ':' + cz;
   const blist = bGrid.get(key);
@@ -630,6 +634,21 @@ export function drawNewtownAtlas(g, cx, cz, k, isMini, halfW, halfH) {
     drawMap3DBuildings2D(g, visibleB, k, isMini);
   }
 
+  // Highlight Codex audited GIS pilot cell (T_-9_10 at Amity University)
+  if (!isMini && AMITY_TILE_BOUNDS.tilePoly) {
+    g.save();
+    g.beginPath();
+    AMITY_TILE_BOUNDS.tilePoly.forEach(([px, pz], idx) => (idx === 0 ? g.moveTo(px, pz) : g.lineTo(px, pz)));
+    g.closePath();
+    g.fillStyle = 'rgba(56, 193, 167, 0.14)';
+    g.fill();
+    g.strokeStyle = '#38c1a7';
+    g.lineWidth = Math.max(4, 1.8 / k);
+    g.setLineDash([10 / k, 6 / k]);
+    g.stroke();
+    g.restore();
+  }
+
   if (!isMini && k < 0.35) {
     g.save(); g.font = `800 ${Math.round(13 / k)}px -apple-system,system-ui,sans-serif`;
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(255,255,255,0.22)';
@@ -911,7 +930,7 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
     ['ECO PARK · SEVEN WONDERS', 'PRAKRITI TIRTHA · NEW TOWN LAKE', -5606, 6.8, -2485, '#1b4a33', '#ffffff', '#b8e06c', 0.0],
     ['COAL INDIA · COAL BHAWAN', 'RAJ REWAL · SOLAR-LOUVERED HEADQUARTERS', -6702, 16, 1455, '#2c201b', '#ffffff', '#ff9f43', 0.14],
     ['MANI CASADONA', 'LEED GOLD SKY-BRIDGE · ACTION AREA II', -2558, 17, -315, '#152432', '#ffffff', '#63c5ff', 0.12],
-    ['AMITY UNIVERSITY KOLKATA', 'HARSHRINGAR JALI CAMPUS · AA-II', -2769, 14, -1630, '#1e2a2f', '#ffffff', '#ffd166', 0.14],
+    ['AMITY UNIVERSITY KOLKATA', 'CODEX GIS PILOT T_-9_10 · HARSHRINGAR CAMPUS', -2860, 17, -1690, '#1e2a2f', '#ffffff', '#38c1a7', 0.31],
     ['ST. XAVIER\'S UNIVERSITY', 'ACTION AREA III · NEW TOWN', -1403, 15, 2530, '#2a1b18', '#ffffff', '#ff9f70', 0.08],
     ['TAJ TAAL KUTIR', 'STUDIO LOTUS · ECO PARK LAKEFRONT', -4929, 11, -660, '#2b1814', '#ffffff', '#f0b86e', 0.10],
     ['NAZRUL TIRTHA', 'ABIN DESIGN STUDIO · NEW TOWN', -6547, 12, 1430, '#23272b', '#ffffff', '#ffb86c', 0.14],
@@ -1086,6 +1105,7 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
         const ax = r.flat[i], az = r.flat[i + 1], bx = r.flat[i + 2], bz = r.flat[i + 3];
         const mx = (ax + bx) * 0.5, mz = (az + bz) * 0.5;
         if (Math.floor(mx / CHUNK) !== cx || Math.floor(mz / CHUNK) !== cz) continue;
+        if (inAmityTile(mx, mz)) continue;
         const len = Math.hypot(bx - ax, bz - az);
         if (len < 0.8) continue;
         segs.push({ ax, az, bx, bz, mx, mz, len, hw: r.hw, tier: r.tier, ry: -Math.atan2(bz - az, bx - ax) });
@@ -1411,7 +1431,10 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
     return { g, disposables };
   }
 
-  function update(p) {
+  const amityPilot = createAmityPilot(scene, root, software, coarse);
+
+  function update(p, overhead = false) {
+    amityPilot.update(p, overhead);
     if ((p.x - lastPropX) ** 2 + (p.z - lastPropZ) ** 2 >= 16) {
       lastPropX = p.x; lastPropZ = p.z; updateNearProps(p);
     } else {
@@ -1435,5 +1458,5 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
     }
   }
 
-  return { update, root };
+  return { update, setAudit: amityPilot.setAudit, root };
 }

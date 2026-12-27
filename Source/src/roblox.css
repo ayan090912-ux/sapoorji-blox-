@@ -555,6 +555,16 @@ html, body, #game {
 }
 #game.playing #rbxTopbar button.rbx-pill:is(:hover,[aria-pressed=true]),
 #game.playing #rbxTopbar #gamesBtn {background:#ffd1a5;color:#191f26}
+#game.playing #rbxTopbar #rbxAudit[aria-pressed=true] {background:#38c1a7;color:#0e1b18}
+#auditKey[hidden] {display:none!important}
+#auditKey {
+  position:fixed;left:50%;transform:translateX(-50%);
+  top:calc(max(10px,env(safe-area-inset-top)) + 48px);
+  z-index:29;padding:6px 13px;border-radius:999px;
+  background:rgba(13,22,28,.86);border:1px solid rgba(56,193,167,.48);
+  backdrop-filter:blur(12px);color:#ebf4f1;font-size:11.5px;font-weight:600;
+  white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.38);pointer-events:none;
+}
 #game.playing #interact {border-radius: 8px; background: rgb(17 26 34 / 90%);}
 .credit {display:block; padding-block: 12px; font-size: 11px; line-height: 1.6; color:#bac3cd}
 .credit a {color:#f5cca6}

@@ -250,7 +250,7 @@ export function createWorld(scene,software=false,coarse=false){
     treeGeo:outlineTree(),
     treeMat:vergeMaterial(scene,'VergeTree')
   });
-  const leaves=p=>{grass(p);edges(p);plants(p);entries(p);guards.update(p);street(p);facades(p);greenery(p);newtown.update(p)};
+  const leaves=(p,overhead)=>{grass(p);edges(p);plants(p);entries(p);guards.update(p);street(p);facades(p);greenery(p);newtown.update(p,overhead)};
   const _hide=new THREE.Matrix4().makeScale(0,0,0);
   function claimParked(item){
    if(!item||item.claimed)return false;
@@ -260,7 +260,7 @@ export function createWorld(scene,software=false,coarse=false){
    if(item.shadowMesh&&item.slot!==undefined){item.shadowMesh.setMatrixAt(item.slot,_hide);item.shadowMesh.instanceMatrix.needsUpdate=true;}
    return true;
   }
-  return {software,obstacles,points,parking,pockets,trunks,parked,claimParked,signs,guards,lighting:lights,leaves};
+  return {software,obstacles,points,parking,pockets,trunks,parked,claimParked,signs,guards,lighting:lights,leaves,setAudit:newtown.setAudit};
   function tree(x,z,s=1,flower=false,palm=false){
     if(atApproach(x,z,.38)||atBuilding(x,z,.45)||pavement(x,z)||(isWater(x,z)&&Math.abs(x-711)>9))return;
     const garden=(x>532&&x<862&&z>534&&z<614)||Math.abs(z-338)<14||flower;

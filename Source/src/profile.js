@@ -13,6 +13,7 @@ const quickSpawns=[
  {label:'Pond garden',sub:'Shukhobrishti',match:'Pond garden'},
  {label:'Biswa Bangla Gate',sub:'Kolkata Gate',match:'Biswa Bangla Gate'},
  {label:'Eco Park',sub:'New Town Lake',match:'Eco Park'},
+ {label:'Amity University',sub:'Codex GIS GLB',match:'Amity University Kolkata'},
  {label:'Axis Mall',sub:'Action Area I',match:'Axis Mall'},
  {label:'City Centre 2',sub:'Action Area II',match:'City Centre 2'}
 ];

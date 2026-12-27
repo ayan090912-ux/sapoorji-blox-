@@ -35,6 +35,7 @@ import {specOf,isEnclosed,PERSON_MASS,PERSON_RADIUS} from './vehicles.js';
 import {testCircleCircle,testCircleOBB,testOBBOBB,resolveImpulse,estimateWallNormal,resolveStaticWall,createImpactFX} from './physics.js';
 import {skyline} from './horizon.js';
 import {atBuilding,stepHeightAt} from './garden.js';
+import {inAmityTile,amityGroundAt,AMITY_TILE_BOUNDS} from './amityPilot.js';
 import {skyAt} from './sky.js';
 import {bounds,spawn,buildings,landmarks,demoResidents,outfitColors} from './layout.js';
 const $=id=>document.getElementById(id), game=$('game'); let canvas=$('world');
@@ -774,6 +775,17 @@ if($('rbxMenu'))$('rbxMenu').onclick=()=>{sfx.play('click');drawer(true)};
 if($('rbxChat'))$('rbxChat').onclick=()=>{sfx.play('click');$('chatToggle').click()};
 if($('rbxMap'))$('rbxMap').onclick=()=>{sfx.play('click');$('mapBtn').click()};
 if($('rbxMap3d'))$('rbxMap3d').onclick=()=>{sfx.play('click');$('bird').click()};
+let auditMode=false;
+if($('rbxAudit'))$('rbxAudit').onclick=()=>{
+ auditMode=!auditMode;
+ $('rbxAudit').setAttribute('aria-pressed',String(auditMode));
+ if($('auditKey'))$('auditKey').hidden=!auditMode;
+ world.setAudit?.(auditMode);
+ sfx.play('click');
+ if(!auditMode)return toast('GIS Audit OFF');
+ const dist=Math.hypot(player.root.position.x-AMITY_TILE_BOUNDS.center.x,player.root.position.z-AMITY_TILE_BOUNDS.center.z);
+ toast(dist<280?'GIS Audit ON — Mapped, Photo & Filler provenance active':'GIS Audit ON — Visit Amity University on Map to inspect T_-9_10 provenance');
+};
 trials=challenges({scene,player,fauna,fleet:activity.fleet,drive,go,sfx,toast,resetView(){
  dismount();keyboard.clear();camDistance=4.7;pitch=.156;
  if(overhead)$('bird').click();if(eyes)$('eyes').click();
@@ -913,7 +925,8 @@ function animate(now){if(software)requestAnimationFrame(animate);if(document.hid
    previewStamp=key;
  }else if(jumpY>0&&atBuilding(pos.x,pos.z,.5)){jumpY=jumpVelocity=0}
  if(ride){
-  ride.root.position.set(pos.x,.11,pos.z);ride.root.rotation.order='YXZ';
+  const rideGround=inAmityTile(pos.x,pos.z)?(amityGroundAt(pos.x,pos.z)??.06):0;
+  ride.root.position.set(pos.x,.11+rideGround,pos.z);ride.root.rotation.order='YXZ';
   if(driving){
    const longAccel=THREE.MathUtils.clamp((engine.speed-prevDriveSpeed)/Math.max(.008,dt),-22,22);
    prevDriveSpeed=engine.speed;
@@ -948,7 +961,7 @@ function animate(now){if(software)requestAnimationFrame(animate);if(document.hid
  }for(let i=0;i<residents.length;i++)residents[i].avatar.update(time+i*.7,false,0,Math.floor((time+i*2)%13)===0);
  for(const r of remotes.values()){r.avatar.root.position.lerp(r.target,1-Math.exp(-dt*6));r.avatar.root.rotation.y=lerpAngle(r.avatar.root.rotation.y,r.angle,1-Math.exp(-dt*9));r.avatar.update(time,r.walking,r.jump,r.wave,r.sitting,r.item,r.ride)}
  if(!joined){if(wardrobe){wardrobe.lightSet(stageMood,profile.pet,stageClose);renderer.render(wardrobe.scene,camera)}else{horizon.move(camera.position);renderer.render(scene,camera)}return}
- const p=player.root.position,streamPt=overhead?aerialPos:p;trials.tick(dt,isUI());world.lighting.follow(streamPt);playerBounce.position.set(p.x+Math.sin(yaw)*2.2,p.y+2.15,p.z+Math.cos(yaw)*2.2);scene.userData.marketUpdate?.(time,scene.userData.lightLevel||0);scene.userData.ablockUpdate?.(time);world.leaves(streamPt);world.guards.tick(time);cull(streamPt);
+ const p=player.root.position,streamPt=overhead?aerialPos:p;trials.tick(dt,isUI());world.lighting.follow(streamPt);playerBounce.position.set(p.x+Math.sin(yaw)*2.2,p.y+2.15,p.z+Math.cos(yaw)*2.2);scene.userData.marketUpdate?.(time,scene.userData.lightLevel||0);scene.userData.ablockUpdate?.(time);world.leaves(streamPt,overhead);world.guards.tick(time);cull(streamPt);
  scene.userData.rest=!trials.mode&&curSpeed<.12&&!walking&&!camPointer&&!jumpY&&!sipStart&&now>waveUntil;
  activity.tick(p,time,dt,phase,remotes,trials.mode==='race'?ride:null);fauna.tick(p,time,dt,phase,driving);hygiene.tick(p,time,dt,phase,msg=>{if(!trials.mode&&!ride&&!isUI())toast(msg)});clubs.tick(dt,time);air.tick(p,time,phase);
  // Apply real 2D SAT / Newtonian impulse collisions across player, traffic cars, parked fleet, walkers & residents
@@ -1093,7 +1106,7 @@ function animate(now){if(software)requestAnimationFrame(animate);if(document.hid
   camera.lookAt(aerialPos.x,6,aerialPos.z);
  }else{
  const spec=ride?specOf(ride.ride):null;
- const targetGround=stepHeightAt(p.x,p.z)??.06;
+ const targetGround=stepHeightAt(p.x,p.z)??amityGroundAt(p.x,p.z)??.06;
  camGroundY+=(targetGround-camGroundY)*Math.min(1,dt*12);
  const distance=spec?Math.max(spec.camDist*(driving?.66:1),camDistance):covered?Math.min(5.3,camDistance):camDistance;
  const slOff=shiftLock&&!ride?1.05:0;
