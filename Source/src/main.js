@@ -36,6 +36,7 @@ import {testCircleCircle,testCircleOBB,testOBBOBB,resolveImpulse,estimateWallNor
 import {skyline} from './horizon.js';
 import {atBuilding,stepHeightAt} from './garden.js';
 import {inAmityTile,amityGroundAt,AMITY_TILE_BOUNDS} from './amityPilot.js';
+import {kolkataGroundAt} from './newtown.js';
 import {skyAt} from './sky.js';
 import {bounds,spawn,buildings,landmarks,demoResidents,outfitColors} from './layout.js';
 const $=id=>document.getElementById(id), game=$('game'); let canvas=$('world');
@@ -200,7 +201,7 @@ window.addEventListener('keyup',e=>keyboard.delete(e.code));window.addEventListe
 canvas.addEventListener('pointerdown',e=>{if(!joined){stageDrag=e.pointerId;stageLastX=e.clientX;stageSpinVel=0;canvas.setPointerCapture(e.pointerId);return}if(game.classList.contains('clean')){game.classList.remove('clean');return}if(isUI())return;if(document.activeElement instanceof HTMLElement)document.activeElement.blur();if(e.pointerType==='touch'){activeTouches.set(e.pointerId,{x:e.clientX,y:e.clientY});if(activeTouches.size===2){const pts=[...activeTouches.values()];pinchStart=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);pinchDist=camDistance;camPointer=null;return}}if(camPointer!==null)return;camPointer=e.pointerId;lastPointer={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)});
 canvas.addEventListener('pointermove',e=>{if(!joined&&e.pointerId===stageDrag){const dx=e.clientX-stageLastX;stageYaw+=dx*.014;stageSpinVel=dx*.008;stageLastX=e.clientX;return}if(activeTouches.has(e.pointerId)){activeTouches.set(e.pointerId,{x:e.clientX,y:e.clientY});if(activeTouches.size===2&&pinchStart>0){const pts=[...activeTouches.values()];const d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);camDistance=THREE.MathUtils.clamp(pinchDist*(pinchStart/Math.max(20,d)),2.5,20);return}}if(e.pointerId!==camPointer)return;yaw-=(e.clientX-lastPointer.x)*.007;pitch=THREE.MathUtils.clamp(pitch+(e.clientY-lastPointer.y)*.004,-.53,.92);lastPointer={x:e.clientX,y:e.clientY}});
 for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,e=>{activeTouches.delete(e.pointerId);if(activeTouches.size<2)pinchStart=0;if(e.pointerId===stageDrag)stageDrag=null;if(e.pointerId===camPointer)camPointer=null;});
-canvas.addEventListener('wheel',e=>{e.preventDefault();if(overhead)aerialAlt=THREE.MathUtils.clamp(aerialAlt+e.deltaY*.22,38,460);else camDistance=THREE.MathUtils.clamp(camDistance+e.deltaY*.012,2.5,20)},{passive:false});
+canvas.addEventListener('wheel',e=>{e.preventDefault();if(overhead)aerialAlt=THREE.MathUtils.clamp(aerialAlt+e.deltaY*.35,38,1400);else camDistance=THREE.MathUtils.clamp(camDistance+e.deltaY*.012,2.5,20)},{passive:false});
 const stick=$('joystick'),knob=stick.querySelector('.stick-inner');
 function stickMove(e){let r=stick.getBoundingClientRect();let dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,len=Math.hypot(dx,dy),radius=r.width*.30;if(len>radius){dx*=radius/len;dy*=radius/len}joystick.x=dx/radius;joystick.y=dy/radius;knob.style.transform='translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))';}
 stick.addEventListener('pointerdown',e=>{if(!joined)return;e.preventDefault();joystick.pointer=e.pointerId;stick.setPointerCapture(e.pointerId);stickMove(e)});
@@ -825,8 +826,8 @@ function animate(now){if(software)requestAnimationFrame(animate);if(document.hid
   if(joined&&!isUI()&&length>.06){
    mx/=Math.max(1,length);mz/=Math.max(1,length);
    const aSpd=Math.max(55,aerialAlt*1.15);
-   aerialPos.x=THREE.MathUtils.clamp(aerialPos.x+(mx*Math.cos(yaw)+mz*Math.sin(yaw))*aSpd*dt,-8500,2100);
-   aerialPos.z=THREE.MathUtils.clamp(aerialPos.z+(-mx*Math.sin(yaw)+mz*Math.cos(yaw))*aSpd*dt,-4000,3300);
+   aerialPos.x=THREE.MathUtils.clamp(aerialPos.x+(mx*Math.cos(yaw)+mz*Math.sin(yaw))*aSpd*dt,-32400,2200);
+   aerialPos.z=THREE.MathUtils.clamp(aerialPos.z+(-mx*Math.sin(yaw)+mz*Math.cos(yaw))*aSpd*dt,-11600,18300);
   }
   length=0;
  }
@@ -925,7 +926,7 @@ function animate(now){if(software)requestAnimationFrame(animate);if(document.hid
    previewStamp=key;
  }else if(jumpY>0&&atBuilding(pos.x,pos.z,.5)){jumpY=jumpVelocity=0}
  if(ride){
-  const rideGround=inAmityTile(pos.x,pos.z)?(amityGroundAt(pos.x,pos.z)??.06):0;
+  const rideGround=amityGroundAt(pos.x,pos.z)??kolkataGroundAt(pos.x,pos.z)??0;
   ride.root.position.set(pos.x,.11+rideGround,pos.z);ride.root.rotation.order='YXZ';
   if(driving){
    const longAccel=THREE.MathUtils.clamp((engine.speed-prevDriveSpeed)/Math.max(.008,dt),-22,22);
@@ -961,7 +962,7 @@ function animate(now){if(software)requestAnimationFrame(animate);if(document.hid
  }for(let i=0;i<residents.length;i++)residents[i].avatar.update(time+i*.7,false,0,Math.floor((time+i*2)%13)===0);
  for(const r of remotes.values()){r.avatar.root.position.lerp(r.target,1-Math.exp(-dt*6));r.avatar.root.rotation.y=lerpAngle(r.avatar.root.rotation.y,r.angle,1-Math.exp(-dt*9));r.avatar.update(time,r.walking,r.jump,r.wave,r.sitting,r.item,r.ride)}
  if(!joined){if(wardrobe){wardrobe.lightSet(stageMood,profile.pet,stageClose);renderer.render(wardrobe.scene,camera)}else{horizon.move(camera.position);renderer.render(scene,camera)}return}
- const p=player.root.position,streamPt=overhead?aerialPos:p;trials.tick(dt,isUI());world.lighting.follow(streamPt);playerBounce.position.set(p.x+Math.sin(yaw)*2.2,p.y+2.15,p.z+Math.cos(yaw)*2.2);scene.userData.marketUpdate?.(time,scene.userData.lightLevel||0);scene.userData.ablockUpdate?.(time);world.leaves(streamPt,overhead);world.guards.tick(time);cull(streamPt);
+ const p=player.root.position,streamPt=overhead?aerialPos:p;trials.tick(dt,isUI());world.lighting.follow(streamPt);playerBounce.position.set(p.x+Math.sin(yaw)*2.2,p.y+2.15,p.z+Math.cos(yaw)*2.2);scene.userData.marketUpdate?.(time,scene.userData.lightLevel||0);scene.userData.ablockUpdate?.(time);world.leaves(streamPt,overhead,time);world.guards.tick(time);cull(streamPt);
  scene.userData.rest=!trials.mode&&curSpeed<.12&&!walking&&!camPointer&&!jumpY&&!sipStart&&now>waveUntil;
  activity.tick(p,time,dt,phase,remotes,trials.mode==='race'?ride:null);fauna.tick(p,time,dt,phase,driving);hygiene.tick(p,time,dt,phase,msg=>{if(!trials.mode&&!ride&&!isUI())toast(msg)});clubs.tick(dt,time);air.tick(p,time,phase);
  // Apply real 2D SAT / Newtonian impulse collisions across player, traffic cars, parked fleet, walkers & residents
@@ -1106,7 +1107,7 @@ function animate(now){if(software)requestAnimationFrame(animate);if(document.hid
   camera.lookAt(aerialPos.x,6,aerialPos.z);
  }else{
  const spec=ride?specOf(ride.ride):null;
- const targetGround=stepHeightAt(p.x,p.z)??amityGroundAt(p.x,p.z)??.06;
+ const targetGround=stepHeightAt(p.x,p.z)??amityGroundAt(p.x,p.z)??kolkataGroundAt(p.x,p.z)??.06;
  camGroundY+=(targetGround-camGroundY)*Math.min(1,dt*12);
  const distance=spec?Math.max(spec.camDist*(driving?.66:1),camDistance):covered?Math.min(5.3,camDistance):camDistance;
  const slOff=shiftLock&&!ride?1.05:0;

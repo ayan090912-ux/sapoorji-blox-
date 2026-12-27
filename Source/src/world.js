@@ -250,7 +250,7 @@ export function createWorld(scene,software=false,coarse=false){
     treeGeo:outlineTree(),
     treeMat:vergeMaterial(scene,'VergeTree')
   });
-  const leaves=(p,overhead)=>{grass(p);edges(p);plants(p);entries(p);guards.update(p);street(p);facades(p);greenery(p);newtown.update(p,overhead)};
+  const leaves=(p,overhead,time=0)=>{grass(p);edges(p);plants(p);entries(p);guards.update(p);street(p);facades(p);greenery(p);newtown.update(p,overhead,time)};
   const _hide=new THREE.Matrix4().makeScale(0,0,0);
   function claimParked(item){
    if(!item||item.claimed)return false;

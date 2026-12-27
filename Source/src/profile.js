@@ -9,13 +9,15 @@ const pantNames=['Navy','Charcoal','Olive','Khaki','Denim'];
 const shoeNames=['White','Obsidian','Crimson','Gold','Mint'];
 const sampleNames=['Aarav','Maya','Kabir','Diya','Rohan','Tara','Neel','Ananya','Zara','Vihaan','Riya','Ishaan','Meera','Arjun','Sana'];
 const quickSpawns=[
- {label:'Spriha walk',sub:'Shukhobrishti',match:'Spriha walk'},
- {label:'Pond garden',sub:'Shukhobrishti',match:'Pond garden'},
+ {label:'Howrah Bridge',sub:'Kolkata Icon',match:'Howrah Bridge (Rabindra Setu)'},
+ {label:'Victoria Memorial',sub:'Maidan Kolkata',match:'Victoria Memorial'},
+ {label:'Howrah Junction',sub:'Rail Terminal',match:'Howrah Junction Station'},
  {label:'Biswa Bangla Gate',sub:'Kolkata Gate',match:'Biswa Bangla Gate'},
- {label:'Eco Park',sub:'New Town Lake',match:'Eco Park'},
  {label:'Amity University',sub:'Codex GIS GLB',match:'Amity University Kolkata'},
- {label:'Axis Mall',sub:'Action Area I',match:'Axis Mall'},
- {label:'City Centre 2',sub:'Action Area II',match:'City Centre 2'}
+ {label:'Eco Park',sub:'New Town Lake',match:'Eco Park'},
+ {label:'City Centre 2',sub:'Action Area II',match:'City Centre 2'},
+ {label:'Spriha walk',sub:'Shukhobrishti',match:'Spriha walk'},
+ {label:'Pond garden',sub:'Shukhobrishti',match:'Pond garden'}
 ];
 
 export function readProfile(){

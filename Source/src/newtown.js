@@ -1,7 +1,8 @@
-// Full New Town (Action Areas I, II & III, Sector V MAR, Eco Park, Biswa Bangla Gate)
-// 39 Bespoke Blender 5.3.0 Hero Landmarks + 1,463 real multi-vertex OSM polygon extrusions & 25 courtyard holes +
-// Shapoorji-grade Unreal PBR materials, multi-story parallax shader glazing, pitched villa roofs,
-// cantilevered apartment balconies, Sector V curtain fins, bevelled kerbstones & VergeLamps.
+// Full Greater Kolkata + New Town + Sector V + Shukhobrishti
+// 41 Bespoke Blender 5.3.0 New Town / Sector V Hero Landmarks + 20,735 real OSM/Ghar-Jabo/Overture footprints +
+// Full 26 km x 26 km Kolkata Digital Twin (Howrah Bridge, Howrah Station + Live PIDS, Hooghly River & Ghats,
+// Vidyasagar Setu, Victoria Memorial, CCU Airport, Salt Lake Stadium, Science City, Dakshineswar Temple, 14k+ buildings) +
+// Codex Amity GIS Pilot T_-9_10 & Shapoorji-grade Unreal PBR materials.
 import * as T from 'three';
 import ntData from './newtownData.json' with { type: 'json' };
 import ntLandmarks from './newtownLandmarks.json' with { type: 'json' };
@@ -10,25 +11,23 @@ import { finish } from './finishes.js';
 import { motor } from './motor.js';
 import { extrudeOsmFootprint, drawMap3DBuildings2D } from './map3d.js';
 import { AMITY_TILE_BOUNDS, inAmityTile, amityHit, createAmityPilot } from './amityPilot.js';
+import { KOLKATA_BOUNDS, KOLKATA_HEROES, KOLKATA_ATLAS_ROADS, KOLKATA_META, kolkataGroundAt, kolkataHit, drawKolkataTwinAtlas, createKolkataTwin } from './kolkataTwin.js';
 
-export const NEWTOWN_BOUNDS = {
-  minX: ntData.bounds[0],
-  maxX: ntData.bounds[1],
-  minZ: ntData.bounds[2],
-  maxZ: ntData.bounds[3],
-};
+export { kolkataGroundAt };
+
+export const NEWTOWN_BOUNDS = { ...KOLKATA_BOUNDS };
 
 const KIND_TO_NT = { gate: 'transit', transit: 'transit', mall: 'mall', office: 'office', civic: 'civic', park: 'civic' };
 const BTYPE_TO_NT = ['apt', 'office', 'mall', 'civic', 'apt', 'civic', 'civic', 'office'];
 
-// 39 Hero bespoke Blender 5.3.0 monument placements (100% OSM-verified dry coordinates + clearances)
+// 41 Hero bespoke Blender 5.3.0 monument placements (verified exact Overpass/OSM coordinates + clearances)
 const HERO_PLACEMENTS = [
   { key: 'Hero_BiswaBanglaGate',   x: -3874, z: 936,   ry: 0.0,  clearR: 52 },
   { key: 'Hero_ConventionCentre',  x: -3735, z: 394,   ry: 0.14, clearR: 120 },
-  { key: 'Hero_HIDCOBhawan',       x: -3786, z: 726,   ry: 0.14, clearR: 42 },
-  { key: 'Hero_RabindraTirtha',    x: -3788, z: 806,   ry: 0.18, clearR: 38 },
-  { key: 'Hero_Westin',            x: -4711, z: -1537, ry: 0.25, clearR: 52 },
-  { key: 'Hero_WaxMuseum',         x: -4644, z: -1524, ry: 0.22, clearR: 34 },
+  { key: 'Hero_HIDCOBhawan',       x: -3785, z: 729,   ry: 0.14, clearR: 44 },
+  { key: 'Hero_RabindraTirtha',    x: -3701, z: 824,   ry: 0.18, clearR: 44 },
+  { key: 'Hero_Westin',            x: -4034, z: -780,  ry: 0.25, clearR: 92 },
+  { key: 'Hero_WaxMuseum',         x: -4650, z: -1534, ry: 0.14, clearR: 60 },
   { key: 'Hero_TaalKutir',         x: -4929, z: -707,  ry: 0.10, clearR: 54 },
   { key: 'Hero_AxisMall',          x: -5216, z: 1233,  ry: 0.12, clearR: 72 },
   { key: 'Hero_CentralMall',       x: -5494, z: 905,   ry: 0.12, clearR: 86 },
@@ -44,12 +43,14 @@ const HERO_PLACEMENTS = [
   { key: 'Hero_AdventzInfinity',   x: -7853, z: 2123,  ry: 0.18, clearR: 46 },
   { key: 'Hero_Technopolis',       x: -7624, z: 2051,  ry: 0.16, clearR: 52 },
   { key: 'Hero_MartinBurn',        x: -7736, z: 1984,  ry: 0.18, clearR: 36 },
+  { key: 'Hero_OmegaTower',        x: -7823, z: 3395,  ry: 0.13, clearR: 68 },
+  { key: 'Hero_InfinityBenchmark', x: -7694, z: 3415,  ry: 0.14, clearR: 52 },
   { key: 'Hero_TCSEcospace',       x: -2274, z: -542,  ry: 0.10, clearR: 72 },
-  { key: 'Hero_ManiCasadona',      x: -2558, z: -368,  ry: 0.12, clearR: 92 },
+  { key: 'Hero_ManiCasadona',      x: -2558, z: -368,  ry: 0.48, clearR: 120 },
   { key: 'Hero_DLF2',              x: -2237, z: 439,   ry: 0.10, clearR: 88 },
   { key: 'Hero_Cognizant',         x: -2565, z: 945,   ry: 0.12, clearR: 96 },
   { key: 'Hero_UnitechCandor',     x: -2642, z: 1126,  ry: 0.10, clearR: 66 },
-  { key: 'Hero_TataMedical',       x: -2955, z: 743,   ry: 0.15, clearR: 86 },
+  { key: 'Hero_TataMedical',       x: -2954, z: 746,   ry: 0.15, clearR: 96 },
   { key: 'Hero_StXaviers',         x: -1403, z: 2481,  ry: 0.08, clearR: 76 },
   { key: 'Hero_Rosedale',          x: -1144, z: 2140,  ry: 0.0,  clearR: 48 },
   { key: 'Hero_Uniworld',          x: -520,  z: 2345,  ry: 0.10, clearR: 36 },
@@ -63,28 +64,59 @@ const HERO_PLACEMENTS = [
   { key: 'Hero_ChristRedeemer',    x: -5666, z: -2641, ry: 0.0,  clearR: 20 },
 ];
 
-export const NEWTOWN_HEROES = ntData.heroes.map(([name, x, z, kind, description]) => {
-  const isAmity = name === 'Amity University Kolkata';
-  return {
-    name,
-    x: isAmity ? AMITY_TILE_BOUNDS.center.x : x,
-    z: isAmity ? AMITY_TILE_BOUNDS.center.z : z,
-    kind: kind === 'mall' ? 'shop' : 'place',
-    heroKind: kind,
-    ntKind: KIND_TO_NT[kind] || 'civic',
-    description: isAmity ? 'Codex GIS Tile T_-9_10 (250m × 250m) · Photographic PBR, Copernicus GLO-30 fan steps & provenance audit' : description,
-    w: kind === 'mall' ? 56 : kind === 'office' ? 42 : kind === 'gate' ? 36 : 38,
-    d: kind === 'mall' ? 42 : kind === 'office' ? 36 : kind === 'gate' ? 36 : 32,
-    a: 0,
-    floors: kind === 'office' ? 18 : kind === 'mall' ? 5 : kind === 'gate' ? 2 : 6,
-    bhk: 2,
-    perFloor: 4,
-    t: kind === 'mall' ? 4 : 3,
-    family: 'New Town · ' + name,
-    gameName: name,
-    cluster: false,
-  };
-});
+const HERO_FIX_COORDS = {
+  'The Westin Kolkata': [-4034, -780],
+  'Rabindra Tirtha': [-3701, 824],
+};
+
+export const NEWTOWN_HEROES = [
+  ...ntData.heroes.map(([name, rawX, rawZ, kind, description]) => {
+    const isAmity = name === 'Amity University Kolkata';
+    const fix = HERO_FIX_COORDS[name];
+    return {
+      name,
+      x: isAmity ? AMITY_TILE_BOUNDS.center.x : fix ? fix[0] : rawX,
+      z: isAmity ? AMITY_TILE_BOUNDS.center.z : fix ? fix[1] : rawZ,
+      kind: kind === 'mall' ? 'shop' : 'place',
+      heroKind: kind,
+      ntKind: KIND_TO_NT[kind] || 'civic',
+      description: isAmity ? 'Codex GIS Tile T_-9_10 (250m × 250m) · Photographic PBR, Copernicus GLO-30 fan steps & provenance audit' : description,
+      w: kind === 'mall' ? 56 : kind === 'office' ? 42 : kind === 'gate' ? 36 : 38,
+      d: kind === 'mall' ? 42 : kind === 'office' ? 36 : kind === 'gate' ? 36 : 32,
+      a: 0,
+      floors: kind === 'office' ? 18 : kind === 'mall' ? 5 : kind === 'gate' ? 2 : 6,
+      bhk: 2,
+      perFloor: 4,
+      t: kind === 'mall' ? 4 : 3,
+      family: 'New Town · ' + name,
+      gameName: name,
+      cluster: false,
+    };
+  }),
+  {
+    name: 'OMEGA Tower (Sector V)',
+    x: -7823,
+    z: 3395,
+    kind: 'place',
+    heroKind: 'office',
+    ntKind: 'office',
+    description: 'Sector V twin-winged cobalt glass and silver ACP skyscraper featuring open rooftop sky-portal crown.',
+    w: 44, d: 38, a: 0, floors: 16, bhk: 2, perFloor: 4, t: 3,
+    family: 'Sector V · OMEGA Tower', gameName: 'OMEGA Tower (Sector V)', cluster: false,
+  },
+  {
+    name: 'Infinity Benchmark (Sector V)',
+    x: -7694,
+    z: 3415,
+    kind: 'place',
+    heroKind: 'office',
+    ntKind: 'office',
+    description: 'Sector V IGBC Platinum cantilevered louvered glass IT skyscraper with sloped solar sail crown.',
+    w: 42, d: 38, a: 0, floors: 18, bhk: 2, perFloor: 4, t: 3,
+    family: 'Sector V · Infinity Benchmark', gameName: 'Infinity Benchmark (Sector V)', cluster: false,
+  },
+  ...KOLKATA_HEROES,
+];
 
 const NAV_CELL = 48;
 const CHUNK = 360;
@@ -113,7 +145,11 @@ const nearHeroComplex = (x, z) => HERO_PLACEMENTS.some(h => (x - h.x) ** 2 + (z 
 const osmPolys = ntData.polys || {};
 const osmHoles = ntData.holes || {};
 
-// Pre-built building descriptors (attaching real multi-vertex OSM polygons + courtyard holes & skipping overlap on Hero sites!)
+const osmColors = ntData.colors || {};
+const osmRoofs = ntData.roofs || {};
+const osmSigns = ntData.signs || {};
+
+// Pre-built building descriptors (attaching real multi-vertex OSM polygons, colors, roof shapes, signs & skipping overlap on Hero sites!)
 export const NEWTOWN_BUILDINGS = ntData.buildings.map(([x, z, w, d, a100, floors, bkind, nameIdx], idx) => {
   const nm = ntData.names[nameIdx] || '';
   const ntKind = BTYPE_TO_NT[bkind] || 'apt';
@@ -125,6 +161,9 @@ export const NEWTOWN_BUILDINGS = ntData.buildings.map(([x, z, w, d, a100, floors
     x, z, w, d, a, floors, bkind,
     poly: osmPolys[String(idx)] || null,
     holes: osmHoles[String(idx)] || null,
+    col: osmColors[String(idx)] || '',
+    roof: osmRoofs[String(idx)] || 0,
+    sign: osmSigns[String(idx)] || '',
     heroCovered,
     name: label,
     gameName: label,
@@ -349,6 +388,7 @@ export const queryNewtownBorders = (x, z, r = 73) => {
 export function newtownHit(x, z, r = 0.65) {
   if (x < NEWTOWN_BOUNDS.minX || x > NEWTOWN_BOUNDS.maxX || z < NEWTOWN_BOUNDS.minZ || z > NEWTOWN_BOUNDS.maxZ) return true;
   if (inAmityTile(x, z)) return amityHit(x, z, r);
+  if (kolkataHit(x, z, r)) return true;
   const cx = Math.floor(x / NAV_CELL), cz = Math.floor(z / NAV_CELL);
   const key = cx + ':' + cz;
   const blist = bGrid.get(key);
@@ -441,6 +481,9 @@ function buildNavGraph() {
     const mul = tier === 0 ? 0.85 : tier === 1 ? 0.95 : tier === 2 ? 1.05 : 1.25;
     for (let i = 0; i < flat.length - 2; i += 2) link(snap(flat[i], flat[i + 1]), snap(flat[i + 2], flat[i + 3]), mul);
   }
+  for (const flat of KOLKATA_ATLAS_ROADS) {
+    for (let i = 0; i < flat.length - 2; i += 2) link(snap(flat[i], flat[i + 1]), snap(flat[i + 2], flat[i + 3]), 0.95);
+  }
   const traceSpine = pts => {
     for (let i = 0; i < pts.length - 1; i++) link(snap(pts[i][0], pts[i][1]), snap(pts[i + 1][0], pts[i + 1][1]), 0.9);
   };
@@ -448,19 +491,53 @@ function buildNavGraph() {
   traceSpine([[1292, 420], [1312, 596], [1292, 740], [1278, 898], [1290, 908]]);
   traceSpine([[708, 420], [401, 420], [212, 420], [90, 420], [-25, 420]]);
   traceSpine([[1254, 898], [1278, 898]]);
+  // Bridge river-crossing decks + approach ramps across Howrah Bridge, Vidyasagar Setu & Nivedita Setu
+  const br = KOLKATA_META.bridge;
+  traceSpine([
+    [br.cx - br.dx * 340, br.cz - br.dz * 340],
+    [br.cx, br.cz],
+    [br.cx + br.dx * 340, br.cz + br.dz * 340],
+  ]);
 
   const startSeed = snap(1290, 908);
   const mainComp = new Uint8Array(rev.length);
-  const q = [startSeed]; mainComp[startSeed] = 1;
-  for (let qi = 0; qi < q.length; qi++) {
-    for (const [v] of adj[q[qi]]) if (!mainComp[v]) { mainComp[v] = 1; q.push(v); }
-  }
+  const bfsMain = seed => {
+    const q = [seed];
+    mainComp[seed] = 1;
+    for (let qi = 0; qi < q.length; qi++) {
+      for (const [v] of adj[q[qi]]) if (!mainComp[v]) { mainComp[v] = 1; q.push(v); }
+    }
+  };
+  bfsMain(startSeed);
+  // Bridge all landmark locations & isolated road components into mainComp cleanly
   const cellMap = new Map();
-  for (let i = 0; i < rev.length; i++) {
-    if (!mainComp[i]) continue;
+  const addCell = i => {
     const ck = Math.floor(rev[i][0] / 120) + ':' + Math.floor(rev[i][1] / 120);
     let arr = cellMap.get(ck); if (!arr) cellMap.set(ck, (arr = [])); arr.push(i);
-  }
+  };
+  for (let i = 0; i < rev.length; i++) if (mainComp[i]) addCell(i);
+
+  const linkToMain = (tx, tz) => {
+    const p = snap(tx, tz);
+    if (mainComp[p]) return;
+    let best = -1, bd = Infinity;
+    for (let i = 0; i < rev.length; i++) {
+      if (!mainComp[i]) continue;
+      const d = Math.hypot(rev[i][0] - rev[p][0], rev[i][1] - rev[p][1]);
+      if (d < bd) { bd = d; best = i; }
+    }
+    if (best !== -1) {
+      link(p, best, 1.0);
+      bfsMain(p);
+      addCell(p);
+    }
+  };
+  // Anchor bridge endpoints & all Greater Kolkata / New Town heroes cleanly onto connected graph
+  linkToMain(br.cx - br.dx * 340, br.cz - br.dz * 340);
+  linkToMain(br.cx + br.dx * 340, br.cz + br.dz * 340);
+  for (const h of NEWTOWN_HEROES) linkToMain(h.x, h.z);
+  cellMap.clear();
+  for (let i = 0; i < rev.length; i++) if (mainComp[i]) addCell(i);
   navGraph = { rev, adj, cellMap };
   return navGraph;
 }
@@ -483,6 +560,13 @@ export function planNewtownRoute(start, end) {
         }
       }
       if (best !== -1 && rad >= 1) break;
+    }
+    if (best === -1) {
+      for (let i = 0; i < rev.length; i++) {
+        if (!adj[i].length) continue;
+        const d = Math.hypot(rev[i][0] - x, rev[i][1] - z);
+        if (d < bestD) { bestD = d; best = i; }
+      }
     }
     return best;
   };
@@ -562,6 +646,7 @@ export function drawNewtownAtlas(g, cx, cz, k, isMini, halfW, halfH) {
 
   g.fillStyle = isMini ? '#5c6658' : '#131b18';
   g.fillRect(NEWTOWN_BOUNDS.minX, NEWTOWN_BOUNDS.minZ, NEWTOWN_BOUNDS.maxX - NEWTOWN_BOUNDS.minX, NEWTOWN_BOUNDS.maxZ - NEWTOWN_BOUNDS.minZ);
+  drawKolkataTwinAtlas(g, cx, cz, k, isMini, halfW, halfH);
 
   const seenPk = new Set();
   g.fillStyle = isMini ? '#5f7356' : '#1d3225';
@@ -652,7 +737,13 @@ export function drawNewtownAtlas(g, cx, cz, k, isMini, halfW, halfH) {
   if (!isMini && k < 0.35) {
     g.save(); g.font = `800 ${Math.round(13 / k)}px -apple-system,system-ui,sans-serif`;
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(255,255,255,0.22)';
-    for (const [label, zx, zz] of [['ACTION AREA I', -5350, 1280], ['ACTION AREA II', -4600, -520], ['ACTION AREA III', -1050, 1550], ['ECO PARK', -5250, -1380], ['SALT LAKE SEC V', -7550, 2150], ['SHUKHOBRISHTI', 680, 540]]) {
+    for (const [label, zx, zz] of [
+      ['ACTION AREA I', -5350, 1280], ['ACTION AREA II', -4600, -520], ['ACTION AREA III', -1050, 1550],
+      ['ECO PARK', -5250, -1380], ['SALT LAKE SEC V', -7550, 2150], ['SHUKHOBRISHTI', 680, 540],
+      ['HOWRAH JUNCTION', -18700, 4850], ['HOWRAH BRIDGE', -17780, 4737], ['BBD BAG', -16450, 4600],
+      ['MAIDAN · VICTORIA', -16550, 7350], ['SALT LAKE STADIUM', -10200, 4300], ['SCIENCE CITY', -10400, 8150],
+      ['CCU AIRPORT', -6750, -5850], ['DAKSHINESWAR', -16350, -6850]
+    ]) {
       g.fillText(label, zx, zz);
     }
     g.restore();
@@ -923,13 +1014,16 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
   // Monument bilingual sky signs above key landmarks
   for (const [title, sub, x, y, z, bg, fg, acc, rotY] of [
     ['BISWA BANGLA GATE', 'বিশ্ব বাংলা গেট · NEW TOWN KOLKATA', -3874, 27, 968, '#12283d', '#ffffff', '#63c5ff', 0],
-    ['THE WESTIN KOLKATA', 'MOTHER\'S WAX MUSEUM · OPPOSITE ECO PARK', -4711, 14, -1502, '#1d2b3a', '#ffffff', '#e6c27a', 0.25],
+    ['BISWA BANGLA CONVENTION', 'AUDITORIUM & CONVENTION HOTEL · AA-I', -3735, 19, 460, '#182436', '#ffffff', '#63c5ff', 0.14],
+    ['RABINDRA TIRTHA', 'TAGORE CULTURAL AUDITORIUM · NEW TOWN', -3701, 14, 868, '#281d18', '#ffffff', '#e8a23a', 0.18],
+    ['THE WESTIN KOLKATA', '35-STORY LUXURY HOTEL · HELIPAD TOWER', -4034, 20, -735, '#1d2b3a', '#ffffff', '#e6c27a', 0.25],
+    ['MOTHER\'S WAX MUSEUM', 'FINANCE CENTRE · OPPOSITE ECO PARK GATE 2', -4650, 14, -1488, '#162430', '#ffffff', '#5ac8fa', 0.14],
     ['AXIS MALL · AA-I', 'SHOPPING · MULTIPLEX · ACTION AREA I', -5216, 16, 1272, '#1a2028', '#ffffff', '#f04e37', 0.12],
     ['CENTRAL MALL · CENTRO', 'ACTION AREA I · MAJOR ARTERIAL ROAD', -5494, 15, 955, '#1e252e', '#ffffff', '#f5a623', 0.12],
     ['CITY CENTRE 2', 'CELEBRATION KUND · CHINAR PARK · AA-II', -7952, 17, -3415, '#281d18', '#ffffff', '#e8a23a', 0.08],
     ['ECO PARK · SEVEN WONDERS', 'PRAKRITI TIRTHA · NEW TOWN LAKE', -5606, 6.8, -2485, '#1b4a33', '#ffffff', '#b8e06c', 0.0],
     ['COAL INDIA · COAL BHAWAN', 'RAJ REWAL · SOLAR-LOUVERED HEADQUARTERS', -6702, 16, 1455, '#2c201b', '#ffffff', '#ff9f43', 0.14],
-    ['MANI CASADONA', 'LEED GOLD SKY-BRIDGE · ACTION AREA II', -2558, 17, -315, '#152432', '#ffffff', '#63c5ff', 0.12],
+    ['MANI CASADONA', 'LEED GOLD SKY-BRIDGE · ACTION AREA II', -2558, 17, -305, '#152432', '#ffffff', '#63c5ff', 0.48],
     ['AMITY UNIVERSITY KOLKATA', 'CODEX GIS PILOT T_-9_10 · HARSHRINGAR CAMPUS', -2860, 17, -1690, '#1e2a2f', '#ffffff', '#38c1a7', 0.31],
     ['ST. XAVIER\'S UNIVERSITY', 'ACTION AREA III · NEW TOWN', -1403, 15, 2530, '#2a1b18', '#ffffff', '#ff9f70', 0.08],
     ['TAJ TAAL KUTIR', 'STUDIO LOTUS · ECO PARK LAKEFRONT', -4929, 11, -660, '#2b1814', '#ffffff', '#f0b86e', 0.10],
@@ -937,6 +1031,7 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
     ['TCS ECOSPACE', 'AMBUJA NEOTIA · ACTION AREA II', -2274, 15, -498, '#16292a', '#ffffff', '#4cd964', 0.1],
     ['DLF IT PARK 1', 'HAFEEZ CONTRACTOR · ACTION AREA I', -6279, 16, 1424, '#182430', '#ffffff', '#5ac8fa', 0.12],
     ['GODREJ WATERSIDE', 'SECTOR V WATERFRONT IT TOWERS', -7410, 16, 2848, '#15262e', '#ffffff', '#58d5c9', 0.14],
+    ['OMEGA · INFINITY @5', 'SECTOR V IT SKYLINE · KOLKATA', -7823, 19, 3440, '#132136', '#ffffff', '#5ac8fa', 0.13],
   ]) {
     const sm = new T.Mesh(new T.PlaneGeometry(18, 4.4), makeMonumentSign(title, sub, bg, fg, acc));
     sm.position.set(x, y, z); sm.rotation.y = rotY;
@@ -1212,7 +1307,7 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
         const totalH = Math.max(4.8, b.floors * 3.1 + (b.bkind === 4 ? 1.8 : 3.6));
         const isGlassIT = b.bkind === 1, isMall = b.bkind === 2, isCivic = b.bkind === 3;
         const isHouse = b.bkind === 4 && b.floors <= 4, isParking = b.bkind === 5, isWorship = b.bkind === 6, isSkylight = b.bkind === 7;
-        const wallCol = isGlassIT ? '#dce2e8' : isMall ? '#efe8da' : isParking ? '#8d9297' : isWorship ? '#f5efe2' : isHouse ? HOUSE_WALLS[(bi + Math.abs(Math.round(b.x))) % HOUSE_WALLS.length] : isCivic ? '#eef1f4' : APT_WALLS[(Math.abs(Math.round(b.x + b.z)) + bi) % APT_WALLS.length];
+        const wallCol = b.col || (isGlassIT ? '#dce2e8' : isMall ? '#efe8da' : isParking ? '#8d9297' : isWorship ? '#f5efe2' : isHouse ? HOUSE_WALLS[(bi + Math.abs(Math.round(b.x))) % HOUSE_WALLS.length] : isCivic ? '#eef1f4' : APT_WALLS[(Math.abs(Math.round(b.x + b.z)) + bi) % APT_WALLS.length]);
         const trimCol = isGlassIT ? '#526470' : isMall ? SHOP_AWNINGS[bi % SHOP_AWNINGS.length] : isWorship ? '#d4822a' : TRIM_COLS[bi % TRIM_COLS.length];
         const stiltCol = STILT_COLS[bi % 2];
 
@@ -1228,7 +1323,17 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
             return arr;
           }) : null;
           extrudeOsmFootprint(polyPlast, polyTrim, polyGlass, pts2, holeLoops, b.x, b.z, 0.15, totalH, wallCol, trimCol, { balconies: b.bkind === 0, floors: b.floors, skylight: isSkylight });
-          if (!isSkylight) trimParts.push({ x: b.x, y: totalH + 1.35, z: b.z, w: Math.min(3.4, b.w * 0.25), h: 2.3, d: Math.min(3.4, b.d * 0.25), ry: ang, col: '#e8e6df' });
+          if (!isSkylight) {
+            trimParts.push({ x: b.x, y: totalH + 1.35, z: b.z, w: Math.min(3.4, b.w * 0.25), h: 2.3, d: Math.min(3.4, b.d * 0.25), ry: ang, col: '#e8e6df' });
+            if (b.floors >= 2) {
+              const tkP = toW(b.w * 0.22, -b.d * 0.18);
+              trimParts.push({ x: tkP.x, y: totalH + 0.85, z: tkP.z, w: 1.5, h: 1.4, d: 1.5, ry: ang, col: '#255876' });
+            }
+          }
+          if (b.sign && !coarse) {
+            const sMesh = new T.Mesh(new T.PlaneGeometry(Math.min(18, b.w * 0.65), 3.6), makeMonumentSign(b.sign.toUpperCase(), b.name, '#15222e', '#ffffff', '#63c5ff'));
+            sMesh.position.set(b.x, totalH + 3.2, b.z); sMesh.rotation.y = ang; g.add(sMesh);
+          }
           continue;
         }
 
@@ -1266,7 +1371,7 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
             trimParts.push({ x: b.x, y: mainH + 0.42, z: b.z, w: sw + 0.3, h: 0.75, d: sd + 0.3, ry: ang, col: '#ebe6da' });
           }
           const topBase = twoTier ? mainH + totalH * 0.36 : mainH;
-          if (hasPitched) {
+          if (hasPitched || b.roof > 0) {
             const rP = twoTier ? toW(-sw * 0.12, -sd * 0.10) : { x: b.x, z: b.z };
             const rw = twoTier ? sw * 0.66 + 1.0 : sw + 1.1, rd = twoTier ? sd * 0.68 + 1.0 : sd + 1.1;
             const roofH = Math.max(1.7, Math.min(3.8, Math.min(rw, rd) * 0.28));
@@ -1432,9 +1537,11 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
   }
 
   const amityPilot = createAmityPilot(scene, root, software, coarse);
+  const kolkataTwin = createKolkataTwin(scene, root, software, coarse);
 
-  function update(p, overhead = false) {
+  function update(p, overhead = false, time = 0) {
     amityPilot.update(p, overhead);
+    kolkataTwin.update(p, time);
     if ((p.x - lastPropX) ** 2 + (p.z - lastPropZ) ** 2 >= 16) {
       lastPropX = p.x; lastPropZ = p.z; updateNearProps(p);
     } else {
