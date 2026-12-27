@@ -6,6 +6,7 @@ import * as T from 'three';
 import { city, extension, makeStops, campusRelief, addStreetscape, provenance } from './city.js';
 import {district, districtLayer, parcelFor, districtRelief} from './district.js';
 import {wing, campusName, viewpoint, facade} from './xavier.js';
+import {rectangle,matchBlock,viewpoints,streetLOD,faceOf} from './architecture.js';
 import original from './newtownData.json' with { type: 'json' };
 import ntLandmarks from './newtownLandmarks.json' with { type: 'json' };
 import { surface, stoneFinish } from './surface.js';
@@ -129,7 +130,9 @@ export const NEWTOWN_BUILDINGS = ntData.buildings.concat(extension).map(([x, z, 
   const study=rec===sx;
   if (study) floors=7;
   if (campus) bkind = 3;
-  const nm = ntData.names[nameIdx] || '';
+  const evidence=matchBlock(idx,x,z);
+  if(evidence?.floors)floors=evidence.floors;
+  const nm = evidence?.title || ntData.names[nameIdx] || '';
   const ntKind = BTYPE_TO_NT[bkind] || 'apt';
   const a = a100 * 0.01;
   const heroCovered = nearHeroComplex(x, z) || inAmityTile(x,z);
@@ -141,7 +144,9 @@ export const NEWTOWN_BUILDINGS = ntData.buildings.concat(extension).map(([x, z, 
     ...(rec ? {...provenance(rec[0],rec[1]), height:Math.max(0,rec[9]),
         heightConfidence:rec[9]>0?'real-mapped':'filler', levelsMapped:rec[9]<0, finish:'filler'} : {}),
     ...(study?{height:24.65,heightConfidence:'photo-estimated'}:{}),
-    poly: rec?.[4] || osmPolys[String(idx)] || null,
+    ...(evidence?{evidence,source_date:evidence.source_date,confidence:'real-mapped',height:evidence.height,
+       heightConfidence:evidence.heightConfidence,levelsMapped:!!evidence.levels,finish:'filler'}:{}),
+    poly: evidence?.ring || rec?.[4] || osmPolys[String(idx)] || (evidence?rectangle(w,d,a):null),
     holes: rec?.[5] || osmHoles[String(idx)] || null,
     heroCovered,
     name: label,
@@ -453,6 +458,8 @@ for(const [key,kind,points] of district.paths){
   // Own each individual segment once even when a long path crosses the chunk seam.
   for(let i=2;i<points.length;i+=2)detailChunk((points[i-2]+points[i])/2,(points[i-1]+points[i+1])/2,[key,kind,points.slice(i-2,i+2)]);
 }
+export const STREET_VIEWS=viewpoints(NEWTOWN_BUILDINGS);
+export const DETAILED_BLOCKS=NEWTOWN_BUILDINGS.filter(b=>b.evidence&&!b.heroCovered&&faceOf(b));
 export const CITY_STOPS = makeStops(newtownHit, nearRoad);
 const spotChunks = new Map(), siteChunks = new Map();
 for (const p of CITY_STOPS) hashPush(spotChunks,Math.floor(p.x/CHUNK),Math.floor(p.z/CHUNK),p);
@@ -467,12 +474,12 @@ for (const site of city.sites) {
 // reference, not a made-up building name or a claim that a door is located here.
 export function inspectFootprint(x,z,valid){
   const list=bGrid.get(Math.floor(x/NAV_CELL)+':'+Math.floor(z/NAV_CELL))||[];
-  const b=list.find(p=>p.source&&p.poly&&footprintHit(p,x,z,0));
+  const b=list.find(p=>(p.source||p.evidence)&&p.poly&&footprintHit(p,x,z,0));
   if(!b)return null;
-  const [provider,uid]=b.source.split(':');
+  const [provider,uid]=(b.source||b.evidence.source).split(':');
   const height=b.heightConfidence==='real-mapped'?b.height+' m mapped':
-    b.levelsMapped?b.floors+' levels mapped':b.study?'Photo-estimated height':'Height unknown';
-  const info={outline:b,name:(provider==='OSM'?'OSM ':'Overture ')+uid.slice(0,9),
+    b.levelsMapped?b.floors+' levels mapped':b.heightConfidence==='photo-estimated'?'Photo-estimated height':'Height unknown';
+  const info={outline:b,name:b.evidence?.title || (provider==='OSM'?'OSM ':'Overture ')+uid.slice(0,9),
     evidence:b.source_date+' · '+height+' · Exterior only'};
   const v=b.poly;let best=Infinity,point=null;
   for(let i=0;i<v.length;i+=2){
@@ -1353,8 +1360,8 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
         const trimCol = b.campus ? ['#41787b','#ab583e','#365f77','#b57c4a'][b.campus%4] : isGlassIT ? '#526470' : isMall ? SHOP_AWNINGS[bi % SHOP_AWNINGS.length] : isWorship ? '#d4822a' : TRIM_COLS[bi % TRIM_COLS.length];
         const stiltCol = STILT_COLS[bi % 2];
 
-        if(!b.campus&&(b.parcel||b.bkind===1||b.bkind===0)&&b.poly)districtRelief(b,totalH,trimParts,b.parcel==='work'||isGlassIT);
-        if (b.campus&&!b.study) campusRelief(b, totalH, trimParts, trimCol);
+        if(!b.evidence&&!b.campus&&(b.parcel||b.bkind===1||b.bkind===0)&&b.poly)districtRelief(b,totalH,trimParts,b.parcel==='work'||isGlassIT);
+        if (b.campus&&!b.study&&!b.evidence) campusRelief(b, totalH, trimParts, trimCol);
         if (!b.poly) aprons.push({ x: b.x, y: 0.075, z: b.z, w: b.w + 2.0, h: 0.15, d: b.d + 2.0, ry: ang });
 
         // Exact OSM multi-vertex polygon + courtyard hole extrusion (L/U/H/courtyard/curved shapes!)
@@ -1570,10 +1577,12 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
     return { g, disposables };
   }
 
+  const streets=streetLOD(root,scene,coarse),decorSwitch=document.getElementById('cityDecor');
   const amityPilot = createAmityPilot(scene, root, software, coarse);
 
   function update(p, overhead = false) {
     amityPilot.update(p, overhead);
+    streets.update(p,DETAILED_BLOCKS,!overhead&&(decorSwitch?.checked??true));
     if ((p.x - lastPropX) ** 2 + (p.z - lastPropZ) ** 2 >= 16) {
       lastPropX = p.x; lastPropZ = p.z; updateNearProps(p);
     } else {

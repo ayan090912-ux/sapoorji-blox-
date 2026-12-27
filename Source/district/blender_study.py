@@ -7,7 +7,9 @@ def study(tile, scene, obj, material):
     data = tile.get("study")
     if not data:
         return
-    collection = bpy.data.collections.new("Academic block · provisional study")
+    collection = bpy.data.collections.new(
+        tile.get("study_label", "Academic block · provisional study")
+    )
     scene.collection.children.link(collection)
     palette = {}
     origin, dx, dz = tile["transform"]
@@ -57,12 +59,13 @@ def study(tile, scene, obj, material):
             fs.extend([[start + i for i in face] for face in faces])
             slots.extend([mats.index(mat)] * len(faces))
         obj(
-            "Academic block · " + shape,
+            batch.get("id", "Academic block") + " · " + shape,
             verts,
             fs,
             mats,
             slots,
-            dict(
+            batch.get("meta")
+            or dict(
                 source="https://sxuk.edu.in/academic_block",
                 source_date="unknown",
                 reference_accessed="2026-12-27",

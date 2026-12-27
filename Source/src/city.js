@@ -45,6 +45,9 @@ export function makeStops(blocked, nearRoad) {
       if (best < 5.5 * Math.ceil((j+1)/2)) break;
     }
     if (!pick) throw new Error('No usable approach: '+p.key);
+    // The Horizon stamp shared the lobby canopy with a free-standing board.
+    // Use the flush pavement variant without changing its passport or route ID.
+    if(p.key==='w619517024')pick.board=false;
     stops.push({...p,...pick,...provenance(p.key,p.ref),kind:'city',isCity:true});
   }
   return stops;
@@ -166,6 +169,9 @@ export function addStreetscape(group, releases, places, sites, polyShape, blocke
       const end=(i+2)%a.length,dx=a[end]-a[i],dz=a[end+1]-a[i+1],len=Math.hypot(dx,dz);
       for(let j=5;j<len-3;j+=11){
         const x=a[i]+dx*j/len,z=a[i+1]+dz*j/len;
+        // Keep the illustrated tree row out of TINT's approach. This affects
+        // only procedural perimeter trees, never individual mapped fixtures.
+        if(site.id===238688334&&Math.abs(.994*(x+3420)-.110*(z-847.5))<11&&z>847)continue;
         if((site.id===511546889&&Math.abs(x+1408)<18&&z<2336)||blocked(x,z)||places.some(p=>Math.hypot(x-p.x,z-p.z)<7))continue;
         const h=3.8+Math.sin(x*5+z)*1.15;
         part(x,h*.46,z,.25,h,.28,0,'#655342');

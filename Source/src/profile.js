@@ -1,3 +1,4 @@
+import {studies} from './architecture.js';
 import {presets,skinTones,styles,bodyStyles,outfitStyles,bagStyles,hairColors,pantColors,shoeColors,eyewearStyles,moods} from './avatar.js';
 import {outfitColors} from './layout.js';
 const $=id=>document.getElementById(id);
@@ -9,6 +10,7 @@ const pantNames=['Navy','Charcoal','Olive','Khaki','Denim'];
 const shoeNames=['White','Obsidian','Crimson','Gold','Mint'];
 const sampleNames=['Aarav','Maya','Kabir','Diya','Rohan','Tara','Neel','Ananya','Zara','Vihaan','Riya','Ishaan','Meera','Arjun','Sana'];
 const quickSpawns=[
+ ...Object.values(studies).map(({title,label,sub})=>({match:title,label,sub})),
  {label:'Spriha walk',sub:'Shukhobrishti',match:'Spriha walk'},
  {label:'Pond garden',sub:'Shukhobrishti',match:'Pond garden'},
  {label:'Biswa Bangla Gate',sub:'Kolkata Gate',match:'Biswa Bangla Gate'},

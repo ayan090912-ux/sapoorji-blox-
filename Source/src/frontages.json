@@ -1,0 +1,1557 @@
+{
+ "date": "2026-12-27",
+ "records": {
+  "0": {
+   "key": "w134101085",
+   "x": -8436,
+   "z": 2607,
+   "style": "work",
+   "levels": 0,
+   "height": 0
+  },
+  "1": {
+   "key": "w134101096",
+   "x": -8281,
+   "z": 2514,
+   "style": "work",
+   "levels": 0,
+   "height": 0
+  },
+  "3": {
+   "key": "w134101300",
+   "x": -7863,
+   "z": 2847,
+   "style": "education",
+   "levels": 0,
+   "height": 0,
+   "title": "Institute of Engineering and Management"
+  },
+  "12": {
+   "key": "w193308962",
+   "x": -8374,
+   "z": 2380,
+   "style": "work",
+   "levels": 0,
+   "height": 0
+  },
+  "13": {
+   "key": "w193308964",
+   "x": -8308,
+   "z": 2405,
+   "style": "work",
+   "levels": 0,
+   "height": 0
+  },
+  "19": {
+   "key": "w193309444",
+   "x": -7626,
+   "z": 2048,
+   "style": "work",
+   "levels": 0,
+   "height": 0
+  },
+  "21": {
+   "key": "w193309447",
+   "x": -7730,
+   "z": 1982,
+   "style": "work",
+   "levels": 18,
+   "height": 0,
+   "title": "Martin Burn Business Park"
+  },
+  "24": {
+   "key": "w193475626",
+   "x": -8239,
+   "z": 2609,
+   "style": "work",
+   "levels": 0,
+   "height": 0
+  },
+  "25": {
+   "key": "w193475634",
+   "x": -8137,
+   "z": 2538,
+   "style": "work",
+   "levels": 0,
+   "height": 0
+  },
+  "27": {
+   "key": "w193477771",
+   "x": -8222,
+   "z": 2554,
+   "style": "work",
+   "levels": 0,
+   "height": 0
+  },
+  "28": {
+   "key": "w193478074",
+   "x": -7401,
+   "z": 2800,
+   "style": "retail",
+   "levels": 0,
+   "height": 0,
+   "title": "Godrej Waterside"
+  },
+  "36": {
+   "key": "w194273227",
+   "x": -7806,
+   "z": 3388,
+   "style": "work",
+   "levels": 0,
+   "height": 0
+  },
+  "61": {
+   "key": "w237520348",
+   "x": -5478,
+   "z": 893,
+   "style": "retail",
+   "levels": 0,
+   "height": 0
+  },
+  "406": {
+   "key": "w238222423",
+   "x": -7568,
+   "z": 2963,
+   "style": "work",
+   "levels": 0,
+   "height": 0
+  },
+  "417": {
+   "key": "w238605423",
+   "x": -7276,
+   "z": 1910,
+   "style": "retail",
+   "levels": 0,
+   "height": 0,
+   "title": "Bidhan Nagar Municipal Bhawan"
+  },
+  "418": {
+   "key": "w238688333",
+   "x": -3288,
+   "z": 809,
+   "style": "education",
+   "levels": 0,
+   "height": 0
+  },
+  "419": {
+   "key": "w238694805",
+   "x": -3959,
+   "z": 721,
+   "style": "home",
+   "levels": 0,
+   "height": 0
+  },
+  "432": {
+   "key": "w348966850",
+   "x": -3027,
+   "z": 986,
+   "style": "education",
+   "levels": 0,
+   "height": 0
+  },
+  "644": {
+   "key": "w348967242",
+   "x": -4597,
+   "z": 1096,
+   "style": "home",
+   "levels": 0,
+   "height": 0
+  },
+  "976": {
+   "key": "w349523459",
+   "x": -4853,
+   "z": 1202,
+   "style": "home",
+   "levels": 0,
+   "height": 0
+  },
+  "1041": {
+   "key": "w349523536",
+   "x": -5617,
+   "z": 952,
+   "style": "retail",
+   "levels": 0,
+   "height": 0,
+   "title": "ISRO"
+  },
+  "1597": {
+   "key": "w358077178",
+   "x": -8376,
+   "z": -2748,
+   "style": "home",
+   "levels": 5,
+   "height": 0
+  },
+  "4091": {
+   "key": "w358878921",
+   "x": -2494,
+   "z": -327,
+   "style": "work",
+   "levels": 0,
+   "height": 0
+  },
+  "4092": {
+   "key": "w358878924",
+   "x": -2626,
+   "z": -399,
+   "style": "work",
+   "levels": 0,
+   "height": 0
+  },
+  "4095": {
+   "key": "w358878929",
+   "x": -2523,
+   "z": 980,
+   "style": "work",
+   "levels": 9,
+   "height": 0
+  },
+  "4097": {
+   "key": "w358878931",
+   "x": -3797,
+   "z": 733,
+   "style": "work",
+   "levels": 0,
+   "height": 0
+  },
+  "4099": {
+   "key": "w358878933",
+   "x": -3401,
+   "z": 2100,
+   "style": "home",
+   "levels": 0,
+   "height": 0
+  },
+  "4100": {
+   "key": "w358878934",
+   "x": -2603,
+   "z": 892,
+   "style": "work",
+   "levels": 9,
+   "height": 0
+  },
+  "4104": {
+   "key": "w358878938",
+   "x": -3559,
+   "z": 2285,
+   "style": "home",
+   "levels": 18,
+   "height": 0
+  },
+  "4109": {
+   "key": "w358878943",
+   "x": -3352,
+   "z": 2131,
+   "style": "home",
+   "levels": 11,
+   "height": 0
+  },
+  "4110": {
+   "key": "w358878944",
+   "x": -3439,
+   "z": 2147,
+   "style": "home",
+   "levels": 11,
+   "height": 0
+  },
+  "4111": {
+   "key": "w358878945",
+   "x": -3485,
+   "z": 2183,
+   "style": "home",
+   "levels": 11,
+   "height": 0
+  },
+  "4112": {
+   "key": "w358878946",
+   "x": -3408,
+   "z": 2272,
+   "style": "home",
+   "levels": 0,
+   "height": 0
+  },
+  "4143": {
+   "key": "w358878980",
+   "x": -3542,
+   "z": 2334,
+   "style": "retail",
+   "levels": 4,
+   "height": 0,
+   "title": "Galaxy"
+  },
+  "4214": {
+   "key": "w358879056",
+   "x": -2697,
+   "z": 664,
+   "style": "work",
+   "levels": 0,
+   "height": 0
+  },
+  "4222": {
+   "key": "w358879070",
+   "x": -2727,
+   "z": 649,
+   "style": "home",
+   "levels": 0,
+   "height": 0
+  },
+  "4231": {
+   "key": "w358879079",
+   "x": -3440,
+   "z": 2226,
+   "style": "home",
+   "levels": 11,
+   "height": 0
+  },
+  "4232": {
+   "key": "w358879080",
+   "x": -3345,
+   "z": 2213,
+   "style": "home",
+   "levels": 11,
+   "height": 0
+  },
+  "4233": {
+   "key": "w358879081",
+   "x": -3305,
+   "z": 2171,
+   "style": "home",
+   "levels": 11,
+   "height": 0
+  },
+  "4247": {
+   "key": "w358879103",
+   "x": -3367,
+   "z": 2255,
+   "style": "home",
+   "levels": 1,
+   "height": 0
+  },
+  "4248": {
+   "key": "w358879105",
+   "x": -3972,
+   "z": -125,
+   "style": "home",
+   "levels": 0,
+   "height": 0
+  },
+  "4261": {
+   "key": "w358886772",
+   "x": -7608,
+   "z": 3097,
+   "style": "work",
+   "levels": 0,
+   "height": 0
+  },
+  "4297": {
+   "key": "w358886991",
+   "x": -8028,
+   "z": 2992,
+   "style": "work",
+   "levels": 10,
+   "height": 0
+  },
+  "4298": {
+   "key": "w358886998",
+   "x": -7524,
+   "z": 3127,
+   "style": "work",
+   "levels": 0,
+   "height": 0
+  },
+  "4300": {
+   "key": "w358887005",
+   "x": -7583,
+   "z": 2860,
+   "style": "retail",
+   "levels": 0,
+   "height": 0,
+   "title": "Dynamic Digital Technology Pvt. Ltd."
+  },
+  "4313": {
+   "key": "w358887081",
+   "x": -7871,
+   "z": 2527,
+   "style": "work",
+   "levels": 10,
+   "height": 0
+  },
+  "4314": {
+   "key": "w358887084",
+   "x": -7527,
+   "z": 3187,
+   "style": "retail",
+   "levels": 0,
+   "height": 0,
+   "title": "Shaila Towers"
+  },
+  "4354": {
+   "key": "w358887254",
+   "x": -7479,
+   "z": 3191,
+   "style": "retail",
+   "levels": 0,
+   "height": 0,
+   "title": "Delta Tower"
+  },
+  "5058": {
+   "key": "w359032069",
+   "x": -2947,
+   "z": 766,
+   "style": "education",
+   "levels": 0,
+   "height": 0,
+   "title": "Tata Medical Centre"
+  },
+  "7800": {
+   "key": "w359096939",
+   "x": -5016,
+   "z": 1178,
+   "style": "retail",
+   "levels": 0,
+   "height": 0,
+   "title": "Novotel"
+  },
+  "9882": {
+   "key": "w359314611",
+   "x": -6215,
+   "z": 953,
+   "style": "home",
+   "levels": 12,
+   "height": 0
+  },
+  "9885": {
+   "key": "w359314614",
+   "x": -6241,
+   "z": 936,
+   "style": "home",
+   "levels": 12,
+   "height": 0
+  },
+  "10181": {
+   "key": "w359350284",
+   "x": -6415,
+   "z": 985,
+   "style": "retail",
+   "levels": 0,
+   "height": 0
+  },
+  "15130": {
+   "key": "w362890953",
+   "x": -3552,
+   "z": 2212,
+   "style": "home",
+   "levels": 18,
+   "height": 0
+  },
+  "15131": {
+   "key": "w362890954",
+   "x": -3593,
+   "z": 2237,
+   "style": "home",
+   "levels": 18,
+   "height": 0
+  },
+  "15132": {
+   "key": "w362890955",
+   "x": -3509,
+   "z": 2254,
+   "style": "home",
+   "levels": 18,
+   "height": 0
+  },
+  "15555": {
+   "key": "w362948078",
+   "x": -7557,
+   "z": 2054,
+   "style": "work",
+   "levels": 0,
+   "height": 0
+  },
+  "15575": {
+   "key": "w362948114",
+   "x": -8083,
+   "z": 3209,
+   "style": "work",
+   "levels": 0,
+   "height": 0
+  },
+  "15645": {
+   "key": "w362948210",
+   "x": -7863,
+   "z": 2135,
+   "style": "retail",
+   "levels": 18,
+   "height": 0,
+   "title": "Adventz Infinity"
+  },
+  "15653": {
+   "key": "w362948235",
+   "x": -7953,
+   "z": 2444,
+   "style": "work",
+   "levels": 0,
+   "height": 0
+  },
+  "16677": {
+   "key": "w363284621",
+   "x": -5944,
+   "z": 1304,
+   "style": "retail",
+   "levels": 2,
+   "height": 0,
+   "title": "Zero Waste Shop"
+  },
+  "16793": {
+   "key": "w450791968",
+   "x": -3527,
+   "z": 2229,
+   "style": "home",
+   "levels": 2,
+   "height": 0
+  },
+  "16832": {
+   "key": "w511546892",
+   "x": -2235,
+   "z": 438,
+   "style": "retail",
+   "levels": 0,
+   "height": 0,
+   "title": "DLF IT Park II"
+  },
+  "16833": {
+   "key": "w513985379",
+   "x": -687,
+   "z": 2222,
+   "style": "home",
+   "levels": 0,
+   "height": 0
+  },
+  "16834": {
+   "key": "w513994244",
+   "x": -2800,
+   "z": 1284,
+   "style": "retail",
+   "levels": 0,
+   "height": 0
+  },
+  "16835": {
+   "key": "w513994271",
+   "x": -3145,
+   "z": 909,
+   "style": "home",
+   "levels": 0,
+   "height": 0
+  },
+  "16836": {
+   "key": "w514006643",
+   "x": -3716,
+   "z": 414,
+   "style": "retail",
+   "levels": 0,
+   "height": 0,
+   "title": "Biswa Bangla Convention Centre"
+  },
+  "16837": {
+   "key": "w514006644",
+   "x": -3584,
+   "z": 950,
+   "style": "retail",
+   "levels": 0,
+   "height": 0,
+   "title": "Mizoram House"
+  },
+  "16838": {
+   "key": "w514006655",
+   "x": -2322,
+   "z": 2017,
+   "style": "retail",
+   "levels": 0,
+   "height": 0,
+   "title": "Acharya Mahapragya Mahashraman Education & Research Foundation"
+  },
+  "16840": {
+   "key": "w514278915",
+   "x": -1157,
+   "z": 2478,
+   "style": "uem",
+   "levels": 0,
+   "height": 0,
+   "ring": [
+    -39.716,
+    -202.486,
+    -115.332,
+    174.151,
+    52.568,
+    143.914,
+    116.046,
+    -172.164
+   ],
+   "title": "University of Engineering and Management"
+  },
+  "16841": {
+   "key": "w514278916",
+   "x": -954,
+   "z": 2496,
+   "style": "education",
+   "levels": 0,
+   "height": 0
+  },
+  "16842": {
+   "key": "w514278926",
+   "x": -1163,
+   "z": 2237,
+   "style": "retail",
+   "levels": 1,
+   "height": 0,
+   "title": "Rosedale Plaza"
+  },
+  "16843": {
+   "key": "w514284958",
+   "x": -4980,
+   "z": 1340,
+   "style": "retail",
+   "levels": 0,
+   "height": 0,
+   "title": "Power Grid"
+  },
+  "16844": {
+   "key": "w514438510",
+   "x": -1595,
+   "z": -268,
+   "style": "home",
+   "levels": 0,
+   "height": 0
+  },
+  "16845": {
+   "key": "w515069411",
+   "x": -6170,
+   "z": 858,
+   "style": "education",
+   "levels": 0,
+   "height": 0
+  },
+  "16846": {
+   "key": "w516770048",
+   "x": -5073,
+   "z": 982,
+   "style": "home",
+   "levels": 0,
+   "height": 0
+  },
+  "16847": {
+   "key": "w516770052",
+   "x": -3527,
+   "z": 1145,
+   "style": "work",
+   "levels": 0,
+   "height": 0
+  },
+  "16849": {
+   "key": "w535333485",
+   "x": -3874,
+   "z": 590,
+   "style": "education",
+   "levels": 0,
+   "height": 0
+  },
+  "16852": {
+   "key": "w535333493",
+   "x": -3907,
+   "z": -463,
+   "style": "education",
+   "levels": 0,
+   "height": 0
+  },
+  "16855": {
+   "key": "w590992663",
+   "x": -667,
+   "z": 2172,
+   "style": "home",
+   "levels": 20,
+   "height": 0
+  },
+  "16856": {
+   "key": "w590992666",
+   "x": -591,
+   "z": 2217,
+   "style": "home",
+   "levels": 17,
+   "height": 0
+  },
+  "16857": {
+   "key": "w590992668",
+   "x": -532,
+   "z": 2252,
+   "style": "home",
+   "levels": 20,
+   "height": 0
+  },
+  "16858": {
+   "key": "w619154632",
+   "x": -8085,
+   "z": 3291,
+   "style": "retail",
+   "levels": 0,
+   "height": 0,
+   "title": "Victoria Park / Smart Works"
+  },
+  "16859": {
+   "key": "w619514893",
+   "x": -819,
+   "z": 2096,
+   "style": "horizons",
+   "levels": 21,
+   "height": 0,
+   "title": "Horizon Tower 2"
+  },
+  "16860": {
+   "key": "w619517014",
+   "x": -841,
+   "z": 2017,
+   "style": "horizons",
+   "levels": 22,
+   "height": 0,
+   "title": "Horizon Tower 3"
+  },
+  "16861": {
+   "key": "w619517015",
+   "x": -830,
+   "z": 1955,
+   "style": "horizons",
+   "levels": 22,
+   "height": 0,
+   "title": "Horizon Tower 4"
+  },
+  "16862": {
+   "key": "w619517019",
+   "x": -792,
+   "z": 1904,
+   "style": "horizons",
+   "levels": 19,
+   "height": 0,
+   "title": "Horizon Tower 5"
+  },
+  "16863": {
+   "key": "w619517021",
+   "x": -741,
+   "z": 1930,
+   "style": "horizons",
+   "levels": 17,
+   "height": 0,
+   "title": "Horizon Tower 6"
+  },
+  "16864": {
+   "key": "w619517024",
+   "x": -704,
+   "z": 1971,
+   "style": "horizon",
+   "levels": 11,
+   "height": 0,
+   "title": "Horizon Tower 7"
+  },
+  "16865": {
+   "key": "w619517027",
+   "x": -708,
+   "z": 1888,
+   "style": "horizons",
+   "levels": 11,
+   "height": 0,
+   "title": "Horizon Tower 8"
+  },
+  "16866": {
+   "key": "w619517032",
+   "x": -693,
+   "z": 1827,
+   "style": "horizons",
+   "levels": 11,
+   "height": 0,
+   "title": "Horizon Tower 9"
+  },
+  "16867": {
+   "key": "w619518798",
+   "x": -363,
+   "z": 2108,
+   "style": "home",
+   "levels": 14,
+   "height": 0
+  },
+  "16868": {
+   "key": "w627327274",
+   "x": -451,
+   "z": 2362,
+   "style": "retail",
+   "levels": 2,
+   "height": 0,
+   "title": "Downtown Mall Block A"
+  },
+  "16897": {
+   "key": "w636823925",
+   "x": -5207,
+   "z": 1259,
+   "style": "retail",
+   "levels": 0,
+   "height": 0
+  },
+  "16905": {
+   "key": "w636825118",
+   "x": -6549,
+   "z": 1394,
+   "style": "education",
+   "levels": 0,
+   "height": 0
+  },
+  "16917": {
+   "key": "w637114344",
+   "x": -2214,
+   "z": -744,
+   "style": "home",
+   "levels": 0,
+   "height": 0
+  },
+  "16940": {
+   "key": "w673964145",
+   "x": -5353,
+   "z": -1772,
+   "style": "work",
+   "levels": 0,
+   "height": 0
+  },
+  "16944": {
+   "key": "w698094798",
+   "x": -5860,
+   "z": 763,
+   "style": "home",
+   "levels": 0,
+   "height": 0
+  },
+  "16961": {
+   "key": "w755613985",
+   "x": -3957,
+   "z": 1688,
+   "style": "work",
+   "levels": 0,
+   "height": 0
+  },
+  "16991": {
+   "key": "w906869326",
+   "x": -5064,
+   "z": -703,
+   "style": "home",
+   "levels": 0,
+   "height": 0
+  },
+  "17000": {
+   "key": "w922947204",
+   "x": -6278,
+   "z": -3813,
+   "style": "home",
+   "levels": 0,
+   "height": 0
+  },
+  "17004": {
+   "key": "w922947208",
+   "x": -6742,
+   "z": -3577,
+   "style": "retail",
+   "levels": 4,
+   "height": 0,
+   "title": "CafeGP"
+  },
+  "17007": {
+   "key": "w986865092",
+   "x": -7887,
+   "z": 2460,
+   "style": "work",
+   "levels": 12,
+   "height": 0
+  },
+  "17008": {
+   "key": "w986865523",
+   "x": -7870,
+   "z": 2414,
+   "style": "education",
+   "levels": 0,
+   "height": 0
+  },
+  "17009": {
+   "key": "w986867354",
+   "x": -7886,
+   "z": 2228,
+   "style": "education",
+   "levels": 0,
+   "height": 0
+  },
+  "17011": {
+   "key": "w986982884",
+   "x": -8395,
+   "z": 2496,
+   "style": "work",
+   "levels": 0,
+   "height": 0,
+   "title": "TCS gitobitan"
+  },
+  "17029": {
+   "key": "w986997154",
+   "x": -7804,
+   "z": 3120,
+   "style": "work",
+   "levels": 0,
+   "height": 0,
+   "title": "Globsyn Crystals"
+  },
+  "17032": {
+   "key": "w986997159",
+   "x": -7431,
+   "z": 3367,
+   "style": "work",
+   "levels": 15,
+   "height": 0,
+   "title": "The Meridian"
+  },
+  "17035": {
+   "key": "w986997162",
+   "x": -7384,
+   "z": 3294,
+   "style": "work",
+   "levels": 0,
+   "height": 0
+  },
+  "17036": {
+   "key": "w986997165",
+   "x": -8041,
+   "z": 3390,
+   "style": "education",
+   "levels": 0,
+   "height": 0
+  },
+  "17042": {
+   "key": "w986997178",
+   "x": -8389,
+   "z": 3274,
+   "style": "work",
+   "levels": 0,
+   "height": 0
+  },
+  "17044": {
+   "key": "w986997180",
+   "x": -8485,
+   "z": 3305,
+   "style": "education",
+   "levels": 0,
+   "height": 0
+  },
+  "17045": {
+   "key": "w986997182",
+   "x": -8502,
+   "z": 3378,
+   "style": "work",
+   "levels": 0,
+   "height": 0
+  },
+  "17582": {
+   "key": "w999289282",
+   "x": -5606,
+   "z": -2520,
+   "style": "home",
+   "levels": 0,
+   "height": 0
+  },
+  "18156": {
+   "key": "w1009069512",
+   "x": -1085,
+   "z": 2269,
+   "style": "home",
+   "levels": 26,
+   "height": 0
+  },
+  "18157": {
+   "key": "w1009069513",
+   "x": -1058,
+   "z": 2187,
+   "style": "rose",
+   "levels": 26,
+   "height": 0,
+   "title": "Tower 2"
+  },
+  "18158": {
+   "key": "w1009069514",
+   "x": -1064,
+   "z": 2105,
+   "style": "rose",
+   "levels": 26,
+   "height": 0,
+   "title": "Tower 3"
+  },
+  "18159": {
+   "key": "w1009069515",
+   "x": -1015,
+   "z": 2030,
+   "style": "rose",
+   "levels": 26,
+   "height": 0,
+   "title": "Tower 4"
+  },
+  "18161": {
+   "key": "w1009069517",
+   "x": -1231,
+   "z": 2237,
+   "style": "home",
+   "levels": 26,
+   "height": 0
+  },
+  "18162": {
+   "key": "w1009069518",
+   "x": -1186,
+   "z": 1980,
+   "style": "home",
+   "levels": 10,
+   "height": 0
+  },
+  "18163": {
+   "key": "w1009069519",
+   "x": -1104,
+   "z": 1980,
+   "style": "work",
+   "levels": 2,
+   "height": 0,
+   "title": "Senior Citizens Block"
+  },
+  "18170": {
+   "key": "w1041205617",
+   "x": -868,
+   "z": 2193,
+   "style": "home",
+   "levels": 19,
+   "height": 0
+  },
+  "18171": {
+   "key": "w1041205618",
+   "x": -820,
+   "z": 2166,
+   "style": "home",
+   "levels": 17,
+   "height": 0
+  },
+  "18172": {
+   "key": "w1041205619",
+   "x": -918,
+   "z": 2221,
+   "style": "home",
+   "levels": 21,
+   "height": 0
+  },
+  "18173": {
+   "key": "w1041205620",
+   "x": -767,
+   "z": 2141,
+   "style": "home",
+   "levels": 9,
+   "height": 0
+  },
+  "18174": {
+   "key": "w1041205621",
+   "x": -776,
+   "z": 2192,
+   "style": "home",
+   "levels": 13,
+   "height": 0
+  },
+  "18175": {
+   "key": "w1041205622",
+   "x": -792,
+   "z": 2258,
+   "style": "home",
+   "levels": 9,
+   "height": 0
+  },
+  "18176": {
+   "key": "w1041205623",
+   "x": -834,
+   "z": 2298,
+   "style": "home",
+   "levels": 16,
+   "height": 0
+  },
+  "18177": {
+   "key": "w1041205624",
+   "x": -883,
+   "z": 2300,
+   "style": "home",
+   "levels": 18,
+   "height": 0
+  },
+  "18178": {
+   "key": "w1041205625",
+   "x": -938,
+   "z": 2301,
+   "style": "home",
+   "levels": 19,
+   "height": 0
+  },
+  "18179": {
+   "key": "w1041205626",
+   "x": -973,
+   "z": 2262,
+   "style": "home",
+   "levels": 22,
+   "height": 0
+  },
+  "18180": {
+   "key": "w1041211283",
+   "x": -725,
+   "z": 2317,
+   "style": "home",
+   "levels": 40,
+   "height": 0
+  },
+  "18181": {
+   "key": "w1041211284",
+   "x": -558,
+   "z": 2308,
+   "style": "retail",
+   "levels": 2,
+   "height": 0,
+   "title": "Downtown Mall Block C"
+  },
+  "18182": {
+   "key": "w1041220077",
+   "x": -563,
+   "z": 2366,
+   "style": "retail",
+   "levels": 2,
+   "height": 0
+  },
+  "18183": {
+   "key": "w1041339074",
+   "x": -1158,
+   "z": 2052,
+   "style": "home",
+   "levels": 2,
+   "height": 0
+  },
+  "18185": {
+   "key": "w1079162656",
+   "x": -8254,
+   "z": -1551,
+   "style": "home",
+   "levels": 5,
+   "height": 0
+  },
+  "18186": {
+   "key": "w1111940095",
+   "x": -3541,
+   "z": 819,
+   "style": "education",
+   "levels": 4,
+   "height": 15.0
+  },
+  "18197": {
+   "key": "w1145162192",
+   "x": -5417,
+   "z": -2312,
+   "style": "retail",
+   "levels": 0,
+   "height": 0
+  },
+  "18206": {
+   "key": "w1158201996",
+   "x": -5503,
+   "z": -1605,
+   "style": "home",
+   "levels": 0,
+   "height": 0
+  },
+  "18218": {
+   "key": "w1158422523",
+   "x": -5555,
+   "z": -2489,
+   "style": "home",
+   "levels": 0,
+   "height": 0
+  },
+  "18219": {
+   "key": "w1158422525",
+   "x": -5591,
+   "z": -2466,
+   "style": "home",
+   "levels": 0,
+   "height": 0
+  },
+  "18221": {
+   "key": "w1158422527",
+   "x": -5661,
+   "z": -2559,
+   "style": "home",
+   "levels": 0,
+   "height": 0
+  },
+  "18223": {
+   "key": "w1158461743",
+   "x": -4918,
+   "z": -704,
+   "style": "education",
+   "levels": 0,
+   "height": 0
+  },
+  "18224": {
+   "key": "w1158461744",
+   "x": -5005,
+   "z": -695,
+   "style": "home",
+   "levels": 0,
+   "height": 0
+  },
+  "18230": {
+   "key": "w1159129361",
+   "x": -932,
+   "z": 2136,
+   "style": "home",
+   "levels": 26,
+   "height": 0
+  },
+  "18231": {
+   "key": "w1159129362",
+   "x": -916,
+   "z": 2074,
+   "style": "home",
+   "levels": 24,
+   "height": 0
+  },
+  "18232": {
+   "key": "w1159129363",
+   "x": -916,
+   "z": 2012,
+   "style": "home",
+   "levels": 26,
+   "height": 0
+  },
+  "18233": {
+   "key": "w1159129364",
+   "x": -897,
+   "z": 1943,
+   "style": "home",
+   "levels": 24,
+   "height": 0
+  },
+  "18234": {
+   "key": "w1159129365",
+   "x": -891,
+   "z": 1886,
+   "style": "home",
+   "levels": 26,
+   "height": 0
+  },
+  "18235": {
+   "key": "w1159129366",
+   "x": -863,
+   "z": 1760,
+   "style": "home",
+   "levels": 26,
+   "height": 0
+  },
+  "18236": {
+   "key": "w1159129367",
+   "x": -846,
+   "z": 1705,
+   "style": "home",
+   "levels": 24,
+   "height": 0
+  },
+  "18237": {
+   "key": "w1159129368",
+   "x": -839,
+   "z": 1640,
+   "style": "home",
+   "levels": 26,
+   "height": 0
+  },
+  "18239": {
+   "key": "w1159129370",
+   "x": -815,
+   "z": 1584,
+   "style": "home",
+   "levels": 24,
+   "height": 0
+  },
+  "18243": {
+   "key": "w1159184896",
+   "x": -770,
+   "z": 2068,
+   "style": "horizons",
+   "levels": 18,
+   "height": 0,
+   "title": "Horizon Tower 1"
+  },
+  "18246": {
+   "key": "w1159195901",
+   "x": -682,
+   "z": 1654,
+   "style": "home",
+   "levels": 15,
+   "height": 0
+  },
+  "18247": {
+   "key": "w1159195902",
+   "x": -654,
+   "z": 1702,
+   "style": "home",
+   "levels": 15,
+   "height": 0
+  },
+  "18248": {
+   "key": "w1159195903",
+   "x": -665,
+   "z": 1754,
+   "style": "home",
+   "levels": 15,
+   "height": 0
+  },
+  "18253": {
+   "key": "w1159195910",
+   "x": -709,
+   "z": 1777,
+   "style": "home",
+   "levels": 19,
+   "height": 0
+  },
+  "18260": {
+   "key": "w1159356998",
+   "x": -578,
+   "z": 1811,
+   "style": "home",
+   "levels": 16,
+   "height": 0
+  },
+  "18265": {
+   "key": "w1159366582",
+   "x": -398,
+   "z": 2235,
+   "style": "home",
+   "levels": 14,
+   "height": 0
+  },
+  "18266": {
+   "key": "w1159366583",
+   "x": -409,
+   "z": 2199,
+   "style": "home",
+   "levels": 14,
+   "height": 0
+  },
+  "18267": {
+   "key": "w1159366584",
+   "x": -420,
+   "z": 2099,
+   "style": "home",
+   "levels": 14,
+   "height": 0
+  },
+  "18268": {
+   "key": "w1159366585",
+   "x": -416,
+   "z": 2062,
+   "style": "home",
+   "levels": 14,
+   "height": 0
+  },
+  "18269": {
+   "key": "w1159366586",
+   "x": -361,
+   "z": 2145,
+   "style": "home",
+   "levels": 14,
+   "height": 0
+  },
+  "18274": {
+   "key": "w1159412650",
+   "x": -468,
+   "z": 2051,
+   "style": "home",
+   "levels": 14,
+   "height": 0
+  },
+  "18275": {
+   "key": "w1159412651",
+   "x": -480,
+   "z": 2095,
+   "style": "home",
+   "levels": 14,
+   "height": 0
+  },
+  "18276": {
+   "key": "w1159412655",
+   "x": -531,
+   "z": 2138,
+   "style": "home",
+   "levels": 14,
+   "height": 0
+  },
+  "18277": {
+   "key": "w1159412656",
+   "x": -495,
+   "z": 2169,
+   "style": "home",
+   "levels": 14,
+   "height": 0
+  },
+  "18278": {
+   "key": "w1159412657",
+   "x": -638,
+   "z": 2096,
+   "style": "home",
+   "levels": 14,
+   "height": 0
+  },
+  "18279": {
+   "key": "w1159412658",
+   "x": -593,
+   "z": 2109,
+   "style": "home",
+   "levels": 14,
+   "height": 0
+  },
+  "18280": {
+   "key": "w1159412659",
+   "x": -625,
+   "z": 1985,
+   "style": "home",
+   "levels": 14,
+   "height": 0
+  },
+  "18281": {
+   "key": "w1159412660",
+   "x": -637,
+   "z": 2029,
+   "style": "home",
+   "levels": 14,
+   "height": 0
+  },
+  "18282": {
+   "key": "w1159412661",
+   "x": -521,
+   "z": 1987,
+   "style": "home",
+   "levels": 14,
+   "height": 0
+  },
+  "18283": {
+   "key": "w1159412662",
+   "x": -561,
+   "z": 1967,
+   "style": "home",
+   "levels": 14,
+   "height": 0
+  },
+  "18284": {
+   "key": "w1159423444",
+   "x": -454,
+   "z": 2291,
+   "style": "home",
+   "levels": 25,
+   "height": 0
+  },
+  "18373": {
+   "key": "w1180078149",
+   "x": -4039,
+   "z": 1867,
+   "style": "home",
+   "levels": 10,
+   "height": 0
+  },
+  "18387": {
+   "key": "w1198725504",
+   "x": -6697,
+   "z": 1423,
+   "style": "retail",
+   "levels": 0,
+   "height": 0,
+   "title": "Coal India Limited"
+  },
+  "18388": {
+   "key": "w1215718878",
+   "x": -6002,
+   "z": 1797,
+   "style": "home",
+   "levels": 4,
+   "height": 0
+  },
+  "18389": {
+   "key": "w1230700319",
+   "x": -7662,
+   "z": 1053,
+   "style": "home",
+   "levels": 6,
+   "height": 0
+  },
+  "18450": {
+   "key": "w1336790558",
+   "x": -3025,
+   "z": 365,
+   "style": "office",
+   "levels": 0,
+   "height": 0,
+   "ring": [
+    -49.674,
+    -23.852,
+    -48.668,
+    25.915,
+    48.434,
+    25.877,
+    48.855,
+    -17.37
+   ],
+   "title": "Webel IT Park"
+  },
+  "18467": {
+   "key": "w1364685539",
+   "x": -8291,
+   "z": 3341,
+   "style": "education",
+   "levels": 0,
+   "height": 0
+  },
+  "20476": {
+   "key": "w1432019985",
+   "x": -8317,
+   "z": -1538,
+   "style": "home",
+   "levels": 5,
+   "height": 0
+  },
+  "20587": {
+   "key": "w1525033998",
+   "x": -4921,
+   "z": 1268,
+   "style": "home",
+   "levels": 0,
+   "height": 0
+  },
+  "20672": {
+   "key": "r5341865",
+   "x": -3219,
+   "z": 308,
+   "style": "education",
+   "levels": 0,
+   "height": 0,
+   "title": "Delhi Public School"
+  },
+  "20674": {
+   "key": "r5341867",
+   "x": -3424,
+   "z": 826,
+   "style": "tint",
+   "levels": 0,
+   "height": 0,
+   "title": "Techno India College of Technology"
+  },
+  "20686": {
+   "key": "r18783929",
+   "x": -8007,
+   "z": 2824,
+   "style": "education",
+   "levels": 0,
+   "height": 0
+  }
+ }
+}

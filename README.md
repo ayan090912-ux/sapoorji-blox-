@@ -14,6 +14,12 @@ Open the [district map](Unreal/README.md#district-map) with **N**. Press **Tab**
 
 Start with a look, enter a display name, and choose **Enter New Town**. Open **Games** in the top bar to play.
 
+## New Town street elevations · browser edition
+
+Choose **Spawn → UEM Kolkata**, **Techno International**, **Horizon Tower 7** or **Webel façade** in this revision’s **Play.html**. There are 162 new close-up façades on existing buildings in 69 cells, with illustrative heights and finishes. See the [game preview, model downloads and field checklist](Source/buildings/README.md) and [full Blender / GLB tile manifest](Source/buildings/packs/manifest.csv). This is not a complete city survey.
+
+[![UEM Kolkata, in-game view](Source/buildings/uem.jpg)](Source/buildings/README.md)
+
 ## New Town districts · browser edition
 
 Choose **Spawn → St. Xavier’s** for the new academic façade, **Uniworld City** for a residential stop, or **Webel IT Park** for an office stop. In **Map** use Homes, Offices or Schools. With All selected, zoom in and tap an expansion footprint for its source, height status and an approach point. See the [coverage map](Source/district/coverage.png), [editable models, provenance and remaining gaps](Source/district/README.md). Use this branch’s Play.html, not an earlier downloaded copy. The Unreal launcher above is a separate edition.
