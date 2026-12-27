@@ -55,7 +55,7 @@ export function viewpoints(blocks){
   if(!b)return;
   const w=faceOf(b),u=Math.cos(w.yaw),v=Math.sin(w.yaw);
   const dx=s.back*v+s.side*u,dz=s.back*u-s.side*v;
-  return {name:s.title,x:w.x+dx,z:w.z+dz,yaw:Math.atan2(dx,dz),showcase:true,kind:'place',isHero:true,
+  return {name:s.title,x:w.x+dx,z:w.z+dz,yaw:Math.atan2(dx,dz),showcase:true,kind:'place',isHero:true,outline:b,
     description:b.evidence.title+' · '+(s.ref?'Photo-estimated exterior':'Illustrative exterior')+' · '+b.evidence.source};
  }).filter(Boolean);
 }

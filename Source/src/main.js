@@ -1,3 +1,4 @@
+import {campusTrail} from './campusTrail.js';
 import {challenges} from './challenges.js';
 import {finish} from './finishes.js';
 import {accelerate} from './driving.js';
@@ -233,6 +234,7 @@ function getStrangers(){
  for(const g of world.guards.active)list.push(g);
  return list;
 }
+const walk=campusTrail(landmarks,player.root.position,toast);
 const discovery=passport(landmarks,player.root.position,toast);
 function findNearby(){let candidates=world.points.map(p=>({...p,d:Math.hypot(player.root.position.x-p.x,player.root.position.z-p.z)}));
  residents.forEach((r,i)=>candidates.push({type:'stranger',id:'res-'+i,name:r.name.replace(' · demo',''),color:r.color,description:r.dialog,d:Math.hypot(player.root.position.x-r.x,player.root.position.z-r.z)}));
@@ -244,6 +246,7 @@ function findNearby(){let candidates=world.points.map(p=>({...p,d:Math.hypot(pla
  const entrance=nearbyDoor(player.root.position);if(entrance)candidates.push(entrance);
  const garden=candidates.find(p=>p.type==='game'&&p.d<4.4);
  if(garden)return garden;
+ const sketch=walk.nearby();if(sketch)return sketch;
  const stop=discovery.nearby();
  if(stop)return {...stop,type:'city'};
  const priority=p=>p.d-(p.type==='entrance'&&p.d<1.6?2.3:0)-(p.type==='pet'&&p.d<2.4?1.6:0)-(['shop','bench','ride','traffic_ride','parked_ride'].includes(p.type)?1.24:0);
@@ -403,6 +406,7 @@ $('strangerCallBtn').onclick=()=>{const s=near&&(near.type==='stranger'||near.ty
 $('scCall').onclick=()=>startStrangerCall(activeStranger);
 
 function interact(){if(trials?.mode==="fetch"){trials.toss();return}if(!joined||isUI())return;if(ride){dismount();return}if(sitting){sitting=false;return}near=findNearby();if(near?.type==='stranger'){openStrangerChat(near);return}if(near?.type==='player'){$('friendsBtn').click();return}if(!near)return;keyboard.clear();
+ if(near.type==='sketch'){walk.collect(near);return}
  if(near.type==='city'){discovery.collect(near);return}
  if(near.type==='game'){playGarden(near);return}
  if(near.type==='arena'){$('rbxArena').click();return}
@@ -805,7 +809,7 @@ const playGarden=outings({sfx,route(p){
  if(trials.mode)trials.cancel();
  keyboard.clear();sitting=false;drawMap.guideTo(p)
 }});
-$('gamesBtn').onclick=()=>{keyboard.clear();discovery.show(drawMap.guideTo);$('gameList').showModal();$('gameList').scrollTop=0};
+$('gamesBtn').onclick=()=>{keyboard.clear();discovery.show(drawMap.guideTo);walk.show(drawMap.guideTo,drawMap.locateTo);$('gameList').showModal();$('gameList').scrollTop=0};
 $('playArena').onclick=()=>{$('gameList').close();$('rbxArena').click()};
 $('rbxArena').onclick=()=>{sfx.play('click');dismount();keyboard.clear();arena.openLogin()};
 if($('rbxShiftLock'))$('rbxShiftLock').onclick=toggleShiftLock;
@@ -1144,7 +1148,7 @@ function animate(now){if(software)requestAnimationFrame(animate);if(document.hid
  if(collecting)trail(p);
  if(++frame%(software?1:5)===0){
    drawMap(getStrangers());near=findNearby();syncStrangerUI();
-   const action=trials.mode==='fetch'?'':ride?'Park':sitting?'Stand':near?.type==='city'?'Stamp':near?.type==='game'?'Play':near?.type==='arena'?'Battle Arena':near?.type==='uno'?'Play UNO':near?.type==='ludo'?'Play Ludo':near?.type==='hideseek'?'Hide & Seek':near?.type==='hs_tag'?'Tag!':near?.type==='entrance'?'Enter':near?.type==='bin'?(item?'Toss trash':'Dustbin'):near?.type==='pet'?(near.petRef?.follow?'Stay':'Pet'):near?.type==='shop'?'Shop':near?.type==='bench'?'Sit':(near?.type==='ride'||near?.type==='traffic_ride'||near?.type==='parked_ride')?(near?.type==='ride'?'Ride':'Drive'):(near&&near.type!=='stranger'&&near.type!=='player')?'Meet':'';
+   const action=trials.mode==='fetch'?'':ride?'Park':sitting?'Stand':near?.type==='sketch'?'Collect':near?.type==='city'?'Stamp':near?.type==='game'?'Play':near?.type==='arena'?'Battle Arena':near?.type==='uno'?'Play UNO':near?.type==='ludo'?'Play Ludo':near?.type==='hideseek'?'Hide & Seek':near?.type==='hs_tag'?'Tag!':near?.type==='entrance'?'Enter':near?.type==='bin'?(item?'Toss trash':'Dustbin'):near?.type==='pet'?(near.petRef?.follow?'Stay':'Pet'):near?.type==='shop'?'Shop':near?.type==='bench'?'Sit':(near?.type==='ride'||near?.type==='traffic_ride'||near?.type==='parked_ride')?(near?.type==='ride'?'Ride':'Drive'):(near&&near.type!=='stranger'&&near.type!=='player')?'Meet':'';
    const use=$('interact');use.hidden=!action;
    if(use.getAttribute('aria-label')!==action){
     use.querySelector('small').textContent=action;use.setAttribute('aria-label',action);

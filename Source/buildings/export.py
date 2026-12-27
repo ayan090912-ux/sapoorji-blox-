@@ -18,7 +18,25 @@ parser.add_argument(
 )
 parser.add_argument("--tile", help="restrict --all to one cell, e.g. T_-7_-5")
 parser.add_argument("--index-only", action="store_true")
+parser.add_argument(
+    "--campuses",
+    action="store_true",
+    help="Export batch 05 campus exteriors rather than batch 04",
+)
+parser.add_argument(
+    "--extra-id",
+    type=int,
+    action="append",
+    default=[],
+    help="Include a selected near-street model in a batch 05 export",
+)
 a = parser.parse_args()
+if a.campuses and a.all:
+    parser.error(
+        "--all is only for batch 04. Add specific --extra-id values to --campuses."
+    )
+if a.extra_id and not a.campuses:
+    parser.error("--extra-id requires --campuses")
 a.out.mkdir(parents=True, exist_ok=True)
 project = Transformer.from_crs(4326, 32645, always_xy=True)
 
@@ -77,6 +95,8 @@ def shell(b):
 
 
 cmd = ["node", str(here / "extract.mjs")] + (["--all"] if a.all or a.tile else [])
+if a.campuses:
+    cmd = ["node", str(here.parent / "campuses/extract.mjs"), *map(str, a.extra_id)]
 groups = defaultdict(list)
 with subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True) as p:
     for line in p.stdout:
@@ -85,6 +105,9 @@ with subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True) as p:
         groups[(name, e, n)].append(b)
     if p.wait():
         sys.exit("Cannot load the game elevations")
+missing = set(a.extra_id) - {r["id"] for rows in groups.values() for r in rows}
+if missing:
+    sys.exit(f"Unknown detail IDs: {sorted(missing)}")
 with open(a.out / "coverage.csv", "w", newline="") as f:
     w = csv.writer(f, lineterminator="\n")
     w.writerow(

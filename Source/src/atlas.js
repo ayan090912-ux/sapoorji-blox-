@@ -14,8 +14,10 @@ export function atlas({player,remotes,toast,valid,pockets,guide,teleport,enter3D
  const plan=planner(valid);
 
  const districtFilter=()=>['campus','city','home','work'].includes(filter);
+ const isCampusStudy=l=>Boolean((l.showcase&&!/Horizon|Webel/i.test(l.name))||l.name==='Amity University Kolkata');
  const categoryOf=item=>{
   if(item.isCity)return {key:['campus','home','work'].includes(item.group)?item.group:'city',dot:placeColour(item)};
+  if(item.showcase)return {key:'places',dot:'#7cf2cb'};
   if(item.isHero)return {key:'places',dot:'#63c5ff'};
   if(item.kind==='game'||['Ludo Club','Battle Arena','Hide & Seek Club','UNO Club'].includes(item.name))return {key:'games',dot:'#ffcc70'};
   if(item.gameName)return {key:'blocks',dot:['#e8d5c8','#7ab8d9','#e3a86b','#d98479','#ebe2be'][item.t]||'#d8d8d8'};
@@ -23,6 +25,7 @@ export function atlas({player,remotes,toast,valid,pockets,guide,teleport,enter3D
   if(item.kind==='ride')return {key:'rides',dot:'#7ab8d9'};
   return {key:'places',dot:'#8fc29d'};
  };
+ const matchesFilter=(l,cat)=>filter==='all'||cat.key===filter||(filter==='campus'&&isCampusStudy(l));
 
  function syncTelemetry(){
   const p=player.root.position;
@@ -168,6 +171,7 @@ export function atlas({player,remotes,toast,valid,pockets,guide,teleport,enter3D
     dot(l.x,l.z,isMini?4:Math.max(5,3.6*W/cv.clientWidth),stamped(l)?'#fff4bf':placeColour(l),'#122421');
    }
   }
+  for(const l of landmarks)if(l.showcase)dot(l.x,l.z,isMini?4.8:6,'#7cf2cb','#0d221f');
   for(const l of landmarks)if(categoryOf(l).key==='games')dot(l.x,l.z,isMini?4:6,'#ffcc70','#281b23');
   for(const l of landmarks)if(l.kind==='shop')dot(l.x,l.z,cv===big?4.5:3,'#e3a86b');
 
@@ -180,14 +184,15 @@ export function atlas({player,remotes,toast,valid,pockets,guide,teleport,enter3D
    // Destination pin ring
    g.save();
    g.strokeStyle='rgba(255,255,255,0.45)';g.lineWidth=1.5/k;
-   if(pin.outline&&!isMini){
+   if(pin.outline?.poly&&!isMini){
     const b=pin.outline;g.save();g.beginPath();
-    for(const ring of [b.poly,...b.holes]){
+    for(const ring of [b.poly,...(b.holes||[])]){
       g.moveTo(b.x+ring[0]/2,b.z+ring[1]/2);
       for(let i=2;i<ring.length;i+=2)g.lineTo(b.x+ring[i]/2,b.z+ring[i+1]/2);
       g.closePath();
     }
-    g.fillStyle='#ffb44977';g.fill('evenodd');g.strokeStyle='#ffcf76';g.lineWidth=2/k;g.stroke();g.restore();
+    g.fillStyle=pin.showcase?'#7cf2cb66':'#ffb44977';g.fill('evenodd');
+    g.strokeStyle=pin.showcase?'#7cf2cb':'#ffcf76';g.lineWidth=2.4/k;g.stroke();g.restore();
    }
    g.beginPath();g.arc(pin.x,pin.z,16/k,0,Math.PI*2);g.stroke();
    g.restore();
@@ -217,13 +222,14 @@ export function atlas({player,remotes,toast,valid,pockets,guide,teleport,enter3D
    g.textAlign='center';
    g.textBaseline='middle';
    for(const l of landmarks){
-    if((districtFilter())&&l!==pin&&categoryOf(l).key!==filter)continue;
+    const cat=categoryOf(l);
+    if((districtFilter())&&l!==pin&&!matchesFilter(l,cat))continue;
     if(l.isCity) {
      if(Math.abs(l.x-x)*k>W*.56||Math.abs(l.z-z)*k>H*.56)continue;
-     if(pin!==l&&((filter!=='all'&&categoryOf(l).key!==filter)||zoom<(l.group==='campus' ? .55 : 2)))continue;
-    }else if(small&&zoom<3.5&&!l.isHero&&l.kind!=='game'&&l.id!==1&&l.id!==4&&pin?.name!==l.name)continue;
-    if(!l.isCity&&!l.isHero&&((zoom<3.5&&l.kind!=='game'&&([0,5,10,11,12].includes(l.id)||l.id>=13))||(zoom<7&&l.kind==='ride')))continue;
-    if(l.isHero&&zoom<0.28&&pin?.name!==l.name&&!/Eco Park$|Biswa Bangla Gate|City Centre 2|Axis Mall|Technopolis|DLF IT Park|TCS Ecospace|Tata Medical|Aquatica|Uniworld City/i.test(l.name))continue;
+     if(pin!==l&&((filter!=='all'&&!matchesFilter(l,cat))||zoom<(l.group==='campus' ? .55 : 2)))continue;
+    }else if(small&&zoom<3.5&&!l.isHero&&!l.showcase&&l.kind!=='game'&&l.id!==1&&l.id!==4&&pin?.name!==l.name)continue;
+    if(!l.isCity&&!l.isHero&&!l.showcase&&((zoom<3.5&&l.kind!=='game'&&([0,5,10,11,12].includes(l.id)||l.id>=13))||(zoom<7&&l.kind==='ride')))continue;
+    if(l.isHero&&!l.showcase&&zoom<0.28&&pin?.name!==l.name&&!/Eco Park$|Biswa Bangla Gate|City Centre 2|Axis Mall|Technopolis|DLF IT Park|TCS Ecospace|Tata Medical|Aquatica|Uniworld City|New Town Bus Stand/i.test(l.name))continue;
     const isSel=l.isCity?pin===l:pin&&pin.name===l.name;
     if(l.kind==='street'){
      if(zoom<5&&!isSel)continue;
@@ -232,15 +238,15 @@ export function atlas({player,remotes,toast,valid,pockets,guide,teleport,enter3D
      g.fillStyle=isSel?'#ffbd88':'#c6d4de';g.fillText(l.name,0,0);g.restore();
      continue
     }
-    dot(l.x,l.z,isSel?6:(l.isHero?5:4),isSel?'#ff6b57':l.isCity?placeColour(l):l.isHero?'#63c5ff':categoryOf(l).key==='games'?'#ffcc70':'#ffffff','#101418');
+    dot(l.x,l.z,isSel?6:(l.showcase?5.5:l.isHero?5:4),isSel?'#ff6b57':l.showcase?'#7cf2cb':l.isCity?placeColour(l):l.isHero?'#63c5ff':cat.key==='games'?'#ffcc70':'#ffffff','#101418');
     const tw=g.measureText(l.name).width;
     const px=fs*.68,py=fs*.42,ly=l.z+(l.kind==='game'?1.22:-1.22)*fs;
     const rw=tw+px*2,rh=fs+py*1.3;
-    if(l.kind!=='game'&&!l.isHero&&!isSel&&labels.some(q=>Math.abs(q.l.x-l.x)<(q.rw+rw)/2&&Math.abs(q.ly-ly)<(q.rh+rh)/2))continue;
-    if(l.isHero&&!isSel&&labels.some(q=>Math.abs(q.l.x-l.x)<(q.rw+rw)/2&&Math.abs(q.ly-ly)<(q.rh+rh)/2))continue;
+    if(l.kind!=='game'&&!l.isHero&&!l.showcase&&!isSel&&labels.some(q=>Math.abs(q.l.x-l.x)<(q.rw+rw)/2&&Math.abs(q.ly-ly)<(q.rh+rh)/2))continue;
+    if((l.isHero||l.showcase)&&!isSel&&labels.some(q=>Math.abs(q.l.x-l.x)<(q.rw+rw)/2&&Math.abs(q.ly-ly)<(q.rh+rh)/2))continue;
     labels.push({l,ly,rw,rh});
-    g.fillStyle=isSel?'rgba(255,255,255,0.96)':'rgba(18,22,26,0.82)';
-    g.strokeStyle=isSel?'rgba(255,255,255,1)':'rgba(255,255,255,0.16)';
+    g.fillStyle=isSel?'rgba(255,255,255,0.96)':l.showcase?'rgba(14,34,30,0.9)':'rgba(18,22,26,0.82)';
+    g.strokeStyle=isSel?'rgba(255,255,255,1)':l.showcase?'rgba(124,242,203,0.58)':'rgba(255,255,255,0.16)';
     g.lineWidth=1/k;
     g.beginPath();
     if(g.roundRect)g.roundRect(l.x-rw/2,ly-rh/2,rw,rh,rh/2);
@@ -372,23 +378,30 @@ export function atlas({player,remotes,toast,valid,pockets,guide,teleport,enter3D
   const q=(full?.b.gameName||$('lookup').value).trim().toLowerCase().replace(/block|[ ’'–\/-]/g,'').replace(/^([a-z])0+(?=\d)/,'$1');
   const places=$('places');places.replaceChildren();
   const pos=player.root.position;
-  const all=[...landmarks.filter(l=>l.isHero),...landmarks.slice(13).filter(l=>!l.isHero&&!l.isCity),...landmarks.slice(0,13),...landmarks.filter(l=>l.isCity),...buildings];
-  if(districtFilter())all.sort((a,b)=>distance(pos,a)-distance(pos,b));
+  const all=[
+   ...landmarks.filter(l=>l.showcase),
+   ...landmarks.filter(l=>l.isHero&&!l.showcase),
+   ...landmarks.slice(13).filter(l=>!l.isHero&&!l.isCity&&!l.showcase),
+   ...landmarks.slice(0,13),
+   ...landmarks.filter(l=>l.isCity),
+   ...buildings
+  ];
+  if(districtFilter())all.sort((a,b)=>(b.showcase?1:0)-(a.showcase?1:0)||distance(pos,a)-distance(pos,b));
   let count=0;
-  const priority=l=>l.gameName?.toLowerCase().replace('-','')===q?0:l.cluster?1:2;
+  const priority=l=>l.gameName?.toLowerCase().replace('-','')===q?0:l.showcase?1:l.cluster?2:3;
   if(q)all.sort((a,b)=>priority(a)-priority(b)||(a.number||0)-(b.number||0));
   for(const l of all){
    if(/^[a-hj-o]$/.test(q)&&l.cluster!==q.toUpperCase()&&!l.name.toLowerCase().startsWith(q+'-'))continue;
    const cat=categoryOf(l);
-   if(filter!=='all'&&cat.key!==filter)continue;
-   if(q&&![l.name,l.isCity?placeType(l):'',l.group==='home'?'society residential apartment':'',l.group==='work'?'office':'',l.name.includes('Xavier')?'Xaviers College SXUK':'',l.isCity&&l.name.startsWith('Delhi Public School')?'DPS '+l.name.split(', ').at(-1):'',l.garden||'',l.gameName||'',l.cluster?l.family+' '+l.number+' '+l.bhk+' BHK':''].some(n=>n.toLowerCase().replace(/block|[ ’'–-]/g,'').includes(q)))continue;
+   if(!matchesFilter(l,cat))continue;
+   if(q&&![l.name,l.description||'',l.showcase?'campus walk study latest':'',l.isCity?placeType(l):'',l.group==='home'?'society residential apartment':'',l.group==='work'?'office':'',l.name.includes('Xavier')?'Xaviers College SXUK':'',l.isCity&&l.name.startsWith('Delhi Public School')?'DPS '+l.name.split(', ').at(-1):'',l.garden||'',l.gameName||'',l.cluster?l.family+' '+l.number+' '+l.bhk+' BHK':''].some(n=>n.toLowerCase().replace(/block|[ ’'–-]/g,'').includes(q)))continue;
    const b=document.createElement('button');
    b.type='button';
    if(l.isCity?pin===l:pin&&pin.name===l.name)b.classList.add('selected');
    const dist=Math.round(distance(pos,l));
    b.innerHTML='<span class="wp-dot" style="--dc:'+cat.dot+'"></span><span class="wp-name"></span><span class="wp-dist">'+dist+' u</span>';
-   b.querySelector('.wp-name').textContent=l.isCity?(stamped(l)?'✓ ':'')+l.name+' · '+placeType(l):l.cluster?l.name+' · '+(l.name!==l.gameName?'Local sign':l.family):l.name;
-   b.onclick=()=>{cx=l.x;cz=l.z;zoom=l.gameName?8:l.isHero?1.2:l.kind==='street'?6:4.5;l.gameName?building(l):select(l)};
+   b.querySelector('.wp-name').textContent=l.showcase?'★ '+l.name:l.isCity?(stamped(l)?'✓ ':'')+l.name+' · '+placeType(l):l.cluster?l.name+' · '+(l.name!==l.gameName?'Local sign':l.family):l.name;
+   b.onclick=()=>{cx=l.x;cz=l.z;zoom=l.gameName?8:l.showcase?1.8:l.isHero?1.2:l.kind==='street'?6:4.5;l.gameName?building(l):select(l)};
    places.appendChild(b);
    count++;
    if(!q&&filter==='all'&&places.children.length>=48)break;
@@ -431,6 +444,14 @@ export function atlas({player,remotes,toast,valid,pockets,guide,teleport,enter3D
   panel.hidden=true;zoom=1;cx=p.x;cz=p.z;
   select(p);
   if(pin)toast('Route set · '+p.name)
+ };
+ render.locateTo=p=>{
+  if(!p)return;
+  panel.hidden=false;
+  filter='all';
+  filterBtns.forEach(b=>b.classList.toggle('active',b.dataset.filter==='all'));
+  cx=p.x;cz=p.z;zoom=p.outline?1.8:1.3;
+  select(p);
  };
  render.clear=clear;render.selected=()=>pin?.building;
  return render;
