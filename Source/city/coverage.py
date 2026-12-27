@@ -1,13 +1,19 @@
 """Plot coverage from the two game layers in UTM. This is not a basemap download."""
 
 from pathlib import Path
-import csv, json, math
+import csv, json, math, sys
 from PIL import Image, ImageDraw, ImageFont
 from pyproj import Transformer
 
 base = Path(__file__).resolve().parent
 data = json.loads((base.parent / "src/cityExpansion.json").read_text())
 old = json.loads((base.parent / "src/newtownData.json").read_text())
+district = "--district" in sys.argv
+if district:
+    base = base.parent / "district"
+    layer = json.loads((base.parent / "src/districtData.json").read_text())
+    data["footprints"] = layer["footprints"]
+    data["places"].extend(layer["places"])
 r = 2
 im = Image.new("RGB", (r * 1450, r * 1020), "#f5f3ee")
 d = ImageDraw.Draw(im)
@@ -85,7 +91,7 @@ for tier, road, *_ in old["roads"] + data["roads"]:
 with open(base / "coverage.csv") as f:
     cells = list(csv.DictReader(f))
 for cell in cells:
-    _, i, j = cell["tile_utm45n"].split("_")
+    _, i, j = cell["utm_tile" if district else "tile_utm45n"].split("_")
     e = 655000 + 250 * int(i)
     n = 2497000 + 250 * int(j)
     d.rectangle([pixel(e, n + 250), pixel(e + 250, n)], outline="#467a70", width=1)
@@ -98,12 +104,16 @@ for p in sorted(data["places"], key=lambda p: p["group"] == "campus"):
     rad = (5 if campus else 2.4) * r
     d.ellipse(
         (x - rad, y - rad, x + rad, y + rad),
-        fill="#ffcb73" if campus else "#f6f0e1",
+        fill="#ffcb73"
+        if campus
+        else {"home": "#ff9b7a", "work": "#9fcaff"}.get(p["group"], "#f6f0e1"),
         outline="#0c272d",
         width=2,
     )
 for stop, txt, dx, dy in [
-    (515064892, "The New Town School", -220, 20),
+    (511546889, "St. Xavier’s University", -225, 40)
+    if district
+    else (515064892, "The New Town School", -220, 20),
     (514006645, "DPS New Town", -173, 22),
     (514438512, "DPS Megacity", 48, -9),
     (513994267, "Amity", -88, -48),
@@ -120,14 +130,27 @@ d.rectangle((988 * r, 0, 1450 * r, 1020 * r), fill="#f5f3ee")
 d.rectangle((0, 0, 32 * r, 1020 * r), fill="#f5f3ee")
 d.rectangle((0, 0, 1450 * r, 101 * r), fill="#f5f3ee")
 label(33, 25, "New Town   /   City expansion", 36, bold=True)
-label(1030, 43, "BROWSER EDITION     •     BATCH 02", 15, "#266358", True)
+label(
+    1030,
+    43,
+    "BROWSER EDITION     •     BATCH " + ("03" if district else "02"),
+    15,
+    "#266358",
+    True,
+)
 label(55, 120, "N ↑", 19, "white", True)
 d.line((55 * r, 899 * r, (55 + 1000 * scale) * r, 899 * r), "#fff", 4)
 label(55, 905, "1 km", 14, "white")
 for y, number, caption in [
     (112, len(data["footprints"]), "additional building footprints"),
     (238, len(cells), "250 m cells with new massing"),
-    (364, len(data["places"]), "game stops, including 29 campuses"),
+    (
+        364,
+        len(data["places"]),
+        "game stops, including 34 campuses"
+        if district
+        else "game stops, including 29 campuses",
+    ),
 ]:
     label(1030, y, format(number, ","), 50, "#1b6053", True)
     label(1031, y + 66, caption, 18)
@@ -137,9 +160,10 @@ for i, (col, key) in enumerate(
         ("#ffcb73", "Education"),
         ("#f6f0e1", "Other destinations"),
         ("#467a70", "Indexed tile"),
+        *([("#ff9b7a", "Homes"), ("#9fcaff", "Offices")] if district else []),
     ]
 ):
-    y = 510 + 45 * i
+    y = 510 + (34 if district else 45) * i
     d.rounded_rectangle(
         (1030 * r, y * r, 1056 * r, (y + 26) * r),
         radius=6,

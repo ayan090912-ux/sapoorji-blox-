@@ -4,6 +4,10 @@ Open [Play.html](../Play.html) directly in Chrome to play solo. The file include
 
 [Indoor controls, transport, gym and cars](PLAYING-INSIDE.md) · [Gameplay gallery](../Comparison.html)
 
+## New Town districts
+
+**Spawn → St. Xavier’s**, **Uniworld City** and **Webel IT Park** are quick starts. Use **Map → Homes / Offices / Schools** for the directory. [See the latest district batch](district/README.md) for the geographic scope, changing the façade, provenance, Blender export and next field checks.
+
 ## Find a home
 
 1. Enter a nickname and open **My flat**. Type a game address such as `M/86/1406`, then choose **Find**. You can also select a block, staircase, floor and unit. Save the choice and press **Play**.

@@ -129,7 +129,7 @@ export const venues=[
  {name:'Sun Tiles',garden:'Marigold Square',x:300,z:732,slug:'sun',paint:'#a9511c',icon:'☀️'}
 ];
 for(const v of venues)pin(v.name,v.x,v.z,{...v,kind:'game',yaw:0});
-for(const h of NEWTOWN_HEROES)pin(h.name,h.x,h.z,{isHero:true,heroKind:h.heroKind,kind:h.kind,description:h.description,yaw:0});
+for(const h of NEWTOWN_HEROES)pin(h.name,h.x,h.z,{isHero:true,heroKind:h.heroKind,kind:h.kind,description:h.description,yaw:h.yaw??0,showcase:h.showcase});
 for(const place of CITY_STOPS)pin(place.name,place.x,place.z,place);
 export const demoResidents=[['Maya',704,556,'#ff8658'],['Kai',719,553,'#40abed'],['Noor',705.4,572,'#bd6bea']].map(([name,x,z,color],i)=>({name:name+' · demo',x,z,color,angle:i-1,dialog:'Turn on Garden trail in the menu to find six gold stars along the island bridge.'}));
 export const outfitColors=["#3b7fca","#ed8269","#7a9b68","#bc8ced","#d4b15e","#3b434c"];

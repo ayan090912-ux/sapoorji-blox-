@@ -1,4 +1,4 @@
-#atlas .map-filters{grid-template-columns:repeat(4,minmax(0,1fr))}
+#atlas .map-filters{grid-template-columns:repeat(5,minmax(0,1fr))}
 #cityTrail #cityNext{width:100%;background:#8fe2cb;color:#11352e;white-space:normal;height:auto;padding:11px 14px}
 #cityScore,#schoolScore{color:#8fe2cb;font-variant-numeric:tabular-nums}
 @media(max-height:560px){#atlas .map-filters{display:flex;overflow-x:auto}#atlas .map-filters button{min-width:57px}}

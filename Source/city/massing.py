@@ -148,6 +148,11 @@ def build(rec):
 
 for entry in tile["grounds"] + tile["items"]:
     build(entry)
+if tile.get("study"):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "district"))
+    from blender_study import study
+
+    study(tile, scene, obj, material)
 for area in bpy.context.screen.areas:
     if area.type == "VIEW_3D":
         area.spaces.active.region_3d.view_distance = 265

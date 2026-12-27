@@ -8,6 +8,12 @@ from shapely.geometry import Polygon, box
 
 here = Path(__file__).resolve().parent
 data = json.loads((here.parent / "src/cityExpansion.json").read_text())
+district_mode = "--district" in sys.argv[3:]
+if district_mode:
+    sys.argv.remove("--district")
+    district = json.loads((here.parent / "src/districtData.json").read_text())
+    data["footprints"] += district["footprints"]
+    data["dates"].update(district["dates"])
 project = Transformer.from_crs(4326, 32645, always_xy=True)
 name = sys.argv[1]
 prefix, i, j = name.split("_")
@@ -63,6 +69,25 @@ for uid, ref, x, z, poly, holes, floors, kind, site, h in data["footprints"]:
         )
     )
 assert items, "This tile contains no expansion centres. See coverage.csv."
+extra = {}
+if district_mode:
+    for rec in items:
+        if rec["source"].endswith("cf345215-8c6f-4a29-b460-d947b9a4774f"):
+            rec.update(height=24.65, floors=7, height_confidence="photo-estimated")
+            study = json.loads(
+                subprocess.check_output(
+                    ["node", str(here.parent / "district/study.mjs")]
+                )
+            )
+            # Local differential of the inverse game grid, evaluated at the facade.
+            x, z = -1412, 2329
+            o = local(x, z)
+            dx = [v - u for u, v in zip(o, local(x + 1, z))]
+            dz = [v - u for u, v in zip(o, local(x, z + 1))]
+            extra = dict(
+                study=study,
+                transform=[[o[k] - x * dx[k] - z * dz[k] for k in range(2)], dx, dz],
+            )
 grounds = []
 for s in data["sites"]:
     if s["id"] == 513994267:
@@ -90,7 +115,8 @@ out.mkdir(exist_ok=True, parents=True)
 path = out / (name + ".json")
 path.write_text(
     json.dumps(
-        dict(items=items, grounds=grounds, tile=name, e=e, n=n), separators=(",", ":")
+        dict(items=items, grounds=grounds, tile=name, e=e, n=n, **extra),
+        separators=(",", ":"),
     )
 )
 subprocess.run(

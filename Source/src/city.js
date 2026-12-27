@@ -1,6 +1,9 @@
 // Expansion layer: the generated base JSON, landmark models and their IDs stay intact.
 import * as T from 'three';
-import data from './cityExpansion.json' with { type: 'json' };
+import {district} from './district.js';
+import base from './cityExpansion.json' with { type: 'json' };
+const data={...base,dates:{...base.dates,...district.dates},
+  footprints:base.footprints.concat(district.footprints),places:base.places.concat(district.places)};
 export {data as city};
 
 
@@ -13,7 +16,7 @@ export const extension = data.footprints.map(([, , x, z, poly, , floors, kind]) 
   return [x, z, w, d, 0, floors, kind, 0];
 });
 
-const colours = {campus:'#60ddc6', care:'#fd9390', food:'#ffbc72', market:'#e2b4ff', travel:'#7dbdfa'};
+const colours = {home:'#ffcc84',work:'#91baff',campus:'#60ddc6', care:'#fd9390', food:'#ffbc72', market:'#e2b4ff', travel:'#7dbdfa'};
 export const placeColour = p => colours[p.group];
 export const placeType = p => p.category.replaceAll('_',' ');
 export const provenance = (key, ref) => ({
@@ -163,7 +166,7 @@ export function addStreetscape(group, releases, places, sites, polyShape, blocke
       const end=(i+2)%a.length,dx=a[end]-a[i],dz=a[end+1]-a[i+1],len=Math.hypot(dx,dz);
       for(let j=5;j<len-3;j+=11){
         const x=a[i]+dx*j/len,z=a[i+1]+dz*j/len;
-        if(blocked(x,z)||places.some(p=>Math.hypot(x-p.x,z-p.z)<7))continue;
+        if((site.id===511546889&&Math.abs(x+1408)<18&&z<2336)||blocked(x,z)||places.some(p=>Math.hypot(x-p.x,z-p.z)<7))continue;
         const h=3.8+Math.sin(x*5+z)*1.15;
         part(x,h*.46,z,.25,h,.28,0,'#655342');
         for(let k=0;k<3;k++)crowns.push([x+1.13*Math.sin(k*2.1),h+.43*k,z+1.13*Math.cos(k*2.1),1.86,1.68,1.84,x+k,['#507047','#65884a','#79994e'][k]]);

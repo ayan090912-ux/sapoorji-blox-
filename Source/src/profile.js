@@ -13,10 +13,13 @@ const quickSpawns=[
  {label:'Pond garden',sub:'Shukhobrishti',match:'Pond garden'},
  {label:'Biswa Bangla Gate',sub:'Kolkata Gate',match:'Biswa Bangla Gate'},
  {label:'Eco Park',sub:'New Town Lake',match:'Eco Park'},
- {label:'Amity University',sub:'Codex GIS GLB',match:'Amity University Kolkata'},
+ {label:"St. Xavier’s",sub:'Academic block',match:"St. Xavier's University"},
+ {label:'Amity University',sub:'New Town' ,match:'Amity University Kolkata'},
  {label:'Axis Mall',sub:'Action Area I',match:'Axis Mall'},
  {label:'New Town School',sub:'Campus trail',match:'The New Town School'},
  {label:'DPS New Town',sub:'Campus trail',match:'Delhi Public School, New Town'},
+ {label:'Uniworld City',sub:'Residential',match:'Uniworld City'},
+ {label:'Webel IT Park',sub:'Offices',match:'Webel IT Park'},
  {label:'City Centre 2',sub:'Action Area II',match:'City Centre 2'}
 ];
 

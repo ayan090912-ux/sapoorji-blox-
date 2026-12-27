@@ -5,7 +5,7 @@ import {distance,planner} from './navigation.js';
 import {nameBlock} from './layout.js';
 import {courts} from './pond.js';
 import {crossings,minor,island,outline,roads,buildings,footways,lake,landmarks,walk} from './layout.js';
-import {NEWTOWN_BOUNDS,NEWTOWN_HEROES,drawNewtownAtlas} from './newtown.js';
+import {NEWTOWN_BOUNDS,NEWTOWN_HEROES,inspectFootprint,drawNewtownAtlas} from './newtown.js';
 
 export function atlas({player,remotes,toast,valid,pockets,guide,teleport,enter3D}){
  const $=id=>document.getElementById(id),panel=$('atlas'),big=$('bigmap'),mini=$('minimap'),goal=$('goal');
@@ -13,8 +13,9 @@ export function atlas({player,remotes,toast,valid,pockets,guide,teleport,enter3D
  let zoom=.11,cx=-3200,cz=-1400,pin=null,drag=null,view,route=[],previous=null,filter='all',openedOnce=false;
  const plan=planner(valid);
 
+ const districtFilter=()=>['campus','city','home','work'].includes(filter);
  const categoryOf=item=>{
-  if(item.isCity)return {key:item.group==='campus'?'campus':'city',dot:placeColour(item)};
+  if(item.isCity)return {key:['campus','home','work'].includes(item.group)?item.group:'city',dot:placeColour(item)};
   if(item.isHero)return {key:'places',dot:'#63c5ff'};
   if(item.kind==='game'||['Ludo Club','Battle Arena','Hide & Seek Club','UNO Club'].includes(item.name))return {key:'games',dot:'#ffcc70'};
   if(item.gameName)return {key:'blocks',dot:['#e8d5c8','#7ab8d9','#e3a86b','#d98479','#ebe2be'][item.t]||'#d8d8d8'};
@@ -179,6 +180,15 @@ export function atlas({player,remotes,toast,valid,pockets,guide,teleport,enter3D
    // Destination pin ring
    g.save();
    g.strokeStyle='rgba(255,255,255,0.45)';g.lineWidth=1.5/k;
+   if(pin.outline&&!isMini){
+    const b=pin.outline;g.save();g.beginPath();
+    for(const ring of [b.poly,...b.holes]){
+      g.moveTo(b.x+ring[0]/2,b.z+ring[1]/2);
+      for(let i=2;i<ring.length;i+=2)g.lineTo(b.x+ring[i]/2,b.z+ring[i+1]/2);
+      g.closePath();
+    }
+    g.fillStyle='#ffb44977';g.fill('evenodd');g.strokeStyle='#ffcf76';g.lineWidth=2/k;g.stroke();g.restore();
+   }
    g.beginPath();g.arc(pin.x,pin.z,16/k,0,Math.PI*2);g.stroke();
    g.restore();
    dot(pin.x,pin.z,7,'#ff6b57','#ffffff');
@@ -207,7 +217,7 @@ export function atlas({player,remotes,toast,valid,pockets,guide,teleport,enter3D
    g.textAlign='center';
    g.textBaseline='middle';
    for(const l of landmarks){
-    if((filter==='campus'||filter==='city')&&l!==pin&&categoryOf(l).key!==filter)continue;
+    if((districtFilter())&&l!==pin&&categoryOf(l).key!==filter)continue;
     if(l.isCity) {
      if(Math.abs(l.x-x)*k>W*.56||Math.abs(l.z-z)*k>H*.56)continue;
      if(pin!==l&&((filter!=='all'&&categoryOf(l).key!==filter)||zoom<(l.group==='campus' ? .55 : 2)))continue;
@@ -293,6 +303,7 @@ export function atlas({player,remotes,toast,valid,pockets,guide,teleport,enter3D
  function select(p){
   clear();pin=p;$('dest').textContent=p.name;$('travel').disabled=false;if($('teleport'))$('teleport').disabled=false;
   $('pickHere').hidden=!p.building?.cluster;
+  if(p.evidence)$('addressDetail').textContent=p.evidence;
   if(p.isCity)$('addressDetail').textContent=placeType(p)+' · Approx. street stop · '+(stamped(p)?'Stamped':'Press E or tap Stamp on arrival');
   if(p.isHero)$('addressDetail').textContent=p.description||'New Town landmark';
   if(p.kind==='game')$('addressDetail').textContent=p.garden+' · Play at the arch';
@@ -347,7 +358,7 @@ export function atlas({player,remotes,toast,valid,pockets,guide,teleport,enter3D
  filterBtns.forEach(btn=>{
   btn.onclick=()=>{
    filter=btn.dataset.filter;
-   if(filter==='campus'||filter==='city'){
+   if(districtFilter()){
     zoom=.11;cx=-3200;cz=-1400;
     if(pin&&categoryOf(pin).key!==filter&&!route.length)clear();
    }
@@ -358,11 +369,11 @@ export function atlas({player,remotes,toast,valid,pockets,guide,teleport,enter3D
 
  function list(){
   const full=parseAddress($('lookup').value);
-  const q=(full?.b.gameName||$('lookup').value).trim().toLowerCase().replace(/block|[ –\/-]/g,'').replace(/^([a-z])0+(?=\d)/,'$1');
+  const q=(full?.b.gameName||$('lookup').value).trim().toLowerCase().replace(/block|[ ’'–\/-]/g,'').replace(/^([a-z])0+(?=\d)/,'$1');
   const places=$('places');places.replaceChildren();
   const pos=player.root.position;
   const all=[...landmarks.filter(l=>l.isHero),...landmarks.slice(13).filter(l=>!l.isHero&&!l.isCity),...landmarks.slice(0,13),...landmarks.filter(l=>l.isCity),...buildings];
-  if(filter==='city'||filter==='campus')all.sort((a,b)=>distance(pos,a)-distance(pos,b));
+  if(districtFilter())all.sort((a,b)=>distance(pos,a)-distance(pos,b));
   let count=0;
   const priority=l=>l.gameName?.toLowerCase().replace('-','')===q?0:l.cluster?1:2;
   if(q)all.sort((a,b)=>priority(a)-priority(b)||(a.number||0)-(b.number||0));
@@ -370,7 +381,7 @@ export function atlas({player,remotes,toast,valid,pockets,guide,teleport,enter3D
    if(/^[a-hj-o]$/.test(q)&&l.cluster!==q.toUpperCase()&&!l.name.toLowerCase().startsWith(q+'-'))continue;
    const cat=categoryOf(l);
    if(filter!=='all'&&cat.key!==filter)continue;
-   if(q&&![l.name,l.isCity?placeType(l):'',l.isCity&&l.name.startsWith('Delhi Public School')?'DPS '+l.name.split(', ').at(-1):'',l.garden||'',l.gameName||'',l.cluster?l.family+' '+l.number+' '+l.bhk+' BHK':''].some(n=>n.toLowerCase().replace(/block|[ –-]/g,'').includes(q)))continue;
+   if(q&&![l.name,l.isCity?placeType(l):'',l.group==='home'?'society residential apartment':'',l.group==='work'?'office':'',l.name.includes('Xavier')?'Xaviers College SXUK':'',l.isCity&&l.name.startsWith('Delhi Public School')?'DPS '+l.name.split(', ').at(-1):'',l.garden||'',l.gameName||'',l.cluster?l.family+' '+l.number+' '+l.bhk+' BHK':''].some(n=>n.toLowerCase().replace(/block|[ ’'–-]/g,'').includes(q)))continue;
    const b=document.createElement('button');
    b.type='button';
    if(l.isCity?pin===l:pin&&pin.name===l.name)b.classList.add('selected');
@@ -404,8 +415,12 @@ export function atlas({player,remotes,toast,valid,pockets,guide,teleport,enter3D
   const label=labels.slice().reverse().find(({l,ly,rw,rh})=>Math.abs(l.x-x)<rw/2&&Math.abs(ly-z)<rh/2);
   if(label)return select(label.l);
   const tower=buildings.find(b=>Math.abs((x-b.x)*Math.cos(b.a)+(z-b.z)*Math.sin(b.a))<b.w/2&&Math.abs((z-b.z)*Math.cos(b.a)-(x-b.x)*Math.sin(b.a))<b.d/2);
-  if(tower)return building(tower);
-  let best=landmarks.filter(l=>!['campus','city'].includes(filter)||categoryOf(l).key===filter).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0];
+  if(tower&&!districtFilter())return building(tower);
+  if(filter==='all'&&view.k>.45){
+    const record=inspectFootprint(x,z,valid);
+    if(record)return select(record);
+  }
+  let best=landmarks.filter(l=>!districtFilter()||categoryOf(l).key===filter).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0];
   if(!best||Math.hypot(best.x-x,best.z-z)>Math.max(12,18/view.k))best=null;
   if(best)return select(best);
   for(let i=0;i<35;i+=2)for(let j=0;j<16;j++){let X=x+i*Math.sin(j*.393),Z=z+i*Math.cos(j*.393);if(valid(X,Z))return select({x:X,z:Z,name:'New Town Pin'})}
