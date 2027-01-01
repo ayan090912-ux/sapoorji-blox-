@@ -12,12 +12,12 @@ const pantNames=['Navy','Charcoal','Olive','Khaki','Denim'];
 const shoeNames=['White','Obsidian','Crimson','Gold','Mint'];
 const sampleNames=['Aarav','Maya','Kabir','Diya','Rohan','Tara','Neel','Ananya','Zara','Vihaan','Riya','Ishaan','Meera','Arjun','Sana'];
 const quickSpawns=[
+ {label:'Biswa Bangla Gate',sub:'Third rotary',match:'Biswa Bangla Gate'},
  ...places06.filter(m=>['mishti','mallB','tower1','ohio','karigari','rosedale'].includes(m.key)).map(({name,label,sub})=>({match:name,label,sub})),
  ...campuses.map(({name,label,sub})=>({match:name,label,sub})),
  ...Object.values(studies).map(({title,label,sub})=>({match:title,label,sub})),
  {label:'Spriha walk',sub:'Shukhobrishti',match:'Spriha walk'},
  {label:'Pond garden',sub:'Shukhobrishti',match:'Pond garden'},
- {label:'Biswa Bangla Gate',sub:'Kolkata Gate',match:'Biswa Bangla Gate'},
  {label:'New Town Bus Stand',sub:'Narkelbagan Hub',match:'New Town Bus Stand (Narkelbagan)'},
  {label:'Eco Park',sub:'New Town Lake',match:'Eco Park'},
  {label:"St. Xavier’s",sub:'Academic block',match:"St. Xavier's University"},

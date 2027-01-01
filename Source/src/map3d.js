@@ -136,25 +136,25 @@ export function extrudeOsmFootprint(pBuf, cBuf, gBuf, rawPts2, rawHoles2, bx, bz
       }
 
       // Ground dark stilt recess + perimeter podium plinth cornice
-      pushQuad(pBuf, [x0, y0, z0], [x1, y0, z1], [x1, stiltH, z1], [x0, stiltH, z0], colD, 0, 0, 0, 0);
+      pushQuad(pBuf, [x0, y0, z0], [x1, y0, z1], [x1, stiltH, z1], [x0, stiltH, z0], colD, Math.max(1,Math.round(L/3.7)),1,L>3?3:0,1);
       if (isOuter && stiltH >= 2.2) {
         pushQuad(cBuf, [x0 + nx * 0.22, stiltH, z0 + nz * 0.22], [x1 + nx * 0.22, stiltH, z1 + nz * 0.22], [x1 + nx * 0.22, stiltH + 0.26, z1 + nz * 0.22], [x0 + nx * 0.22, stiltH + 0.26, z0 + nz * 0.22], colT);
       }
 
       // Upper architectural facade & parapet coping with Kolkata_digital-Twin louvered window UVs (aCell/aInfo)
       const bays = L < 2.4 ? 0 : Math.max(1, Math.round(L / 2.8));
-      pushQuad(pBuf, [x0, stiltH, z0], [x1, stiltH, z1], [x1, y1, z1], [x0, y1, z0], colW, bays, wallFloors, bays ? 1 : 0, wallFloors);
+      pushQuad(pBuf, [x0, stiltH, z0], [x1, stiltH, z1], [x1, y1, z1], [x0, y1, z0], colW, bays, wallFloors, bays ? (opt.housing ? 2 : 1) : 0, wallFloors);
       pushQuad(cBuf, [x0 + nx * 0.20, y1, z0 + nz * 0.20], [x1 + nx * 0.20, y1, z1 + nz * 0.20], [x1 + nx * 0.20, y1 + 0.65, z1 + nz * 0.20], [x0 + nx * 0.20, y1 + 0.65, z0 + nz * 0.20], colT);
 
       // Multi-story exterior window glazing strip
-      if (L >= 2.8 && y1 - stiltH >= 2.6) {
+      if (opt.glazing!==false && L >= 2.8 && y1 - stiltH >= 2.6) {
         const mx0 = x0 + ux * 0.45 + nx * 0.12, mz0 = z0 + uz * 0.45 + nz * 0.12;
         const mx1 = x1 - ux * 0.45 + nx * 0.12, mz1 = z1 - uz * 0.45 + nz * 0.12;
         pushQuad(gBuf, [mx0, stiltH + 0.35, mz0], [mx1, stiltH + 0.35, mz1], [mx1, y1 - 0.30, mz1], [mx0, y1 - 0.30, mz0], colT);
       }
 
       // Floor stringcourse / balcony relief bands across taller facades (`isOuter`)
-      if (isOuter && L >= 5.5 && floors >= 3) {
+      if (isOuter && L >= 5.5 && floors >= 3 && !opt.compact) {
         const bandStep = floors >= 10 ? 2 : 1;
         const proj = isBalc ? 0.55 : 0.22;
         for (let f = bandStep; f < floors; f += bandStep) {

@@ -3,7 +3,7 @@ import * as T from 'three';
 // registered to the same ground as the street furniture and walkable paths.
 const tau=Math.PI*2;
 function random(seed){return ()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)}
-function spray(hedge){
+export function spray(hedge){
  const r=random(hedge?971:7721),cv=document.createElement('canvas');
  cv.width=cv.height=hedge?256:512;
  const g=cv.getContext('2d');g.scale(cv.width/512,cv.height/512);

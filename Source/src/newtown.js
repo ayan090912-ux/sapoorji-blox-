@@ -11,6 +11,8 @@ import {rectangle,matchBlock,viewpoints,streetLOD,faceOf} from './architecture.j
 import {streetRecord,streetIndex,streetStream} from './streetLife.js';
 import {boulevardModel,boulevardIndex,drawBoulevard,cityView,outside} from './boulevard.js';
 import {campusModel,walkView,drawCampus} from './campusWalk.js';
+import {gate,gateHit,clearRotary,buildGate} from './rotary.js';
+import survey from './reconciled.json' with {type:'json'};
 import original from './newtownData.json' with { type: 'json' };
 import ntLandmarks from './newtownLandmarks.json' with { type: 'json' };
 import { surface, stoneFinish } from './surface.js';
@@ -267,6 +269,18 @@ export const NEWTOWN_BUILDINGS = baseBlds.concat(extension, extraBlds).map(([x, 
     cluster: ntKind === 'apt',
     ntKind,
   };
+  // Recover the actual exterior only when every part of the original
+  // bounding frame matches. Never conflate a GERS id with an OSM id.
+  const row=survey.records[idx];
+  if(row&&!isExt&&!isExtra&&!desc.poly&&!heroCovered&&
+     row[0]===x&&row[1]===z&&row[2]===w&&row[3]===d&&row[4]===a100){
+    desc.poly=row[6].map(t=>t*.2);
+    desc.survey={source:'Overture Buildings:'+row[5],source_date:survey.date,
+      confidence:'real-mapped',overlap:row[9],levels:row[7],height:row[8]};
+    desc.finish='filler';desc.heightConfidence=row[8]?'real-mapped':'filler';
+    if(row[7])desc.floors=row[7];
+    if(row[8])desc.height=row[8];
+  }
   const street=streetRecord(idx,x,z);
   if(street)desc.street=street;
   const model=campusModel(desc);
@@ -275,7 +289,7 @@ export const NEWTOWN_BUILDINGS = baseBlds.concat(extension, extraBlds).map(([x, 
   if(postcard)Object.assign(desc,{postcard,floors:postcard.floors,height:postcard.height,
     heightConfidence:evidence.height?'real-mapped':'photo-estimated'});
   if (!heroCovered) {
-    const rad = Math.hypot(w, d) * 0.5 + 2;
+    const rad = Math.hypot(w, d) * 0.5 + (desc.survey ? 4 : 2);
     const x0 = Math.floor((x - rad) / NAV_CELL), x1 = Math.floor((x + rad) / NAV_CELL);
     const z0 = Math.floor((z - rad) / NAV_CELL), z1 = Math.floor((z + rad) / NAV_CELL);
     for (let cx = x0; cx <= x1; cx++) for (let cz = z0; cz <= z1; cz++) hashPush(bGrid, cx, cz, desc);
@@ -390,6 +404,14 @@ for (const [tx, tz, sc10] of ntData.trees || []) {
   });
 }
 
+// Road junctions are not grass medians. Clear automatically generated
+// centreline scenery here before adding any surveyed fixture points.
+for (const [collection,radius] of [[treeChunks,80],[borderChunks,82],[lampChunks,72]]){
+  for(const [id,rows] of collection)collection.set(id,rows.filter(p=>
+    !clearRotary(p.x,p.z,radius)&&
+    !(Math.abs(p.x-gate.x-.085*(p.z-gate.z))<17&&Math.abs(p.z-gate.z)<144)));
+
+}
 for (const [outer, holes, name] of ntData.parks) {
   const bb = polyBounds(outer);
   const cx0 = Math.floor(bb.minX / CHUNK), cx1 = Math.floor(bb.maxX / CHUNK);
@@ -512,6 +534,7 @@ export const queryNewtownBorders = (x, z, r = 73) => {
 
 export function newtownHit(x, z, r = 0.65) {
   if (x < NEWTOWN_BOUNDS.minX || x > NEWTOWN_BOUNDS.maxX || z < NEWTOWN_BOUNDS.minZ || z > NEWTOWN_BOUNDS.maxZ) return true;
+  if (gateHit(x,z,r)) return true;
   if (inAmityTile(x, z)) return amityHit(x, z, r);
   const cx = Math.floor(x / NAV_CELL), cz = Math.floor(z / NAV_CELL);
   const key = cx + ':' + cz;
@@ -610,13 +633,13 @@ for (const site of city.sites) {
 // reference, not a made-up building name or a claim that a door is located here.
 export function inspectFootprint(x,z,valid){
   const list=bGrid.get(Math.floor(x/NAV_CELL)+':'+Math.floor(z/NAV_CELL))||[];
-  const b=list.find(p=>(p.source||p.evidence||p.street)&&p.poly&&footprintHit(p,x,z,0));
+  const b=list.find(p=>(p.source||p.evidence||p.street||p.survey)&&p.poly&&footprintHit(p,x,z,0));
   if(!b)return null;
-  const [provider,uid]=(b.source||b.evidence?.source||b.street.source).split(':');
+  const [provider,uid]=(b.source||b.evidence?.source||b.street?.source||b.survey.source).split(':');
   const height=b.heightConfidence==='real-mapped'?b.height+' m mapped':
     b.street?.levels?b.street.levels+' levels mapped':b.levelsMapped?b.floors+' levels mapped':b.heightConfidence==='photo-estimated'?'Photo-estimated height':'Height unknown';
   const info={outline:b,name:b.postcard?.label || b.evidence?.title || (provider==='OSM'?'OSM ':'Overture ')+uid.slice(0,9),
-    evidence:(b.source_date||b.street?.source_date)+' · '+height+' · Exterior only'};
+    evidence:(b.source_date||b.street?.source_date||b.survey?.source_date)+' · '+height+' · Exterior only'};
   const v=b.poly;let best=Infinity,point=null;
   for(let i=0;i<v.length;i+=2){
     const j=(i+2)%v.length,u=b.x+v[i]/2,w=b.z+v[i+1]/2;
@@ -1253,7 +1276,7 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
   const matTreeFar = assets.treeMat || new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.84, side: T.DoubleSide });
   const matRepoRibbon = makeRepoRibbonMaterial(scene);
   const matRepoBuilding = makeRepoBuildingMaterial(scene);
-  const repoTrees = makeRepoTreeResources();
+  const repoTrees = makeRepoTreeResources(coarse);
 
   const boxGeo = new T.BoxGeometry(1, 1, 1);
   const cylGeo = new T.CylinderGeometry(0.5, 0.5, 1, 16);
@@ -1279,6 +1302,7 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
   root.add(sky);
 
   for (const h of HERO_PLACEMENTS) {
+    if(h.key==='Hero_BiswaBanglaGate')continue;
     const packed = ntLandmarks[h.key];
     if (!packed) continue;
     const g = new T.Group();
@@ -1295,31 +1319,11 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
     sky.add(g);
   }
 
-  // Monument bilingual sky signs above key landmarks
-  for (const [title, sub, x, y, z, bg, fg, acc, rotY] of [
-    ['BISWA BANGLA GATE', 'বিশ্ব বাংলা গেট · NEW TOWN KOLKATA', -3874, 27, 968, '#12283d', '#ffffff', '#63c5ff', 0],
-    ['BISWA BANGLA CONVENTION', 'AUDITORIUM & CONVENTION HOTEL · AA-I', -3735, 19, 460, '#182436', '#ffffff', '#63c5ff', 0.14],
-    ['RABINDRA TIRTHA', 'TAGORE CULTURAL AUDITORIUM · NEW TOWN', -3701, 14, 868, '#281d18', '#ffffff', '#e8a23a', 0.18],
-    ['THE WESTIN KOLKATA', '35-STORY LUXURY HOTEL · HELIPAD TOWER', -4034, 20, -735, '#1d2b3a', '#ffffff', '#e6c27a', 0.25],
-    ['MOTHER\'S WAX MUSEUM', 'FINANCE CENTRE · OPPOSITE ECO PARK GATE 2', -4650, 14, -1488, '#162430', '#ffffff', '#5ac8fa', 0.14],
-    ['AXIS MALL · AA-I', 'SHOPPING · MULTIPLEX · ACTION AREA I', -5216, 16, 1272, '#1a2028', '#ffffff', '#f04e37', 0.12],
-    ['CENTRAL MALL · CENTRO', 'ACTION AREA I · MAJOR ARTERIAL ROAD', -5494, 15, 955, '#1e252e', '#ffffff', '#f5a623', 0.12],
-    ['CITY CENTRE 2', 'CELEBRATION KUND · CHINAR PARK · AA-II', -7952, 17, -3415, '#281d18', '#ffffff', '#e8a23a', 0.08],
-    ['ECO PARK · SEVEN WONDERS', 'PRAKRITI TIRTHA · NEW TOWN LAKE', -5606, 6.8, -2485, '#1b4a33', '#ffffff', '#b8e06c', 0.0],
-    ['COAL INDIA · COAL BHAWAN', 'RAJ REWAL · SOLAR-LOUVERED HEADQUARTERS', -6702, 16, 1455, '#2c201b', '#ffffff', '#ff9f43', 0.14],
-    ['MANI CASADONA', 'LEED GOLD SKY-BRIDGE · ACTION AREA II', -2558, 17, -305, '#152432', '#ffffff', '#63c5ff', 0.48],
-    ['AMITY UNIVERSITY KOLKATA', 'CODEX GIS PILOT T_-9_10 · HARSHRINGAR CAMPUS', -2860, 17, -1690, '#1e2a2f', '#ffffff', '#38c1a7', 0.31],
-    ['TAJ TAAL KUTIR', 'STUDIO LOTUS · ECO PARK LAKEFRONT', -4929, 11, -660, '#2b1814', '#ffffff', '#f0b86e', 0.10],
-    ['NAZRUL TIRTHA', 'ABIN DESIGN STUDIO · NEW TOWN', -6547, 12, 1430, '#23272b', '#ffffff', '#ffb86c', 0.14],
-    ['TCS ECOSPACE', 'AMBUJA NEOTIA · ACTION AREA II', -2274, 15, -498, '#16292a', '#ffffff', '#4cd964', 0.1],
-    ['DLF IT PARK 1', 'HAFEEZ CONTRACTOR · ACTION AREA I', -6279, 16, 1424, '#182430', '#ffffff', '#5ac8fa', 0.12],
-    ['GODREJ WATERSIDE', 'SECTOR V WATERFRONT IT TOWERS', -7410, 16, 2848, '#15262e', '#ffffff', '#58d5c9', 0.14],
-    ['OMEGA · INFINITY @5', 'SECTOR V IT SKYLINE · KOLKATA', -7823, 19, 3440, '#132136', '#ffffff', '#5ac8fa', 0.13],
-  ]) {
-    const sm = new T.Mesh(new T.PlaneGeometry(18, 4.4), makeMonumentSign(title, sub, bg, fg, acc));
-    sm.position.set(x, y, z); sm.rotation.y = rotY;
-    sky.add(sm);
-  }
+  const rotary=buildGate(coarse);
+  rotary.root.position.set(gate.x,0,gate.z);
+  rotary.root.rotation.y=gate.angle;
+  rotary.root.scale.setScalar(gate.scale);
+  sky.add(rotary.root);
 
   // Elevated Metro Orange Line Stations + Dual Escalator/Stair Portals
   for (const h of NEWTOWN_HEROES) {
@@ -1350,7 +1354,7 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
   const matSteelTruss = new T.MeshStandardMaterial({ color: '#c4cad0', roughness: 0.45, metalness: 0.55 });
   for (let i = 0; i < GANTRY_SPOTS.length && i < 18; i++) {
     const gs = GANTRY_SPOTS[i];
-    if (inShukhoRough(gs.x, gs.z)) continue;
+    if (inShukhoRough(gs.x, gs.z)||clearRotary(gs.x,gs.z,138)) continue;
     const span = gs.hw * 2 + 2.4;
     const beam = new T.Mesh(boxGeo, matSteelTruss);
     beam.position.set(gs.x, 7.6, gs.z); beam.scale.set(0.8, 0.7, span); beam.rotation.y = gs.rot;
@@ -1389,7 +1393,7 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
 
   if (!coarse) {
     const parkedCars = [
-      ['taxi', '#f5b700', -3922, 952, 0.25], ['roxx', '#1e2124', -3936, 945, 0.3], ['thar', '#b83227', -3864, 948, -0.4],
+      ['taxi', '#f5b700', -3922, 952, 0.25], ['roxx', '#1e2124', -3936, 945, 0.3], 
       ['bus', '#2476b5', -6052, 1260, 0.14], ['taxi', '#f5b700', -6082, 1256, 0.14], ['auto', '#236650', -6105, 1258, 0.2],
       ['bus', '#2476b5', -5445, 2036, 0.12], ['taxi', '#f5b700', -5202, 1185, 0.1], ['suv', '#f2f3f5', -4910, 1126, 0.1],
       ['roxx', '#2b455e', -4965, 1122, -0.2], ['thar', '#1f2326', -4680, -1502, 0.2], ['suv', '#dcd8cf', -4735, -1498, 0.2],
@@ -1510,7 +1514,7 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
           if (Math.floor(mx / CHUNK) !== cx || Math.floor(mz / CHUNK) !== cz) continue;
           if (inAmityTile(mx, mz) || inShukhoRough(mx, mz)) continue;
           const len = Math.hypot(bx - ax, bz - az);
-          if (len < 10) continue;
+          if (len < 10 || clearRotary(mx,mz,102)) continue;
           const dx = (bx - ax) / len, dz = (bz - az) / len, nx = -dz, nz = dx;
           const ry = -Math.atan2(dz, dx);
           if (r.tier === 0 && len > 16) medianItems.push({ x: mx, z: mz, l: len - 5, w: 2.2, ry });
@@ -1586,12 +1590,12 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
             for (let i = 0; i < hr.length; i += 2) arr.push(new T.Vector2(hr[i] * 0.5, -hr[i + 1] * 0.5));
             return arr;
           }) : null;
-          extrudeOsmFootprint(polyPlast, polyTrim, polyGlass, pts2, holeLoops, b.x, b.z, 0, totalH, wallCol, trimCol, { balconies: b.bkind === 0 && !b.postcard, floors: b.floors, skylight: isSkylight });
+          extrudeOsmFootprint(polyPlast, polyTrim, polyGlass, pts2, holeLoops, b.x, b.z, 0, totalH, wallCol, trimCol, { balconies: b.bkind === 0 && !b.postcard, floors: b.floors, skylight: isSkylight, glazing:isGlassIT || isMall, housing:b.bkind===0, compact:b.bkind===4 });
           if (!isSkylight && !b.source && footprintHit(b, b.x, b.z, 0)) {
             trimParts.push({ x: b.x, y: totalH + 1.35, z: b.z, w: Math.min(3.4, b.w * 0.25), h: 2.3, d: Math.min(3.4, b.d * 0.25), ry: ang, col: '#e8e6df' });
             if (b.floors >= 2) {
               const tkP = toW(b.w * 0.22, -b.d * 0.18);
-              tankParts.push({ x: tkP.x, y: totalH + 0.95, z: tkP.z, w: 1.5, h: 1.6, d: 1.5, ry: ang, col: (bi % 3 === 0) ? '#214d72' : '#1e2024' });
+              if(footprintHit(b,tkP.x,tkP.z,0))tankParts.push({ x: tkP.x, y: totalH + 0.95, z: tkP.z, w: 1.5, h: 1.6, d: 1.5, ry: ang, col: (bi % 3 === 0) ? '#214d72' : '#1e2024' });
             }
           }
           if (b.sign && !coarse) {
@@ -1791,7 +1795,7 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
       const fm = new T.InstancedMesh(repoTrees.canopyGeo, repoTrees.canopyMat, cap);
       const tm = new T.InstancedMesh(repoTrees.trunkGeo, repoTrees.trunkMat, cap);
       const stride = Math.max(1, Math.floor(chunkTrees.length / cap));
-      const GREENS = ['#385124', '#425b28', '#2e4422', '#4c5f2b', '#3a4e1f', '#2a3c20'];
+      const GREENS = ['#a9bc91','#d5dbb1','#8aa588','#dabb7f','#a0af84','#98b081'];
       let idx = 0;
       for (let i = 0; i < chunkTrees.length && idx < cap; i += stride) {
         const tr = chunkTrees[i], kA = tr.tone * 8, sc = tr.s * 0.85;
@@ -1825,10 +1829,13 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
   function update(p, overhead = false, time = 0) {
     const dt = lastT ? Math.min(0.08, Math.max(0.001, time - lastT)) : 0.016;
     lastT = time;
+    rotary.root.visible=overhead||clearRotary(p.x,p.z,coarse?620:1020);
+    if(rotary.root.visible)rotary.light(scene.userData.lightLevel||0);
     amityPilot.update(p, overhead);
     sigFacGrp.userData.updateSignals?.(time);
     vehSys.update(p, dt, time);
     const show = !overhead && (decorSwitch?.checked ?? true);
+    rotary.illustrations(decorSwitch?.checked ?? true);
     streets.update(p, vintage, show);
     sides.refresh(p, show);
     streetWalk.refresh(p,show);
