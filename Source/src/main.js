@@ -14,6 +14,7 @@ import {atmosphere} from './air.js';
 import {atlas} from './atlas.js';import {social} from './social.js';
 import * as THREE from 'three';
 import './style.css';
+import {gateView} from './rotary.js';
 import {SoftwareRenderer} from './software.js';
 import {createWorld,canMove,hitTreeAt} from './world.js';
 import {makeAvatar,skinTones} from './avatar.js';
@@ -37,7 +38,7 @@ import {specOf,isEnclosed,PERSON_MASS,PERSON_RADIUS} from './vehicles.js';
 import {testCircleCircle,testCircleOBB,testOBBOBB,resolveImpulse,estimateWallNormal,resolveStaticWall,createImpactFX} from './physics.js';
 import {skyline} from './horizon.js';
 import {atBuilding,stepHeightAt} from './garden.js';
-import {inAmityTile,amityGroundAt,AMITY_TILE_BOUNDS} from './amityPilot.js';
+import {courtView,inAmityTile,amityGroundAt,AMITY_TILE_BOUNDS} from './amityPilot.js';
 import {skyAt} from './sky.js';
 import {passport} from './passport.js';
 import {bounds,spawn,buildings,landmarks,demoResidents,outfitColors} from './layout.js';
@@ -47,7 +48,7 @@ let renderer,software=false;
 try {renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});}catch(e){software=true;const swap=canvas.cloneNode();canvas.replaceWith(swap);canvas=swap;renderer=new SoftwareRenderer(canvas);}
 const coarse=matchMedia('(pointer:coarse)').matches||innerWidth<650;
 renderer.setPixelRatio(Math.min(devicePixelRatio,coarse?1.4:1.8));renderer.setSize(innerWidth,innerHeight);
-renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
 renderer.shadowMap.enabled=!coarse;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
 const scene=new THREE.Scene();scene.background=new THREE.Color('#86bae8');scene.fog=new THREE.FogExp2('#d8e7f4',0.00105);
 if(!software){
@@ -66,6 +67,11 @@ const playerBounce=new THREE.PointLight('#dceaff',0,9.5,1.5);scene.add(playerBou
 const sun=new THREE.DirectionalLight('#fff2d4',3.1);sun.position.set(-48,75,23);sun.target.position.set(710,0,552);scene.add(sun.target);sun.position.set(662,75,575);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-62,right:62,top:62,bottom:-62,near:1,far:180});sun.shadow.bias=-.00024;sun.shadow.normalBias=.022;sun.shadow.radius=2.3;scene.add(sun);
 const camera=new THREE.PerspectiveCamera(coarse?66:58,innerWidth/innerHeight,.15,coarse?520:920);
 scene.userData.software=software;
+scene.addEventListener('amityload',()=>{
+ renderer.shadowMap.needsUpdate=true;
+ canvas.dataset.amity='ready';
+});
+scene.addEventListener('amityerror',()=>{canvas.dataset.amity='massing'});
 const world=createWorld(scene,software,coarse);
 const paintSigns=signage(scene,software,world.signs);
 const horizon=skyline(scene,software);
@@ -542,7 +548,8 @@ profileForm(profile,player,()=>{
  wardrobe?.close(scene);scene.remove(stageRingGroup);
  player.root.rotation.y=0;gameCamera();setTime($('time').value);air.change($('weather').value,$('ambience').value);
  const first=$('start').value==='home'?(book.start()||spawn):$('start').value==='walk'?{x:864.65,z:342,yaw:Math.PI/2}:landmarks[Number($('start').value)];
- if(first.id!==0)go(first);
+ if(first.id!==0)go(first.heroKind==='gate'&&first.name==='Biswa Bangla Gate'?{...first,...gateView}:
+  first.name==='Amity University Kolkata'?{...first,...courtView}:first);
  player.root.rotation.y=yaw+Math.PI;
  fauna.call(profile.pet,player.root.position);
  $('petPick').value=String(profile.pet||1);
@@ -578,7 +585,7 @@ function setTime(mode){
  const sky=skyAt(),t=liveClock?sky.phase:mode;
  previewStamp='';
  if(t===phase&&liveClock){$('clock').textContent=sky.time;return}
- phase=t;world.lighting.setTime(t);if(!software&&scene.environment)scene.environmentIntensity=t==='night'?.28:t==='evening'?.44:.62;const presets={day:['#86bae8','#eef6fd','#fff5df',2.10,3.65,'14:00',.00105],evening:['#ec9f66','#ffdfb8','#ffa954',1.68,4.05,'17:30',.0032],night:['#1d315a','#96b4e6','#dce8ff',1.65,2.15,'21:30',.0024]};const p=presets[t]||presets.day;playerBounce.intensity=t==='night'?4.2:t==='evening'?2.2:.4;playerBounce.color.set(t==='evening'?'#ffe4c4':'#dceaff');scene.background.set(p[0]);scene.fog.color.set(t==='evening'?'#f0b37e':t==='day'?'#d8e7f4':p[0]);if(scene.fog.density!==undefined)scene.fog.density=p[6];horizon.phase(t);hemi.color.set(p[1]);hemi.groundColor.set(t==='night'?'#4e5f58':t==='evening'?'#a87e5c':'#9aa38c');sun.color.set(p[2]);hemi.intensity=p[3];sun.intensity=p[4];aimSun(player.root.position);const clk=liveClock?sky.time:p[5];$('clock').textContent=clk;if($('rbxClock'))$('rbxClock').textContent=clk;if($('rbxTimeCycle'))$('rbxTimeCycle').textContent=t==='day'?'Day':t==='evening'?'Sunset':'Night';renderer.shadowMap.needsUpdate=true;}
+ phase=t;world.lighting.setTime(t);if(!software&&scene.environment)scene.environmentIntensity=t==='night'?.28:t==='evening'?.44:.62;const presets={day:['#88aaca','#dfebf9','#fff1d9',1.62,3.30,'14:00',.00178],evening:['#ec9f66','#ffdfb8','#ffa954',1.68,4.05,'17:30',.0032],night:['#1d315a','#96b4e6','#dce8ff',1.65,2.15,'21:30',.0024]};const p=presets[t]||presets.day;playerBounce.intensity=t==='night'?4.2:t==='evening'?2.2:.4;playerBounce.color.set(t==='evening'?'#ffe4c4':'#dceaff');scene.background.set(p[0]);scene.fog.color.set(t==='evening'?'#f0b37e':t==='day'?'#d8e7f4':p[0]);if(scene.fog.density!==undefined)scene.fog.density=p[6];horizon.phase(t);hemi.color.set(p[1]);hemi.groundColor.set(t==='night'?'#4e5f58':t==='evening'?'#a87e5c':'#9aa38c');sun.color.set(p[2]);hemi.intensity=p[3];sun.intensity=p[4];aimSun(player.root.position);const clk=liveClock?sky.time:p[5];$('clock').textContent=clk;if($('rbxClock'))$('rbxClock').textContent=clk;if($('rbxTimeCycle'))$('rbxTimeCycle').textContent=t==='day'?'Day':t==='evening'?'Sunset':'Night';renderer.shadowMap.needsUpdate=true;}
 setInterval(()=>{if(joined&&liveClock&&!document.hidden)setTime('auto')},15000);
 $('chatToggle').onclick=()=>{$('chat').classList.toggle('hidden');keyboard.clear();if(!$('chat').classList.contains('hidden'))$('messages').scrollTop=$('messages').scrollHeight};
 $('chatClose').onclick=()=>{$('chat').classList.add('hidden');$('chatInput').blur()};
@@ -653,7 +660,7 @@ $('bird').onclick=()=>{if(overhead)landAerial();else enterMap3D();};
 $('runBtn').onclick=()=>{fast=!fast;$('runBtn').setAttribute('aria-pressed',String(fast));$('runBtn').textContent=fast?'Sprinting':'Sprint'};
 function go(l){velX=velZ=turnRate=0;dismount();if(!canMove(l.x,l.z,world.obstacles))return toast('Choose an open location');let x=l.x,z=l.z;
  for(const r of remotes.values())if(Math.hypot(x-r.target.x,z-r.target.z)<1.5&&canMove(x+1.9,z,world.obstacles))x+=1.9;
- player.root.position.set(x,0,z);if(l.showcase){pitch=-.241;camDistance=6.85}if(l.building){pitch=-.1;camDistance=5.4;overhead=false;$('bird').setAttribute('aria-pressed','false');$('bird').textContent='Overhead'}yaw=l.yaw??(l.id===0||l.id===1?Math.PI:0);camera.position.set(x+Math.sin(yaw)*10,5,z+Math.cos(yaw)*10);camPos.copy(camera.position);player.root.rotation.y=yaw+Math.PI;sitting=false;jumpY=jumpVelocity=0;keyboard.clear();world.leaves(player.root.position);cull(player.root.position);if(!software&&renderer.shadowMap.enabled){lastShadow={x,z};aimSun(player.root.position);renderer.shadowMap.needsUpdate=true}}
+ player.root.position.set(x,0,z);if(l.showcase){pitch=l.heroKind==='gate'?-.276:l.viewPitch??-.241;camDistance=6.85}if(l.building){pitch=-.1;camDistance=5.4;overhead=false;$('bird').setAttribute('aria-pressed','false');$('bird').textContent='Overhead'}yaw=l.yaw??(l.id===0||l.id===1?Math.PI:0);camera.position.set(x+Math.sin(yaw)*10,5,z+Math.cos(yaw)*10);camPos.copy(camera.position);player.root.rotation.y=yaw+Math.PI;sitting=false;jumpY=jumpVelocity=0;keyboard.clear();world.leaves(player.root.position);cull(player.root.position);if(!software&&renderer.shadowMap.enabled){lastShadow={x,z};aimSun(player.root.position);renderer.shadowMap.needsUpdate=true}}
 const chevronShape=new THREE.Shape();
 chevronShape.moveTo(0,.55);chevronShape.lineTo(.42,-.18);chevronShape.lineTo(.22,-.18);
 chevronShape.lineTo(0,.2);chevronShape.lineTo(-.22,-.18);chevronShape.lineTo(-.42,-.18);chevronShape.closePath();

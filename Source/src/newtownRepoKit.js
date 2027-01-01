@@ -8,6 +8,7 @@
 import * as T from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import {spray} from './canopy.js';
 import ktVehicles from './kolkataVehiclesData.json' with { type: 'json' };
 
 export const NOISE_GLSL = `
@@ -26,7 +27,7 @@ float fbm(vec2 p){
 `;
 
 function lin(hex) {
-  const c = new T.Color(hex).convertSRGBToLinear();
+  const c = new T.Color(hex);
   return [c.r, c.g, c.b];
 }
 
@@ -41,7 +42,7 @@ export function buildRibbonRoadsGeometry(roads, chunkCx, chunkCz, chunkSize, ski
   const pos = [];
   const col = [];
   const roadAttr = []; // u (0..1), distMeters, cls (0..2 road, 4 sidewalk), widthMeters
-  const ASPHALT = [lin('#2b2c2e'), lin('#343538'), lin('#42403c'), lin('#4a4640')];
+  const ASPHALT = [lin('#494a4c'), lin('#515153'), lin('#56534e'), lin('#59544f')];
   const SIDEWALK = lin('#b4aea2');
 
   const addQuad = (p0, p1, p2, p3, y, u0, u1, d0, d1, c, cls, w) => {
@@ -147,6 +148,15 @@ export function buildRibbonRoadsGeometry(roads, chunkCx, chunkCz, chunkSize, ski
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+  // Ribbon triangles used to face down. DoubleSide inverts the supplied
+  // normals on back faces, making tarmac and paving look like black ink.
+  const idx=[];
+  for(let j=0;j<pos.length;j+=9){
+    const cross=(pos[j+5]-pos[j+2])*(pos[j+6]-pos[j])-(pos[j+3]-pos[j])*(pos[j+8]-pos[j+2]);
+    const i=j/3;
+    if(cross<0)idx.push(i,i+2,i+1);else idx.push(i,i+1,i+2);
+  }
+  g.setIndex(idx);
   g.setAttribute('aRoad', new T.Float32BufferAttribute(roadAttr, 4));
   const nor = new Float32Array(pos.length);
   for (let i = 1; i < nor.length; i += 3) nor[i] = 1;
@@ -173,7 +183,9 @@ export function makeRepoRibbonMaterial(scene) {
           float near = 1.0 - smoothstep(140.0, 780.0, vd);
           float across = abs(vRoad.x - 0.5);
           if (vRoad.z < 2.5) {
-            c *= mix(0.92, 1.08, fbm(vWPos.xz * 0.15));
+            c *= mix(0.79, 1.12, fbm(vWPos.xz * 0.15));
+            float grit = hash21(floor(vWPos.xz*64.0));
+            c *= 1.0+(grit-.5)*.32*(1.-smoothstep(4.,30.,vd));
             float wheelL = smoothstep(0.08, 0.22, across) * (1.0 - smoothstep(0.28, 0.42, across));
             c *= 1.0 - 0.09 * wheelL * near;
             vec3 paint = vec3(0.93, 0.91, 0.86);
@@ -204,76 +216,45 @@ export function makeRepoRibbonMaterial(scene) {
 // =========================================================================
 // 2. SCULPTED MULTI-CLUSTER TREE CANOPIES + MOTTLED FOLIAGE (Trees.tsx)
 // =========================================================================
-export function makeRepoTreeResources() {
-  const h3 = (x, y, z) => {
-    const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453;
-    return s - Math.floor(s);
-  };
-  const blobs = [];
-  const defs = [
-    [0, 6.8, 0, 3.0, 1],
-    [1.8, 5.8, 0.6, 2.2, 1],
-    [-1.6, 6.0, -1.1, 2.3, 1],
-    [0.2, 5.4, 1.8, 2.0, 0],
-    [-0.4, 5.5, -2.0, 1.9, 0],
-  ];
-  for (const [x, y, z, rad, detail] of defs) {
-    const g = new T.IcosahedronGeometry(rad, detail);
-    const p = g.getAttribute('position');
-    const n = g.getAttribute('normal');
-    const col = new Float32Array(p.count * 3);
-    for (let i = 0; i < p.count; i++) {
-      const ox = Math.round(p.getX(i) * 100), oy = Math.round(p.getY(i) * 100), oz = Math.round(p.getZ(i) * 100);
-      const k = 1 + (h3(ox + x, oy + y, oz + z) - 0.5) * 0.36;
-      const vx = p.getX(i) * k, vy = p.getY(i) * k * 0.8, vz = p.getZ(i) * k;
-      p.setXYZ(i, vx + x, vy + y, vz + z);
-      const nn = new T.Vector3(vx + x * 0.6, vy + (y - 5.5) + rad * 0.3, vz + z * 0.6).normalize();
-      n.setXYZ(i, nn.x, nn.y, nn.z);
-      const t = T.MathUtils.clamp((vy + y - 3.6) / 6.0, 0, 1);
-      const s = 0.38 + 0.76 * t + (h3(oz, ox, oy) - 0.5) * 0.12;
-      col[i * 3] = s; col[i * 3 + 1] = s; col[i * 3 + 2] = s * 0.9;
-    }
-    g.setAttribute('color', new T.BufferAttribute(col, 3));
-    g.deleteAttribute('uv');
-    blobs.push(g);
+// Branch silhouettes on crossed cards instead of opaque faceted crowns.
+// Close foliage is still drawn by the original wind/hedge pool.
+export function makeRepoTreeResources(coarse=false) {
+  const limbs=[],sprays=[],up=new T.Vector3(0,1,0);
+  function branch(x,y,z,r){
+    const end=new T.Vector3(x,y-2.75,z);
+    const g=new T.CylinderGeometry(r*.38,r,end.length(),5,1,true);
+    g.applyQuaternion(new T.Quaternion().setFromUnitVectors(up,end.normalize()));
+    g.translate(x/2,(y+2.75)/2,z/2);limbs.push(g);
   }
-  const canopyGeo = mergeGeometries(blobs, false);
-  blobs.forEach(b => b.dispose());
-
-  const trunkGeo = new T.CylinderGeometry(0.16, 0.30, 4.9, 6, 1, true);
-  trunkGeo.translate(0, 2.45, 0);
-
-  const canopyMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.90 });
-  canopyMat.customProgramCacheKey = () => 'newtownRepoCanopyV1';
-  canopyMat.onBeforeCompile = s => {
-    s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;')
-      .replace(
-        '#include <begin_vertex>',
-        '#include <begin_vertex>\n#ifdef USE_INSTANCING\nvWPos = (modelMatrix * instanceMatrix * vec4(position, 1.0)).xyz;\n#else\nvWPos = (modelMatrix * vec4(position, 1.0)).xyz;\n#endif'
-      );
-    s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vWPos;\n${NOISE_GLSL}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>
-        {
-          float vd = length(vViewPosition);
-          float near = 1.0 - smoothstep(25.0, 140.0, vd);
-          vec2 a = vWPos.xz + vWPos.y * vec2(0.71, -0.53);
-          vec2 b = vWPos.zy * vec2(1.0, 1.3) + vWPos.x * 0.37;
-          float clump = 0.5 * (vnoise(a * 0.9) + vnoise(b * 0.9));
-          float leaf = 0.5 * (vnoise(a * 4.3) + vnoise(b * 4.3));
-          float t = mix(clump, 0.55 * clump + 0.45 * leaf, near);
-          diffuseColor.rgb *= mix(0.64, 1.30, smoothstep(0.25, 0.75, t));
-          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.22, 1.12, 0.65), smoothstep(0.62, 0.8, t) * 0.45);
-        }`);
+  const stem=new T.CylinderGeometry(.175,.294,3.03,7,1,true);
+  stem.translate(0,1.51,0);limbs.push(stem);
+  const n=coarse?5:8;
+  for(let i=0;i<n;i++){
+    const a=i*2.39996,rad=2.22*(1-i/n),x=rad*Math.cos(a),z=rad*Math.sin(a);
+    const y=4.88+2.45*i/n+.35*Math.sin(i*4.23);
+    branch(x,y,z,.115);
+    for(let j=0;j<2;j++){
+      const card=new T.PlaneGeometry(4.56+.56*Math.sin(i*3.56),4.83);
+      card.rotateX(.28*Math.cos(i*6.33+j*2)+.35);card.rotateY(a+j*1.57);
+      card.translate(x,y+.42,z);sprays.push(card);
+    }
+  }
+  const canopyGeo=mergeGeometries(sprays),trunkGeo=mergeGeometries(limbs);
+  for(const g of [...limbs,...sprays])g.dispose();
+  const canopyMat=new T.MeshLambertMaterial({map:spray(false),side:T.DoubleSide,alphaTest:.28});
+  canopyMat.onBeforeCompile=s=>{
+    s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',`
+      #include <normal_fragment_begin>
+      normal=normalize(normal*.40+mat3(viewMatrix)*vec3(0.,.78,0.));
+    `).replace('#include <color_fragment>',`
+      #include <color_fragment>
+      diffuseColor.rgb*=.58+.67*vMapUv.y;
+    `);
   };
-  const trunkMat = new T.MeshStandardMaterial({ color: '#47392e', roughness: 0.96 });
-  return { canopyGeo, canopyMat, trunkGeo, trunkMat };
+  const trunkMat=new T.MeshStandardMaterial({color:'#534433',roughness:.95});
+  return {canopyGeo,canopyMat,trunkGeo,trunkMat};
 }
 
-// =========================================================================
-// 3. ARCHITECTURAL WEATHERING & SHUTTER SHADER (Buildings.tsx)
-// =========================================================================
 export function makeRepoBuildingMaterial(scene) {
   const m = new T.MeshStandardMaterial({
     color: '#ffffff',
@@ -311,11 +292,11 @@ export function makeRepoBuildingMaterial(scene) {
             vec2 c = vCell; vec2 id = floor(c); vec2 f = fract(c);
             float nF = vInfo.z;
             vec2 fw = fwidth(c);
-            float fade = (1.0 - smoothstep(260.0, 760.0, vd)) * (1.0 - smoothstep(0.32, 0.78, max(fw.x, fw.y)));
+            float fade = (1.0 - smoothstep(340.0, 810.0, vd)) * (1.0 - smoothstep(0.32, 0.78, max(fw.x, fw.y)));
             if (c.y < nF) {
               float rr = hash21(id + floor(vInfo.x * 31.0));
               float rb = hash21(vec2(floor(vInfo.x * 13.0), 3.0));
-              bool ground = id.y < 0.5;
+              bool ground = kind > 2.5;
               vec2 lo = vec2(0.27, 0.20), hi = vec2(0.73, 0.80);
               if (ground) { lo = vec2(0.12, 0.0); hi = vec2(0.88, 0.74); }
               vec2 e = smoothstep(lo - fw, lo + fw, f) * (1.0 - smoothstep(hi - fw, hi + fw, f));
@@ -325,11 +306,23 @@ export function makeRepoBuildingMaterial(scene) {
               float frame = e2.x * e2.y * (1.0 - msk);
               vec3 trim = mix(base * 1.22, vec3(0.88, 0.84, 0.76), 0.40);
               base = mix(base, trim, frame * fade * (ground ? 0.0 : 0.75));
-              bool shut = rr < 0.46;
-              bool lit = rr > (0.93 - dusk * 0.42);
+              bool shut = rr < 0.16;
+              bool lit = rr > (1.0 - dusk * 0.52);
               vec3 shutCol = mix(vec3(0.08, 0.20, 0.14), vec3(0.26, 0.16, 0.10), step(0.75, rb));
               float slats = 0.74 + 0.26 * step(0.5, fract(f.y * 12.0));
-              vec3 fill = shut ? shutCol * slats : vec3(0.04, 0.055, 0.075);
+              // Recess shading, twin casements, curtains and sunshade shadows.
+              float sky=smoothstep(-.45,.38,normalize(vWPos-cameraPosition).y+rr*.22);
+              vec3 fill=mix(vec3(.015,.023,.026),vec3(.084,.139,.157),sky*(.56+rr*.44));
+              float mullion=1.-smoothstep(.012,.018+fw.x,abs(f.x-.5));
+              float inset=.42+.58*smoothstep(.00,.055+fw.x,min(f.x-lo.x,hi.y-f.y));
+              if(shut)fill=shutCol*slats;
+              else {
+                if(rr>.48)fill=mix(fill,vec3(.25,.216,.168),.45*smoothstep(.068,.174,abs(f.x-.5)));
+                fill=mix(fill,vec3(.31,.29,.255),.73*mullion);
+              }
+              fill*=inset;
+              float overhang=smoothstep(.07,.14+fw.y,hi.y+.135-f.y);
+              base*=1.-fade*.25*(1.-overhang)*(1.-smoothstep(.28-fw.x,.32,abs(f.x-.5)));
               if (ground) {
                 float gr = hash21(id + 7.0 + floor(vInfo.x * 5.0));
                 fill = gr < 0.5 ? vec3(0.05, 0.045, 0.04) : mix(vec3(0.24, 0.26, 0.28), vec3(0.32, 0.18, 0.12), step(0.75, gr));
@@ -345,7 +338,7 @@ export function makeRepoBuildingMaterial(scene) {
           diffuseColor.rgb = base;
         }`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.12, winGlass);')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1.0, 0.72, 0.36) * winLit * (0.25 + 1.15 * dusk);');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1.0, 0.72, 0.36) * winLit * (1.15 * dusk);');
   };
   return m;
 }
@@ -494,16 +487,6 @@ export function createSignalsAndFacilities(scene, parentRoot, signals = [], faci
         stop.add(sm);
       }
       grp.add(stop);
-    } else if ((kind === 'school' || kind === 'college') && !coarse && makeSignMat) {
-      const sMesh = new T.Mesh(new T.PlaneGeometry(14, 3.0), makeSignMat(name.toUpperCase(), kind === 'college' ? 'UNIVERSITY / COLLEGE CAMPUS · NEW TOWN' : 'SCHOOL CAMPUS · NEW TOWN', '#1d3247', '#ffffff', '#72e3a8'));
-      sMesh.position.set(fx, 11.5, fz);
-      grp.add(sMesh);
-    } else if ((kind === 'hospital' || kind === 'market' || kind === 'police') && !coarse && makeSignMat) {
-      const acc = kind === 'hospital' ? '#ff6b6b' : kind === 'police' ? '#63c5ff' : '#f5a623';
-      const sub = kind === 'hospital' ? 'HOSPITAL & MEDICAL CENTRE · NEW TOWN' : kind === 'police' ? 'BIDHANNAGAR / NEW TOWN POLICE STATION' : 'NKDA MARKETPLACE · NEW TOWN';
-      const sMesh = new T.Mesh(new T.PlaneGeometry(12, 2.6), makeSignMat(name.toUpperCase(), sub, '#1a222b', '#ffffff', acc));
-      sMesh.position.set(fx, 9.5, fz);
-      grp.add(sMesh);
     }
   }
 

@@ -4,6 +4,7 @@
 // batched InstancedMesh canopy trees with full/lite LOD swapping & Copernicus GLO-30 fan step heights.
 import * as T from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import {spray} from './canopy.js';
 import amityData from './amityPilotData.json' with { type: 'json' };
 
 const { origin, scale, ry, tilePoly, buildings: amityBuildings, DSM25 } = amityData;
@@ -35,6 +36,13 @@ export function inAmityTile(x, z) {
   }
   return inside;
 }
+
+// Look toward the hall and the two screens across the pedestrian court.
+const u=107,v=60;
+export const courtView={
+ x:origin[0]+scale*(u*COS_RY-v*SIN_RY),z:origin[1]-scale*(u*SIN_RY+v*COS_RY),
+ yaw:ry-1.08,showcase:true,viewPitch:-.168
+};
 
 export function amityGameToTile(x, z) {
   const dx = x - origin[0], dz = z - origin[1];
@@ -120,6 +128,20 @@ export function createAmityPilot(scene, parentRoot, software = false, coarse = f
   root.rotation.y = ry;
   root.scale.setScalar(scale);
   parentRoot.add(root);
+  // Decode can take seconds on cold mobile starts. Keep these massing proxies
+  // in place until GLTFLoader has the actual surfaces and textures ready.
+  const fallback=new T.Group();
+  fallback.name='Amity / loading shells';
+  const heights=[11.2,23.8,42.3],ids=[636817189,636817190,999307541];
+  for(const [i,polygon] of amityBuildings.entries()){
+    const shape=new T.Shape(polygon.map(([x,y])=>new T.Vector2(x,y)));
+    const g=new T.ExtrudeGeometry(shape,{depth:heights[i],bevelEnabled:false});g.rotateX(-Math.PI/2);
+    const shell=new T.Mesh(g,new T.MeshStandardMaterial({color:['#8babb4','#edddbc','#9eb5c3'][i]}));
+    shell.userData={source:'OSM:w'+ids[i],source_date:'2026-12-26',confidence:'real-mapped',
+      heightConfidence:'photo-estimated',finish:'filler'};
+    fallback.add(shell);
+  }
+  root.add(fallback);
 
   const traceMats = {
     'real-mapped':     new T.MeshLambertMaterial({ color: 0x38c1a7, side: T.DoubleSide }),
@@ -138,6 +160,8 @@ export function createAmityPilot(scene, parentRoot, software = false, coarse = f
   const parts = [];
   const nodes = [];
   const forest = [];
+  const planting = [];
+  const replaced = new Set();
 
   function applyState(overhead = false) {
     if (!loaded) return;
@@ -161,7 +185,8 @@ export function createAmityPilot(scene, parentRoot, software = false, coarse = f
       inst.material = auditOn ? traceMats.filler : origMat;
       inst.visible = fillerOn;
     }
-    for (const n of nodes) n.visible = n.userData.confidence !== 'filler' || fillerOn;
+    for (const n of nodes) n.visible = !replaced.has(n)&&(n.userData.confidence !== 'filler' || fillerOn);
+    for(const o of planting)o.visible=fillerOn;
     for (const [mesh, conf, origMat] of parts) {
       mesh.material = auditOn ? (traceMats[conf] || traceMats.filler) : origMat;
       if (origMat && /Solar glass [125]/.test(origMat.name || '')) {
@@ -177,7 +202,7 @@ export function createAmityPilot(scene, parentRoot, software = false, coarse = f
       const ab = await decodeGzipBase64(amityData.glbGzB64);
       const gltf = await new GLTFLoader().parseAsync(ab, '');
       const model = gltf.scene;
-      root.add(model);
+
 
       const index = (obj, conf) => {
         if (obj.userData?.confidence) { conf = obj.userData.confidence; nodes.push(obj); }
@@ -191,15 +216,21 @@ export function createAmityPilot(scene, parentRoot, software = false, coarse = f
       };
       index(model, 'filler');
 
+      // Retain each authored root transform. Replace low-poly clumps, not palms or paths.
+      const trees=nodes.filter(n=>/^Canopy[_ ]?[012]/.test(n.name));
+      const border=nodes.find(n=>n.name.startsWith('Border'));
+      for(const tree of trees)replaced.add(tree);
+      if(border)replaced.add(border);
       const groups = new Map();
       for (const [o, , m] of parts) {
         let a = o;
         while (a && !a.userData?.confidence) a = a.parent;
-        if (!a?.name?.startsWith('Canopy')) continue;
+        if (!a?.name?.startsWith('Canopy')||replaced.has(a)) continue;
         o.visible = false;
         if (!groups.has(o.geometry)) groups.set(o.geometry, []);
         groups.get(o.geometry).push([o, m]);
       }
+      root.add(model);
       root.updateMatrixWorld(true);
       for (const [geo, items] of groups) {
         const isLeaf = items[0][1]?.name?.startsWith('Foliage');
@@ -228,10 +259,72 @@ export function createAmityPilot(scene, parentRoot, software = false, coarse = f
         forest.push([inst, geo, liteGeo, items[0][1]]);
       }
 
+      // Wind-cut foliage at the same 2018 study planting positions. Keep it
+      // pooled so the additional leaves cost two draws rather than one per tree.
+      const props = {confidence:'filler',source:'Pilot planting interpretation',source_date:'2026-12-27'};
+      const foliage=new T.MeshLambertMaterial({map:spray(false),alphaTest:.3,side:T.DoubleSide});
+      foliage.onBeforeCompile=s=>{
+         s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',`
+          #include <normal_fragment_begin>
+          normal=normalize(normal*.4+mat3(viewMatrix)*vec3(0.,.76,0.));
+         `);
+      };
+      const leafGeo=new T.PlaneGeometry(1,1);
+      const leafRows=[],limbs=[];
+      const dummy=new T.Object3D(),up=new T.Vector3(0,1,0);
+      function cluster(matrix,x,y,z,width,height,a){
+         dummy.position.set(x,y,z);dummy.rotation.set(.24+.43*Math.sin(6.6*a),a,.18*Math.sin(8*a),'YXZ');
+         dummy.scale.set(width,height,1);dummy.updateMatrix();
+         leafRows.push(matrix.clone().multiply(dummy.matrix));
+      }
+      function branch(matrix,x,y,z,w,base){
+        const dir=new T.Vector3(x,y-base,z);
+        dummy.position.set(x/2,(y+base)/2,z/2);dummy.scale.set(w,dir.length(),w);
+        dummy.quaternion.setFromUnitVectors(up,dir.normalize());dummy.updateMatrix();
+        limbs.push(matrix.clone().multiply(dummy.matrix));
+      }
+      for(const n of trees){
+        const t=n.matrix;
+        branch(t,0,3.5,0,.19,0);
+        const count=coarse?7:12;
+        for(let j=0;j<count;j++){
+          const a=2.4*j,d=2.21*(1-j/count),h=4.44+2.75*j/count;
+          const x=d*Math.sin(a),z=d*Math.cos(a);
+          branch(t,x,h,z,.086,2.25+j/count);
+          for(const offset of [0,1.57])cluster(t,x,h+.62,z,4.3,4.36,a+offset);
+        }
+      }
+      if(border){
+        const t=new T.Matrix4(),hedge=(x,z)=>{
+          for(let k=0;k<4;k++)cluster(t,x,.72,z,1.79,1.46,k*1.53+x);
+        };
+        const outline=[[110,65],[127,74],[132,81],[131,88],[116,110],[114,109]];
+        for(let i=0;i<outline.length;i++){
+          const [x,z]=outline[i],[u,v]=outline[(i+1)%outline.length];
+          const total=Math.ceil(Math.hypot(x-u,z-v)/.75);
+          for(let j=0;j<total;j++)hedge(x+(u-x)*j/total,-z-(v-z)*j/total);
+        }
+        for(let j=0;j<110;j++){
+         const a=(68+j*1.92)*Math.PI/180;
+         hedge(137+25.18*Math.cos(a),-31-25.18*Math.sin(a));
+        }
+      }
+      for(const [geometry,material,rows] of [[leafGeo,foliage,leafRows],
+         [new T.CylinderGeometry(.43,1,1,7),new T.MeshStandardMaterial({color:'#594438'}),limbs]]){
+        if(!rows.length)continue;
+        const o=new T.InstancedMesh(geometry,material,rows.length);o.userData=props;
+        rows.forEach((m,i)=>o.setMatrixAt(i,m));o.castShadow=!coarse;o.receiveShadow=true;
+        root.add(o);planting.push(o);
+      }
+      root.remove(fallback);
+      for(const m of fallback.children){m.geometry.dispose();m.material.dispose()}
       loaded = true;
+      scene.dispatchEvent({type:'amityload'});
       amityData.glbGzB64 = ''; // release base64 string from memory once parsed
       applyState(false);
     } catch (err) {
+      root.remove(...root.children.filter(o=>o!==fallback));
+      scene.dispatchEvent({type:'amityerror'});
       console.warn('Amity GIS GLB load warning:', err);
     }
   }, 80);

@@ -1,7 +1,7 @@
 import * as T from 'three';
 // The dome is camera-relative. Sky, fog and directional light share a horizon colour.
 const looks={
- day:['#5d9fdf','#dce9f4','#fff8e6',[-.58,.76,.22]],
+ day:['#538ac0','#e6e4d8','#fff6e5',[-.58,.76,.22]],
  evening:['#2e3c78','#ff9d62','#ffd89e',[-.96,.23,.18]],
  night:['#08132b','#2f4972','#dcebff',[-.92,.39,-.19]]
 };

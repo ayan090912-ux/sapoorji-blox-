@@ -14,7 +14,7 @@ export function streetIndex(blocks){
  const grid=new Map(),ids=new Set(),entries=[];
  for(const b of blocks){
   if(b.model||b.evidence||b.study||b.heroCovered||!b.poly||b.floors<2)continue;
-  const e=b.street||b;
+  const e=b.street||b.survey||b;
   if(!e.source||ids.has(e.source))continue;
   const edges=walls(b).filter(w=>w.width>=8).slice(0,5);
   if(!edges.length)continue;

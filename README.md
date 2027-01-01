@@ -14,6 +14,14 @@ Open the [district map](Unreal/README.md#district-map) with **N**. Press **Tab**
 
 Start with a look, enter a display name, and choose **Enter New Town**. Open **Games** in the top bar to play.
 
+## Biswa Bangla Gate and Amity · browser edition
+
+Download **[Play.html](Play.html?raw=1)** from this revision. Choose **Spawn → Biswa Bangla Gate** or **Amity University**, enter a name and select **Enter New Town**. The new gate uses mapped placement and published dimensions. This update also corrects 17,036 existing outlines in the wider game map; heights and façades are not surveyed. It does not modify Unreal.
+
+[![Biswa Bangla Gate in the browser game](Source/realcity/gate.jpg)](Source/realcity/README.md)
+
+[Before and after, coverage map, Blender files, licences and field checklist](Source/realcity/README.md) · [606 incremental GLB tiles](Source/realcity/NewTown-07.zip?raw=1)
+
 ## Street walk · browser edition
 
 Use this branch’s **[Play.html](Play.html?raw=1) → Spawn → Mishti Hub**. Press **E** or tap **Collect**, then open **Games → Street walk** for the 11 viewpoints. New exteriors include Ohio Hospital, Karigari Bhawan, Rosedale Plaza, Mishti Hub, Downtown Mall A–C and Downtown Towers 1–4. They replace generic details on mapped buildings; heights and specific façades are estimates. [View the models](Source/boulevard/Street.html?raw=1) · [Screenshots, Blender files and accuracy notes](Source/boulevard/README.md)
