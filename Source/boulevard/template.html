@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Street walk · New Town</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#accbe2;color:#173135;font:15px system-ui,sans-serif;--panel:#fffffff2;--ink:#163836;--sel:#154941;--hi:#fff;--line:#7b989441}
+body.dark{--panel:#122432f7;--ink:#edf5f2;--sel:#ffce82;--hi:#1e2e33;--line:#c6e8eb39}
+canvas{display:block;position:fixed;inset:0;cursor:grab}canvas:active{cursor:grabbing}
+header,nav,footer{position:fixed;display:flex;align-items:center;z-index:1}
+header{top:max(18px,env(safe-area-inset-top));left:3%;right:3%;justify-content:space-between;pointer-events:none;color:var(--ink);gap:10px}
+header>div{pointer-events:auto}h1{font-size:clamp(20px,3vw,34px);margin:0;letter-spacing:-.035em;line-height:1.1}
+small{display:block;font-weight:740;letter-spacing:.12em;text-transform:uppercase;font-size:10px;margin-bottom:6px}
+nav,.actions{background:var(--panel);color:var(--ink);border-radius:16px;padding:5px;display:flex;box-shadow:0 5px 20px #071b2920;gap:3px}
+button,select{font:inherit;font-weight:650;border:none;cursor:pointer;color:var(--ink);background:transparent;min-width:44px;min-height:44px;padding:0 14px;border-radius:11px;white-space:nowrap}
+button:hover,select{background-color:var(--line)}button:focus-visible,select:focus-visible{outline:2px solid #e67825}
+button[aria-pressed=true]{color:var(--hi);background:var(--sel)}
+select{flex:auto;max-width:62vw;min-width:0}option{color:#163836;background:#fff}
+nav{bottom:max(46px,calc(35px + env(safe-area-inset-bottom)));left:50%;transform:translateX(-50%);max-width:98%}
+nav button{font-size:21px}
+footer{justify-content:center;bottom:max(10px,env(safe-area-inset-bottom));left:0;right:0;pointer-events:none}
+footer span{font-size:11px;background:var(--panel);color:var(--ink);padding:4px 10px;border-radius:6px}
+#notice{margin:0;position:absolute;top:45%;width:100%;text-align:center}
+@media(max-width:680px){button,select{font-size:13px;padding:0 9px}small{font-size:9px}header{align-items:flex-start}.actions{flex-direction:column}footer span{font-size:10px;text-align:center;max-width:96%}nav{width:94%}}
+</style></head>
+<body><p id="notice">Loading the model…</p>
+<header><div><small>New Town · Exterior study</small><h1></h1></div>
+<div class="actions"><button id="night" aria-pressed="false">Night</button><button id="reset">Reset view</button></div></header>
+<nav aria-label="Building"><button id="prev" aria-label="Previous building">←</button><select id="model" aria-label="Select building"></select><button id="next" aria-label="Next building">→</button></nav>
+<footer><span>Drag to orbit · Pinch or scroll to zoom · © OpenStreetMap contributors</span></footer>
+<script>/*bundle*/</script></body></html>

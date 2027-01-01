@@ -1,7 +1,7 @@
 // Optional, local-only architecture walk. The location is the in-game avatar,
 // never a pupil roster, private address or the device GPS.
 import {campuses} from './campusWalk.js';
-const cardKey='nt.walk.v1';
+import {places06} from './boulevard.js';
 const views=[
  ...campuses.map(m=>[m.key,m.name,m.label]),
  ['sxuk',"St. Xavier's University",'St. Xavier’s'],
@@ -9,6 +9,12 @@ const views=[
  ['tint','Techno International New Town','Techno International']
 ];
 export function campusTrail(places,position,toast,storage){
+ return trail(places,position,toast,storage,views,'nt.walk.v1','Campus walk');
+}
+export function streetTrail(places,position,toast,storage){
+ return trail(places,position,toast,storage,places06.map(m=>[m.key,m.name,m.label]),'nt.streetWalk.v1','Street walk');
+}
+function trail(places,position,toast,storage,views,cardKey,title){
  const stops=views.map(([token,name,label])=>{
   const place=places.find(l=>l.showcase&&l.name===name);
   return place?{...place,type:'sketch',token,label}:null;
@@ -26,12 +32,14 @@ export function campusTrail(places,position,toast,storage){
   seen.add(stop.token);
   let saved=false;
   try{if(storage){storage.setItem(cardKey,JSON.stringify([...seen]));saved=true}}catch{}
-  toast((seen.size===stops.length?'Campus walk complete':stop.label+' · '+seen.size+' / '+stops.length)+(saved?'':' · This session only'));
+  toast((seen.size===stops.length?title+' complete':stop.label+' · '+seen.size+' / '+stops.length)+(saved?'':' · This session only'));
   return true;
  }
  function show(guide,locate){
   const list=document.getElementById('walkStops');
   list.replaceChildren();
+  for(const tab of document.querySelectorAll('[data-walk]'))tab.setAttribute('aria-pressed',String(tab.textContent===title));
+  document.getElementById('walkHelp').textContent=title==='Campus walk'?'Choose a route. At the viewpoint, press E or tap Collect.':'Collect a view with E. Walk up to Mishti Hub, Rosedale Plaza or Mall B for snacks.';
   document.getElementById('walkCount').textContent=seen.size+' / '+stops.length;
   for(const stop of stops){
    const item=document.createElement('div');

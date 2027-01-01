@@ -14,6 +14,10 @@ Open the [district map](Unreal/README.md#district-map) with **N**. Press **Tab**
 
 Start with a look, enter a display name, and choose **Enter New Town**. Open **Games** in the top bar to play.
 
+## Street walk · browser edition
+
+Use this branch’s **[Play.html](Play.html?raw=1) → Spawn → Mishti Hub**. Press **E** or tap **Collect**, then open **Games → Street walk** for the 11 viewpoints. New exteriors include Ohio Hospital, Karigari Bhawan, Rosedale Plaza, Mishti Hub, Downtown Mall A–C and Downtown Towers 1–4. They replace generic details on mapped buildings; heights and specific façades are estimates. [View the models](Source/boulevard/Street.html?raw=1) · [Screenshots, Blender files and accuracy notes](Source/boulevard/README.md)
+
 ## Campus walk · browser edition
 
 [Open the model review](Source/campuses/Campuses.html?raw=1) or use this revision’s **Play.html → Spawn → Newtown School**. Tap **Collect** or press **E** and visit **Games → Campus walk** for six routes. New studies: the Newtown School screen, DPS Newtown rotunda and Aliah University arch court. The new procedural street layer adds detail to existing footprints, not surveyed replicas. [In-game screenshot, Blender/GLB files, coverage and limits](Source/campuses/README.md).

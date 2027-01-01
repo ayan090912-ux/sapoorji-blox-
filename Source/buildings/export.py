@@ -23,6 +23,7 @@ parser.add_argument(
     action="store_true",
     help="Export batch 05 campus exteriors rather than batch 04",
 )
+parser.add_argument("--boulevard", action="store_true", help="Export the 11 batch 06 exteriors")
 parser.add_argument(
     "--extra-id",
     type=int,
@@ -31,6 +32,8 @@ parser.add_argument(
     help="Include a selected near-street model in a batch 05 export",
 )
 a = parser.parse_args()
+if a.boulevard and (a.campuses or a.all or a.extra_id):
+    parser.error("--boulevard is a separate selection")
 if a.campuses and a.all:
     parser.error(
         "--all is only for batch 04. Add specific --extra-id values to --campuses."
@@ -95,6 +98,8 @@ def shell(b):
 
 
 cmd = ["node", str(here / "extract.mjs")] + (["--all"] if a.all or a.tile else [])
+if a.boulevard:
+    cmd = ["node", str(here / "extract.mjs"), "--boulevard"]
 if a.campuses:
     cmd = ["node", str(here.parent / "campuses/extract.mjs"), *map(str, a.extra_id)]
 groups = defaultdict(list)

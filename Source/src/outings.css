@@ -66,3 +66,11 @@
 #walkStops .walk-map{flex:none;width:auto;min-height:42px;padding:0 10px;font-size:12px;font-weight:700;background:#7cf2cb22;color:#92e7cd;border:1px solid #7cf2cb55}
 #walkStops button:is(:hover,:focus-visible){background:#ffffff24}
 @media(max-width:365px){#walkStops{grid-template-columns:1fr}}
+
+.walkTabs{display:flex;border-radius:11px;background:#06171e80;padding:3px}
+#gameList .walkTabs button{background:none;color:#c9d4dc;padding:8px 12px;min-height:40px;font:600 14px system-ui;border-radius:9px}
+#gameList .walkTabs button[aria-pressed=true]{background:#b9edda;color:#0a3435}
+#walkStops{max-height:min(26dvh,235px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#74898f transparent}
+#walkStops .walk-go{padding:9px 7px}
+@media(max-width:520px){#walkStops{grid-template-columns:1fr}}
+@media(max-width:425px){#gameList .walkTabs button{padding:6px;font-size:12px}#walkCount{font-size:12px}}

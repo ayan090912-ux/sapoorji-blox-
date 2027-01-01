@@ -120,10 +120,10 @@ export function streetMesh(parent,disposables,entry,scene){
  }
  return group;
 }
-export function streetStream(root,index,coarse,scene){
+export function streetStream(root,index,coarse,scene,render=streetMesh){
  const live=new Map();
  let lastX=Infinity,lastZ=Infinity;
- const group=new T.Group();group.name='Near building sides';root.add(group);
+ const group=new T.Group();group.name=render===streetMesh?'Near building sides':'Street walk';root.add(group);
  function refresh(pos,enabled){
   group.visible=enabled;
   if(enabled&&Math.hypot(pos.x-lastX,pos.z-lastZ)<8)return;
@@ -136,7 +136,7 @@ export function streetStream(root,index,coarse,scene){
   }
   for(const r of next)if(!live.has(r)){
    const resources=[];
-   live.set(r,{resources,mesh:streetMesh(group,resources,r,scene)});
+   live.set(r,{resources,mesh:render(group,resources,r,scene)});
   }
  }
  return {refresh,group};

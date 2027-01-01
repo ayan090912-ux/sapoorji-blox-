@@ -9,6 +9,7 @@ import {district, districtLayer, parcelFor, districtRelief} from './district.js'
 import {wing, campusName, viewpoint, facade} from './xavier.js';
 import {rectangle,matchBlock,viewpoints,streetLOD,faceOf} from './architecture.js';
 import {streetRecord,streetIndex,streetStream} from './streetLife.js';
+import {boulevardModel,boulevardIndex,drawBoulevard,cityView,outside} from './boulevard.js';
 import {campusModel,walkView,drawCampus} from './campusWalk.js';
 import original from './newtownData.json' with { type: 'json' };
 import ntLandmarks from './newtownLandmarks.json' with { type: 'json' };
@@ -208,6 +209,17 @@ const baseBlds = ntData.buildings.slice(0, BASE_BLD_LEN);
 const extraBlds = ntData.buildings.slice(BASE_BLD_LEN);
 const extCenters = extension.map(e => [e[0], e[1]]);
 
+// The expansion also contains a displaced copy of the eight-corner
+// Karigari footprint. Suppress it only when both name and absolute
+// corners match the existing OSM-linked shell, preserving array IDs.
+function duplicateKarigari(origIdx,x,z,name) {
+  const owner=baseBlds[16841], ring=osmPolys[origIdx], ref=osmPolys[16841];
+  if(name!=='Karigari Bhawan'||name!==ntData.names[owner?.[7]]||
+     !ring||ring.length!==16||ref?.length!==ring.length||
+     matchBlock(16841,owner[0],owner[1])?.source!=='OSM:w514278916')return false;
+  return ring.every((v,i)=>Math.abs(v+2*(i%2?z-owner[1]:x-owner[0])-ref[i])<=13);
+}
+
 // Preserve indices 0..20687 for frontages.json / city.assigned, 20688.. for district.members & city.footprints, then Sector V/AA-I additions
 export const NEWTOWN_BUILDINGS = baseBlds.concat(extension, extraBlds).map(([x, z, w, d, a100, floors, bkind, nameIdx], idx) => {
   const isExt = idx >= BASE_BLD_LEN && idx < BASE_BLD_LEN + extension.length;
@@ -226,7 +238,8 @@ export const NEWTOWN_BUILDINGS = baseBlds.concat(extension, extraBlds).map(([x, 
   const ntKind = BTYPE_TO_NT[bkind] || 'apt';
   const a = a100 * 0.01;
   const dupExt = isExtra && extCenters.some(([ex, ez]) => (x - ex) ** 2 + (z - ez) ** 2 < 25 * 25);
-  const heroCovered = nearHeroComplex(x, z) || inAmityTile(x, z) || dupExt;
+  const duplicate = isExtra && duplicateKarigari(origIdx,x,z,nm);
+  const heroCovered = nearHeroComplex(x, z) || inAmityTile(x, z) || dupExt || duplicate;
   const label = nm || ((rec || campus) ? '' : (bkind === 1 ? `New Town Tower ${idx + 1}` : bkind === 2 ? `Sector Arcade ${idx + 1}` : bkind === 3 ? `Civic Complex ${idx + 1}` : `New Town Block ${idx + 1}`));
   const polyKey = isExtra ? String(origIdx) : (!isExt ? String(idx) : null);
   const desc = {
@@ -244,6 +257,7 @@ export const NEWTOWN_BUILDINGS = baseBlds.concat(extension, extraBlds).map(([x, 
     roof: polyKey ? (osmRoofs[polyKey] || 0) : 0,
     sign: polyKey ? (osmSigns[polyKey] || '') : '',
     heroCovered,
+    ...(duplicate ? {duplicateOf:16841} : {}),
     name: label,
     gameName: label,
     family: 'New Town · ' + (bkind === 1 ? 'IT / Commercial' : bkind === 2 ? 'Shopping Complex' : bkind === 3 ? 'Civic / Campus' : 'Residential'),
@@ -257,6 +271,9 @@ export const NEWTOWN_BUILDINGS = baseBlds.concat(extension, extraBlds).map(([x, 
   if(street)desc.street=street;
   const model=campusModel(desc);
   if(model)Object.assign(desc,{model,floors:model.floors,height:model.height,heightConfidence:'photo-estimated',source_date:desc.source_date||street?.source_date});
+  const postcard=boulevardModel(desc);
+  if(postcard)Object.assign(desc,{postcard,floors:postcard.floors,height:postcard.height,
+    heightConfidence:evidence.height?'real-mapped':'photo-estimated'});
   if (!heroCovered) {
     const rad = Math.hypot(w, d) * 0.5 + 2;
     const x0 = Math.floor((x - rad) / NAV_CELL), x1 = Math.floor((x + rad) / NAV_CELL);
@@ -567,7 +584,12 @@ for(const [key,kind,points] of district.paths){
 }
 export const STREET_VIEWS=viewpoints(NEWTOWN_BUILDINGS);
 export const DETAILED_BLOCKS=NEWTOWN_BUILDINGS.filter(b=>b.evidence&&!b.heroCovered&&faceOf(b));
-const vintage=DETAILED_BLOCKS.filter(b=>!b.model);
+const vintage=DETAILED_BLOCKS.filter(b=>!b.model&&!b.postcard);
+export const CITY_MODELS=DETAILED_BLOCKS.filter(b=>b.postcard);
+export const CITY_VIEWS=CITY_MODELS.map(cityView);
+export const CITY_COUNTERS=CITY_MODELS.filter(b=>['mishti','mallB','rosedale'].includes(b.postcard.key)).map(({postcard:m})=>({
+  ...outside(m,0,m.key==='mishti'?4:4.4),type:'shop',name:m.key==='mishti'?'Mishti Hub':m.label+' · Chai',confidence:'filler'
+}));
 export const CAMPUS_MODELS=NEWTOWN_BUILDINGS.filter(b=>b.model);
 export const CAMPUS_VIEWS=CAMPUS_MODELS.map(walkView);
 const sxStudy = NEWTOWN_BUILDINGS.find(b => b.study);
@@ -593,7 +615,7 @@ export function inspectFootprint(x,z,valid){
   const [provider,uid]=(b.source||b.evidence?.source||b.street.source).split(':');
   const height=b.heightConfidence==='real-mapped'?b.height+' m mapped':
     b.street?.levels?b.street.levels+' levels mapped':b.levelsMapped?b.floors+' levels mapped':b.heightConfidence==='photo-estimated'?'Photo-estimated height':'Height unknown';
-  const info={outline:b,name:b.evidence?.title || (provider==='OSM'?'OSM ':'Overture ')+uid.slice(0,9),
+  const info={outline:b,name:b.postcard?.label || b.evidence?.title || (provider==='OSM'?'OSM ':'Overture ')+uid.slice(0,9),
     evidence:(b.source_date||b.street?.source_date)+' · '+height+' · Exterior only'};
   const v=b.poly;let best=Infinity,point=null;
   for(let i=0;i<v.length;i+=2){
@@ -964,7 +986,7 @@ export function drawNewtownAtlas(g, cx, cz, k, isMini, halfW, halfH) {
     g.fillStyle = 'rgba(124, 242, 203, 0.28)';
     g.strokeStyle = '#7cf2cb';
     g.lineWidth = Math.max(2.6, 1.9 / k);
-    for (const b of [...CAMPUS_MODELS, sxStudy]) {
+    for (const b of [...CAMPUS_MODELS, ...CITY_MODELS, sxStudy]) {
       if (!b?.poly || b.x < x0 || b.x > x1 || b.z < z0 || b.z > z1) continue;
       g.beginPath();
       for (let i = 0; i < b.poly.length; i += 2) {
@@ -1564,7 +1586,7 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
             for (let i = 0; i < hr.length; i += 2) arr.push(new T.Vector2(hr[i] * 0.5, -hr[i + 1] * 0.5));
             return arr;
           }) : null;
-          extrudeOsmFootprint(polyPlast, polyTrim, polyGlass, pts2, holeLoops, b.x, b.z, 0, totalH, wallCol, trimCol, { balconies: b.bkind === 0, floors: b.floors, skylight: isSkylight });
+          extrudeOsmFootprint(polyPlast, polyTrim, polyGlass, pts2, holeLoops, b.x, b.z, 0, totalH, wallCol, trimCol, { balconies: b.bkind === 0 && !b.postcard, floors: b.floors, skylight: isSkylight });
           if (!isSkylight && !b.source && footprintHit(b, b.x, b.z, 0)) {
             trimParts.push({ x: b.x, y: totalH + 1.35, z: b.z, w: Math.min(3.4, b.w * 0.25), h: 2.3, d: Math.min(3.4, b.d * 0.25), ry: ang, col: '#e8e6df' });
             if (b.floors >= 2) {
@@ -1791,6 +1813,7 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
     return { g, disposables };
   }
 
+  const streetWalk=streetStream(root,boulevardIndex(CITY_MODELS),coarse,scene,drawBoulevard);
   const sides=streetStream(root,STREET_INDEX,coarse,scene);
   const streets=streetLOD(root,scene,coarse),decorSwitch=document.getElementById('cityDecor');
   const amityPilot = createAmityPilot(scene, root, software, coarse);
@@ -1808,6 +1831,7 @@ export function createNewtown(scene, software = false, coarse = false, assets = 
     const show = !overhead && (decorSwitch?.checked ?? true);
     streets.update(p, vintage, show);
     sides.refresh(p, show);
+    streetWalk.refresh(p,show);
     if ((p.x - lastPropX) ** 2 + (p.z - lastPropZ) ** 2 >= 16) {
       lastPropX = p.x; lastPropZ = p.z; updateNearProps(p);
     } else {

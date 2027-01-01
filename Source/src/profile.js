@@ -1,3 +1,4 @@
+import {places06} from './boulevard.js';
 import {campuses} from './campusWalk.js';
 import {studies} from './architecture.js';
 import {presets,skinTones,styles,bodyStyles,outfitStyles,bagStyles,hairColors,pantColors,shoeColors,eyewearStyles,moods} from './avatar.js';
@@ -11,6 +12,7 @@ const pantNames=['Navy','Charcoal','Olive','Khaki','Denim'];
 const shoeNames=['White','Obsidian','Crimson','Gold','Mint'];
 const sampleNames=['Aarav','Maya','Kabir','Diya','Rohan','Tara','Neel','Ananya','Zara','Vihaan','Riya','Ishaan','Meera','Arjun','Sana'];
 const quickSpawns=[
+ ...places06.filter(m=>['mishti','mallB','tower1','ohio','karigari','rosedale'].includes(m.key)).map(({name,label,sub})=>({match:name,label,sub})),
  ...campuses.map(({name,label,sub})=>({match:name,label,sub})),
  ...Object.values(studies).map(({title,label,sub})=>({match:title,label,sub})),
  {label:'Spriha walk',sub:'Shukhobrishti',match:'Spriha walk'},

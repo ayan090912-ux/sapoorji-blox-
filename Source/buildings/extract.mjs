@@ -3,19 +3,21 @@
 import {Group, Color, Matrix4} from 'three';
 import {DETAILED_BLOCKS,NEWTOWN_BUILDINGS} from '../src/newtown.js';
 import {buildElevation,studies} from '../src/architecture.js';
+import {drawBoulevard} from '../src/boulevard.js';
+const walk=process.argv.includes('--boulevard');
 const all=process.argv.includes('--all');
 const ids=new Set(process.argv.slice(2).map(Number));
 for(const b of NEWTOWN_BUILDINGS){
  const e=b.evidence;
- if(!e)continue;
+ if(!e||(walk&&!b.postcard))continue;
  const active=DETAILED_BLOCKS.includes(b);
- const preview=!!studies[e.style]||b.idx===18158;
+ const preview=walk||!!studies[e.style]||b.idx===18158;
  const row={id:b.idx,x:b.x,z:b.z,style:e.style,ref:e.source,preview,active,
   covered:b.heroCovered,date:e.source_date,floors:b.floors,mapped:b.levelsMapped,
   height:b.height||Math.max(4.8,b.floors*3.1+3.6),height_confidence:b.heightConfidence};
  if(active&&(all||ids.has(b.idx)||preview)){
   const stage=new Group(),resources=[];
-  const g=buildElevation(stage,resources,b,stage);
+  const g=(walk?drawBoulevard:buildElevation)(stage,resources,b,stage);
   stage.updateMatrixWorld();
   const batches=[];
   g.traverse(mesh=>{

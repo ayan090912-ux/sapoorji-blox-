@@ -1,4 +1,5 @@
-import {campusTrail} from './campusTrail.js';
+import {CITY_COUNTERS} from './newtown.js';
+import {streetTrail,campusTrail} from './campusTrail.js';
 import {challenges} from './challenges.js';
 import {finish} from './finishes.js';
 import {accelerate} from './driving.js';
@@ -235,6 +236,10 @@ function getStrangers(){
  return list;
 }
 const walk=campusTrail(landmarks,player.root.position,toast);
+const streetWalk=streetTrail(landmarks,player.root.position,toast);
+let selectedWalk=streetWalk;
+$('streetTab').onclick=()=>{selectedWalk=streetWalk;streetWalk.show(drawMap.guideTo,drawMap.locateTo)};
+$('campusTab').onclick=()=>{selectedWalk=walk;walk.show(drawMap.guideTo,drawMap.locateTo)};
 const discovery=passport(landmarks,player.root.position,toast);
 function findNearby(){let candidates=world.points.map(p=>({...p,d:Math.hypot(player.root.position.x-p.x,player.root.position.z-p.z)}));
  residents.forEach((r,i)=>candidates.push({type:'stranger',id:'res-'+i,name:r.name.replace(' · demo',''),color:r.color,description:r.dialog,d:Math.hypot(player.root.position.x-r.x,player.root.position.z-r.z)}));
@@ -246,7 +251,11 @@ function findNearby(){let candidates=world.points.map(p=>({...p,d:Math.hypot(pla
  const entrance=nearbyDoor(player.root.position);if(entrance)candidates.push(entrance);
  const garden=candidates.find(p=>p.type==='game'&&p.d<4.4);
  if(garden)return garden;
- const sketch=walk.nearby();if(sketch)return sketch;
+ const sketch=streetWalk.nearby()||walk.nearby();if(sketch)return sketch;
+ if($('cityDecor').checked)for(const p of CITY_COUNTERS){
+  const d=Math.hypot(player.root.position.x-p.x,player.root.position.z-p.z);
+  if(d<3.6)return {...p,d};
+ }
  const stop=discovery.nearby();
  if(stop)return {...stop,type:'city'};
  const priority=p=>p.d-(p.type==='entrance'&&p.d<1.6?2.3:0)-(p.type==='pet'&&p.d<2.4?1.6:0)-(['shop','bench','ride','traffic_ride','parked_ride'].includes(p.type)?1.24:0);
@@ -406,7 +415,7 @@ $('strangerCallBtn').onclick=()=>{const s=near&&(near.type==='stranger'||near.ty
 $('scCall').onclick=()=>startStrangerCall(activeStranger);
 
 function interact(){if(trials?.mode==="fetch"){trials.toss();return}if(!joined||isUI())return;if(ride){dismount();return}if(sitting){sitting=false;return}near=findNearby();if(near?.type==='stranger'){openStrangerChat(near);return}if(near?.type==='player'){$('friendsBtn').click();return}if(!near)return;keyboard.clear();
- if(near.type==='sketch'){walk.collect(near);return}
+ if(near.type==='sketch'){selectedWalk=streetWalk.stops.includes(near)?streetWalk:walk;selectedWalk.collect(near);return}
  if(near.type==='city'){discovery.collect(near);return}
  if(near.type==='game'){playGarden(near);return}
  if(near.type==='arena'){$('rbxArena').click();return}
@@ -809,7 +818,7 @@ const playGarden=outings({sfx,route(p){
  if(trials.mode)trials.cancel();
  keyboard.clear();sitting=false;drawMap.guideTo(p)
 }});
-$('gamesBtn').onclick=()=>{keyboard.clear();discovery.show(drawMap.guideTo);walk.show(drawMap.guideTo,drawMap.locateTo);$('gameList').showModal();$('gameList').scrollTop=0};
+$('gamesBtn').onclick=()=>{keyboard.clear();discovery.show(drawMap.guideTo);selectedWalk.show(drawMap.guideTo,drawMap.locateTo);$('gameList').showModal();$('gameList').scrollTop=0};
 $('playArena').onclick=()=>{$('gameList').close();$('rbxArena').click()};
 $('rbxArena').onclick=()=>{sfx.play('click');dismount();keyboard.clear();arena.openLogin()};
 if($('rbxShiftLock'))$('rbxShiftLock').onclick=toggleShiftLock;

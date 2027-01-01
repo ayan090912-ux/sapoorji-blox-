@@ -393,8 +393,8 @@
 <dialog id="gameList" class="city-dialog">
  <form method="dialog"><button aria-label="Close games">×</button></form>
  <small>NEW TOWN</small><h2>Games</h2>
- <section id="campusTrail"><div class="garden-heading"><h3>Campus walk</h3><span id="walkCount"></span></div>
- <p>Choose a route. At the viewpoint, press E or tap Collect.</p>
+ <section id="campusTrail"><div class="garden-heading"><div class="walkTabs" role="group" aria-label="Walking routes"><button data-walk type="button" id="streetTab">Street walk</button><button data-walk type="button" id="campusTab">Campus walk</button></div><span id="walkCount"></span></div>
+ <p id="walkHelp">Choose a route. At the viewpoint, press E or tap Collect.</p>
  <div id="walkStops"></div></section>
  <section id="cityTrail"><div class="garden-heading"><h3>City passport</h3><span id="cityScore"></span></div>
  <p><b id="schoolScore"></b> · Find stops in Map → Schools or City. Press E or tap Stamp at the street marker.</p>
