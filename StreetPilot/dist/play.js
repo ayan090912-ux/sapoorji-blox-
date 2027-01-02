@@ -10,15 +10,15 @@
   };
   el('retry').onclick=()=>location.reload();
   async function launch() {
-    const res = await fetch('./newtown.bin');
+    const res = await fetch('./shukhobrishti.bin');
     if(!res.ok) throw Error('Map download failed ('+res.status+').');
-    const total = Number(res.headers.get('Content-Length')) || 12300000;
+    const total = Number(res.headers.get('Content-Length')) || 6500000;
     let size=0;
     const stream = res.body.pipeThrough(new TransformStream({
       transform(bytes,out){size+=bytes.length;bar.value=Math.min(90,90*size/total);out.enqueue(bytes)}
     })).pipeThrough(new DecompressionStream('gzip'));
     const payload = await new Response(stream).text();
-    status.textContent = 'Preparing New Town…';
+    status.textContent = 'Preparing Shukhobrishti…';
     bar.value=95;
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     // Portable build with the software renderer hooks from prepare.py.
@@ -35,7 +35,7 @@
       el('welcome').requestSubmit();window.Street.start();
     }
     if(!creator && root.classList.contains('playing')){
-      status.textContent='Entering New Town…';
+      status.textContent='Entering Shukhobrishti…';
     }
     requestAnimationFrame(()=>requestAnimationFrame(()=>boot.remove()));
   }
@@ -43,7 +43,7 @@
     const selector=el('start');
     const stored=prefs.get('spawn');
     const start=Array.from(selector.options).find(o=>o.textContent===stored) ||
-      Array.from(selector.options).find(o=>o.textContent==='Biswa Bangla Gate');
+      Array.from(selector.options).find(o=>o.textContent==='Garden walk');
     if(start){selector.value=start.value;selector.dispatchEvent(new Event('change'))}
     el('welcome').addEventListener('submit',()=>{
       if(root.classList.contains('playing')) {
@@ -102,7 +102,7 @@
     },true);
     // Keep the original buttons and handlers. Only relocate infrequent actions.
     const extras=el('extras');
-    for (const [id,label] of [['rbxArena','Arena'],['rbxShiftLock','Camera lock'],['rbxAudit','Map sources'],['rbxRespawn','Respawn']]){
+    for (const [id,label] of [['rbxArena','Arena'],['rbxShiftLock','Camera lock'],['rbxRespawn','Respawn']]){
       const b=el(id);
       b.textContent=label;b.title=label;
       b.addEventListener('click',closeMenu,true);extras.append(b);
@@ -126,7 +126,7 @@
   }
   launch().catch(e=>{
     console.error(e);
-    status.textContent=typeof DecompressionStream==='undefined'?'Open this game in a current Chrome or Safari browser.':'The city could not load. Check your connection and try again.';
+    status.textContent=typeof DecompressionStream==='undefined'?'Open this game in a current Chrome or Safari browser.':'The society could not load. Check your connection and try again.';
     bar.hidden=true;el('retry').hidden=false;
   });
 })();

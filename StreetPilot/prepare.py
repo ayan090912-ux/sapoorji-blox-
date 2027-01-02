@@ -7,22 +7,18 @@ s=Path(sys.argv[1]).read_bytes()
 assert sha1(b'blob '+str(len(s)).encode()+b'\0'+s).hexdigest()=='b8cffec52bca46b46e6fe8ae9d995fc2f281e73c', 'Unexpected Play.html version'
 page=s.decode()
 packed=b64decode(page.split('id="payload"')[1].split('>')[1].split('<')[0])
-assert b'Biswa Bangla Gate' in gzip.decompress(packed)
 out=Path("dist");out.mkdir(exist_ok=True)
-# Activate existing city chunks on the CPU path too. Keep the GPU path identical.
+# Use the existing Canvas fallback when WebGL is unavailable.
 game=gzip.decompress(packed)
-for old,new in [
-    (b'aA=Lt(w,A,B,A?{}:', b'aA=Lt(w,!1,A||B,A?{}:'),
-    (b'B4=new ZQ(_0)', b'B4=new (window.cityCanvas(ZQ))(_0)')]:
-    assert game.count(old)==1
-    game=game.replace(old,new)
+assert game.count(b'B4=new ZQ(_0)')==1
+game=game.replace(b'B4=new ZQ(_0)',b'B4=new (window.cityCanvas(ZQ))(_0)')
 from hooks import adapt
-game=adapt(game.decode()).encode()
-(out/'newtown.bin').write_bytes(gzip.compress(game,6,mtime=0))
+from society import society,page_only
+game=society(adapt(game.decode())).encode()
+(out/'shukhobrishti.bin').write_bytes(gzip.compress(game,6,mtime=0))
 page=page.split('<div id="boot"')[0]
-page=page.replace('<title>Neighbourhood | Shukhobrishti · Home</title>', '<title>New Town · Neighbourhood</title><meta name="description" content="Explore New Town and Shukhobrishti in a 3D game. Walk, drive, find a route or try a mini-game."><link rel="icon" href="data:,">')
+page=page.replace('<title>Neighbourhood | Shukhobrishti · Home</title>', '<title>Shukhobrishti · Shapoorji Pallonji</title><meta name="description" content="Explore Shapoorji Pallonji Shukhobrishti in a 3D game. Walk, drive, find a route or try a mini-game."><link rel="icon" href="data:,">')
 page=page.replace('</head>','<link rel="stylesheet" href="play.css"></head>')
-page=page.replace('<h2>Shukhobrishti</h2>', '<h2>New Town</h2>')
 page=page.replace('title="map3d 3D Aerial City Explorer (V)"','title="Aerial view (V)"')
 page=page.replace('Switch to map3d 3D Aerial City Explorer','Explore in 3D').replace('>Go here</button>', '>Fast travel</button>')
 page=page.replace('>NT</button>', '>City</button>')
@@ -71,4 +67,10 @@ page+='''
 </div>
 <script src="district.js"></script><script src="street.js"></script><script src="canvas.js"></script><script src="play.js"></script></body></html>
 '''
-(out/'index.html').write_text(page)
+# Avoid mixing the old city loader with the new level after an in-place update.
+for path in ['play.css','play.js','street.js','district.js','canvas.js']:
+    digest=sha1((out/path).read_bytes()).hexdigest()[:12]
+    page=page.replace('"'+path+'"','"'+path+'?v='+digest+'"')
+(out/'index.html').write_text(page_only(page))
+# Never publish the obsolete generated city pack from a reused build directory.
+(out/'newtown.bin').unlink(missing_ok=True)

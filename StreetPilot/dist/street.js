@@ -53,7 +53,7 @@
    if(photo&&ev==='keydown'&&/^[123]$/.test(e.key)){view=+e.key;select()}
   },true);
   start=()=>{
-   if(!q.has('city')){
+   if(photo||bench||q.has('walk')){
     E.spawn(path);E.turn(path.yaw);
     if(photo||bench)E.day();
     if(photo){document.documentElement.classList.add('survey');select()}

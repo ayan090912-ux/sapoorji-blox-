@@ -66,3 +66,10 @@
 #streetTour:hover{background:#edffc4}
 #streetTour[hidden],.survey body #game #overlay,.survey #toast,.survey #stageHud,.survey #keyGuide,.survey #game>:not(canvas){display:none!important}
 #streetStats{pointer-events:none;position:fixed;left:1%;top:19%;font:14px/1.6 monospace;padding:10px;color:#f5fff1;white-space:pre-line;max-width:96%;background:#18222be6;z-index:90000}
+
+#atlas .map-filters{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+#atlas .map-filters button{min-width:0;min-height:32px;padding:4px 0}
+@media(max-width:380px),(max-height:500px) and (max-width:930px){
+ #atlas .map-filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #atlas .map-filters button{min-height:28px}
+}
