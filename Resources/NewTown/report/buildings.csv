@@ -1,0 +1,526 @@
+areas,cell,osm_id,lon,lat,stored_iou,match,mapped_height_m,mapped_levels,satellite_2023_m,presence_2023,satellite_class
+Biswa Bangla Gate,T_-15_3,w238694805,88.4717067,22.5805049,0.8354,strong match,,,,0.0,unknown
+Biswa Bangla Gate,T_-15_1,w348966822,88.4730479,22.5773226,0.9823,strong match,,,47.586,0.866,estimate only
+Biswa Bangla Gate,T_-16_1,w348966843,88.4709852,22.5772984,0.9514,strong match,,,21.086,0.835,estimate only
+Biswa Bangla Gate,T_-15_1,w348966853,88.472603,22.5773985,0.9431,strong match,,,43.164,0.762,estimate only
+Biswa Bangla Gate,T_-15_1,w348966866,88.4732678,22.5767611,0.9964,strong match,,,,0.701,unknown
+Biswa Bangla Gate,T_-16_2,w348966892,88.4691675,22.5783386,0.9964,strong match,,,14.602,0.892,estimate only
+Action Area I,T_-18_2,w348966895,88.464607,22.5794384,0.9784,strong match,,,,0.4,unknown
+Biswa Bangla Gate,T_-16_3,w348966925,88.4707148,22.5810182,0.9952,strong match,,,14.391,0.895,estimate only
+Biswa Bangla Gate,T_-15_1,w348966934,88.4730979,22.5764037,0.9955,strong match,,,,0.097,unknown
+Biswa Bangla Gate,T_-15_1,w348966952,88.4735795,22.5765958,0.9936,strong match,,,14.672,0.802,estimate only
+Biswa Bangla Gate,T_-15_1,w348967030,88.4731661,22.5765304,0.9925,strong match,,,,0.627,unknown
+Biswa Bangla Gate,T_-15_1,w348967043,88.4736229,22.5767217,0.9954,strong match,,,12.797,0.814,estimate only
+Biswa Bangla Gate,T_-15_1,w348967113,88.4720684,22.5761355,0.9943,strong match,,,15.016,0.888,estimate only
+Biswa Bangla Gate,T_-16_2,w348967120,88.470336,22.5781041,0.9973,strong match,,,16.07,0.917,estimate only
+Biswa Bangla Gate,T_-16_1,w348967145,88.4706391,22.5763539,0.9606,strong match,,,,0.666,unknown
+Biswa Bangla Gate,T_-16_2,w348967148,88.4706418,22.5780766,0.9936,strong match,,,16.789,0.941,estimate only
+Biswa Bangla Gate,T_-16_2,w348967153,88.469554,22.5777495,0.9957,strong match,,,,0.695,unknown
+Biswa Bangla Gate,T_-15_1,w348967162,88.4723059,22.5768684,0.9947,strong match,,,,0.749,unknown
+Biswa Bangla Gate,T_-16_2,w348967174,88.4704926,22.5780883,0.9966,strong match,,,17.953,0.911,estimate only
+Biswa Bangla Gate,T_-16_2,w348967180,88.469626,22.5779684,0.9946,strong match,,,15.484,0.899,estimate only
+Biswa Bangla Gate,T_-15_2,w348967183,88.4720897,22.577594,0.9969,strong match,,,,0.43,unknown
+Biswa Bangla Gate,T_-15_1,w348967192,88.4726282,22.5768237,0.9944,strong match,,,18.172,0.899,estimate only
+Biswa Bangla Gate,T_-16_1,w348967197,88.4708015,22.5768358,0.9269,strong match,,,,0.648,unknown
+Biswa Bangla Gate,T_-15_3,w348967210,88.4721905,22.5812863,0.9563,strong match,,,,0.598,unknown
+Biswa Bangla Gate,T_-15_3,w348967232,88.4721375,22.5810556,0.977,strong match,,,,0.382,unknown
+Biswa Bangla Gate,T_-16_3,w348967265,88.4697499,22.5802039,0.9939,strong match,,,,0.077,unknown
+Biswa Bangla Gate,T_-15_1,w348967301,88.4721176,22.5762855,0.9967,strong match,,,15.547,0.803,estimate only
+Biswa Bangla Gate,T_-16_3,w348967302,88.4700643,22.5802786,0.9928,strong match,,,,0.638,unknown
+Biswa Bangla Gate,T_-15_1,w348967341,88.4717519,22.576275,0.9534,strong match,,,23.938,0.774,estimate only
+Biswa Bangla Gate,T_-16_1,w348967435,88.4708562,22.577065,0.9976,strong match,,,,0.294,unknown
+Action Area I,T_-18_2,w348967437,88.4642819,22.5787666,0.9955,strong match,,,,0.463,unknown
+Biswa Bangla Gate,T_-15_2,w348967468,88.4729241,22.5775788,0.9405,strong match,,,43.344,0.86,estimate only
+Biswa Bangla Gate,T_-16_2,w348967533,88.4691181,22.5779394,0.9948,strong match,,,16.0,0.831,estimate only
+Action Area I,T_-18_2,w348967536,88.4642337,22.5794861,0.9447,strong match,,,,0.574,unknown
+Biswa Bangla Gate,T_-15_2,w348967565,88.4732389,22.5775642,0.9696,strong match,,,,0.59,unknown
+Biswa Bangla Gate,T_-15_1,w348967577,88.4718455,22.5765217,0.9599,strong match,,,24.484,0.917,estimate only
+Action Area I,T_-19_3,w349110593,88.4636241,22.5814363,0.9807,strong match,,,,0.473,unknown
+Action Area I,T_-18_4,w349110612,88.4641488,22.5821964,0.9965,strong match,,,,0.337,unknown
+Action Area I,T_-18_4,w349110630,88.4646838,22.5823519,0.9943,strong match,,,14.398,0.95,estimate only
+Action Area I,T_-18_3,w349110642,88.4643276,22.5818602,0.9927,strong match,,,,0.024,unknown
+Action Area I,T_-19_2,w349110850,88.4633615,22.5784738,0.9952,strong match,,,,0.651,unknown
+Action Area I,T_-18_4,w349110880,88.4645298,22.5823514,0.9953,strong match,,,16.984,0.98,estimate only
+Action Area I,T_-18_4,w349110903,88.4642745,22.5827196,0.9912,strong match,,,8.852,0.792,estimate only
+Action Area I,T_-18_3,w349110951,88.4641621,22.5814881,0.9846,strong match,,,,0.589,unknown
+Action Area I,T_-19_2,w349523459,88.462976,22.5791259,0.9787,strong match,,,,0.498,unknown
+Action Area I,T_-19_2,w349523524,88.4635952,22.5794254,0.9958,strong match,,,14.828,0.755,estimate only
+New Town CBD 2,T_-21_21,w358075897,88.4587548,22.6210021,0.9853,strong match,,,25.273,0.762,estimate only
+New Town CBD 2,T_-21_21,w358077588,88.4574261,22.621094,0.9967,strong match,,,,0.701,unknown
+New Town CBD 2,T_-22_21,w358078075,88.4562481,22.6209808,0.9939,strong match,,,,0.0,unknown
+Eco Park,T_-18_15,w358114206,88.4646131,22.6087219,0.9896,strong match,,,,0.245,unknown
+Eco Park,T_-18_15,w358114307,88.4644492,22.6087007,0.7963,strong match,,,,0.0,unknown
+Eco Park,T_-18_15,w358114311,88.4644445,22.6085044,0.9892,strong match,,,,0.032,unknown
+Eco Park,T_-18_15,w358114330,88.4650976,22.6086723,0.9965,strong match,,,,0.605,unknown
+Eco Park,T_-18_15,w358114334,88.4644883,22.6085854,0.9803,strong match,,,,0.035,unknown
+Eco Park,T_-18_15,w358114359,88.4645606,22.6085889,0.7936,strong match,,,,0.139,unknown
+Eco Park,T_-18_15,w358114387,88.4645489,22.608652,0.9904,strong match,,,,0.136,unknown
+Eco Park,T_-18_15,w358114409,88.4648282,22.6091409,0.257,ambiguous,,,,0.0,unknown
+Eco Park,T_-18_15,w358114437,88.4648991,22.6088965,0.9893,strong match,,,,0.0,unknown
+Eco Park,T_-18_15,w358114461,88.4650732,22.608792,0.7535,strong match,,,,0.183,unknown
+Action Area II,T_-17_18,w358114525,88.4685588,22.6141903,0.985,strong match,,,,0.319,unknown
+Action Area II,T_-17_18,w358114543,88.4686636,22.6142298,0.9896,strong match,,,,0.623,unknown
+Eco Park,T_-18_15,w358114547,88.4646207,22.6086603,0.9874,strong match,,,,0.188,unknown
+Action Area II,T_-17_17,w358114564,88.469165,22.6132929,0.69,strong match,,,,0.247,unknown
+Biswa Bangla Gate,T_-15_3,w358878931,88.4730167,22.58003,0.9865,strong match,,,,0.473,unknown
+Tata Medical Centre,T_-11_1,w358878987,88.4817892,22.5767556,0.995,strong match,,,,0.08,unknown
+Tata Medical Centre,T_-11_2,w358878992,88.4812177,22.5774602,0.9973,strong match,,,19.148,0.876,estimate only
+Tata Medical Centre,T_-11_1,w358878994,88.481532,22.5769534,0.9908,strong match,,,,0.279,unknown
+Aliah University,T_-9_7,w358879039,88.4877083,22.5895018,0.9937,strong match,,,10.297,0.779,estimate only
+Tata Medical Centre,T_-11_1,w358879099,88.4817737,22.5770177,0.9361,strong match,,,,0.479,unknown
+Biswa Bangla Gate,T_-15_2,w359032044,88.4729427,22.5791941,0.9638,strong match,,,,0.647,unknown
+Biswa Bangla Gate,T_-14_2,w359032048,88.4742277,22.5787684,0.9156,strong match,,,,0.664,unknown
+Biswa Bangla Gate,T_-15_2,w359032051,88.4728219,22.5794713,0.933,strong match,,,,0.234,unknown
+Biswa Bangla Gate,T_-14_2,w359032053,88.4742705,22.5791723,0.9374,strong match,,,,0.616,unknown
+Biswa Bangla Gate,T_-15_2,w359032056,88.473147,22.5794399,0.888,strong match,,,,0.236,unknown
+Biswa Bangla Gate,T_-15_2,w359032058,88.4727019,22.5790431,0.9228,strong match,,,,0.294,unknown
+Biswa Bangla Gate,T_-14_2,w359032066,88.4739447,22.5785622,0.9474,strong match,,,,0.409,unknown
+Tata Medical Centre,T_-12_2,w359032069,88.4802562,22.5775709,0.9897,strong match,,,34.531,0.887,estimate only
+Tata Medical Centre,T_-12_2,w359032163,88.480531,22.5780004,0.9949,strong match,,,8.828,0.87,estimate only
+Biswa Bangla Gate,T_-14_2,w359032291,88.4743209,22.5792976,0.9924,strong match,,,,0.377,unknown
+Tata Medical Centre,T_-12_2,w359032434,88.4803627,22.5781058,0.9935,strong match,,,6.18,0.804,estimate only
+Biswa Bangla Gate,T_-15_2,w359032534,88.473307,22.5795068,0.9931,strong match,,,,0.742,unknown
+Biswa Bangla Gate,T_-14_2,w359032821,88.4743428,22.5789703,0.9946,strong match,,,4.094,0.755,estimate only
+Biswa Bangla Gate,T_-15_2,w359033107,88.4726308,22.5793393,0.9911,strong match,,,3.914,0.779,estimate only
+Biswa Bangla Gate,T_-14_2,w359033226,88.4740285,22.5793489,0.993,strong match,,,,0.525,unknown
+Shukhobrishti,T_1_-2,w359038128,88.5110192,22.5681732,0.1578,ambiguous,,,11.945,0.856,estimate only
+Shukhobrishti,T_1_-3,w359068886,88.5115451,22.5678676,0.2244,ambiguous,,,12.93,0.893,estimate only
+Shukhobrishti,T_3_-1,w359069021,88.5153276,22.5711633,0.0,clear >2m,,,,0.033,unknown
+Shukhobrishti,T_3_-1,w359069035,88.5160312,22.5706216,0.0,clear >2m,,,,0.485,unknown
+Shukhobrishti,T_3_-1,w359069057,88.5154431,22.571035,0.0,clear >2m,,,,0.0,unknown
+Shukhobrishti,T_1_-1,w359069064,88.5113203,22.5720781,0.0,clear >2m,,,,0.068,unknown
+Shukhobrishti,T_2_-1,w359069068,88.5148749,22.5714633,0.0,clear >2m,,,,0.0,unknown
+DPS Megacity,T_-4_6,w359069072,88.4998558,22.5882627,0.9351,strong match,,,14.477,0.848,estimate only
+Shukhobrishti,T_2_-3,w359069097,88.5142189,22.5660588,0.0,clear >2m,,,,0.14,unknown
+Shukhobrishti,T_2_-1,w359069101,88.5145236,22.5720319,0.2054,ambiguous,,,,0.0,unknown
+Shukhobrishti,T_1_-1,w359069109,88.5114932,22.5720915,0.0,clear >2m,,,,0.222,unknown
+Shukhobrishti,T_2_-1,w359069127,88.5143968,22.5717053,0.0817,ambiguous,,,,0.014,unknown
+Shukhobrishti,T_2_-1,w359069130,88.5147545,22.5716582,0.185,ambiguous,,,,0.272,unknown
+Shukhobrishti,T_2_-1,w359069143,88.5144414,22.572055,0.1226,ambiguous,,,,0.0,unknown
+Shukhobrishti,T_2_-1,w359069174,88.5145745,22.5716517,0.0977,ambiguous,,,,0.094,unknown
+Shukhobrishti,T_2_-1,w359069186,88.5143103,22.5717184,0.1076,ambiguous,,,,0.08,unknown
+Shukhobrishti,T_1_-1,w359069205,88.5115072,22.5716742,0.0,clear >2m,,,,0.0,unknown
+Shukhobrishti,T_2_-1,w359069217,88.5148101,22.5716985,0.1648,ambiguous,,,,0.324,unknown
+Shukhobrishti,T_3_-1,w359069258,88.5150071,22.5712924,0.0,clear >2m,,,,0.005,unknown
+Shukhobrishti,T_1_-1,w359069269,88.511531,22.5722142,0.0,clear >2m,,,,0.2,unknown
+Shukhobrishti,T_1_-1,w359069272,88.5114555,22.5719043,0.0,clear >2m,,,,0.088,unknown
+Shukhobrishti,T_0_-3,w359069277,88.5099664,22.5675675,0.2995,ambiguous,,,11.719,0.8,estimate only
+DPS Megacity,T_-4_7,r5346292,88.4990285,22.5890999,0.9845,strong match,,,19.656,0.893,estimate only
+DPS Megacity,T_-4_6,w359093110,88.500105,22.5877396,0.9964,strong match,,,4.68,0.828,estimate only
+DPS Megacity,T_-4_6,w359093396,88.4997533,22.5878609,0.9953,strong match,,,3.289,0.801,estimate only
+DPS Megacity,T_-4_7,w359093457,88.5001983,22.5900298,0.9981,strong match,,,6.82,0.932,estimate only
+DPS Megacity,T_-4_7,w359093764,88.4996716,22.5901252,0.9911,strong match,,,5.016,0.936,estimate only
+DPS Megacity,T_-4_6,w359094048,88.4995418,22.5878625,0.9348,strong match,,,,0.647,unknown
+Action Area I,T_-20_2,w359096939,88.461408,22.5798548,0.9875,strong match,,,,0.105,unknown
+Action Area I,T_-20_2,w359097767,88.4610529,22.5797462,0.9676,strong match,,,,0.488,unknown
+Shukhobrishti,T_2_-3,w359118052,88.5124566,22.566416,0.2359,ambiguous,,,17.578,0.95,estimate only
+Shukhobrishti,T_2_-3,w359118053,88.5124627,22.5658934,0.3074,ambiguous,,,11.922,0.795,estimate only
+Shukhobrishti,T_1_-4,w359118054,88.5123716,22.5657262,0.2898,ambiguous,,,12.484,0.827,estimate only
+Shukhobrishti,T_2_-3,w359118055,88.5125537,22.5660644,0.3196,ambiguous,,,14.227,0.874,estimate only
+Shukhobrishti,T_1_-4,w359118066,88.5122781,22.5655632,0.2956,ambiguous,,,14.719,0.822,estimate only
+Shukhobrishti,T_1_-3,w359118170,88.5121204,22.5664358,0.0,clear >2m,,,5.984,0.815,estimate only
+Shukhobrishti,T_1_-3,w359118182,88.5121756,22.5662787,0.0,clear >2m,,,,0.489,unknown
+Biswa Bangla Gate,T_-16_2,w359119146,88.4694818,22.5779888,0.9947,strong match,,,15.492,0.865,estimate only
+Action Area I,T_-19_2,w359119152,88.4615554,22.5781733,0.9949,strong match,,,,0.572,unknown
+Shukhobrishti,T_1_-2,w359129581,88.5108046,22.5686861,0.2531,ambiguous,,,60.078,0.908,estimate only
+Shukhobrishti,T_1_-2,w359129584,88.510036,22.5688861,0.3963,ambiguous,,,52.367,0.903,estimate only
+Shukhobrishti,T_2_-2,w359129603,88.5146635,22.5682343,0.0,clear >2m,,,,0.442,unknown
+Shukhobrishti,T_2_-2,w359129621,88.5145299,22.5688063,0.0,clear >2m,,,,0.02,unknown
+Shukhobrishti,T_2_-2,w359129635,88.5147569,22.5687077,0.0,clear >2m,,,4.422,0.85,estimate only
+Shukhobrishti,T_2_-2,w359129638,88.5143021,22.5691908,0.0,clear >2m,,,5.969,0.971,estimate only
+Shukhobrishti,T_1_-2,w359129641,88.5102579,22.5698655,0.2221,ambiguous,,,,0.607,unknown
+Shukhobrishti,T_3_-2,w359129649,88.5157,22.570007,0.0,clear >2m,,,,0.279,unknown
+Shukhobrishti,T_1_-2,w359129650,88.5107061,22.5701383,0.0,clear >2m,,,,0.713,unknown
+Shukhobrishti,T_2_-2,w359129674,88.5128469,22.5689234,0.0819,ambiguous,,,36.828,0.786,estimate only
+Shukhobrishti,T_2_-2,w359129686,88.5126912,22.5685537,0.0231,ambiguous,,,41.812,0.897,estimate only
+Shukhobrishti,T_2_-2,w359129689,88.5136581,22.5686596,0.2427,ambiguous,,,,0.447,unknown
+Shukhobrishti,T_1_-2,w359129701,88.511675,22.568543,0.0142,ambiguous,,,,0.435,unknown
+Shukhobrishti,T_3_-2,w359129725,88.5149766,22.5682504,0.0,clear >2m,,,,0.02,unknown
+Shukhobrishti,T_2_-3,w359139865,88.5133206,22.567699,0.2958,ambiguous,,,11.547,0.915,estimate only
+Shukhobrishti,T_2_-3,w359139866,88.5139114,22.5673589,0.0,clear >2m,,,,0.0,unknown
+Shukhobrishti,T_2_-3,w359139867,88.5132596,22.5672166,0.0,clear >2m,,,,0.618,unknown
+Shukhobrishti,T_1_-2,w359142725,88.5101597,22.568541,0.0,clear >2m,,,,0.0,unknown
+Shukhobrishti,T_1_-2,w359267597,88.510318,22.5683066,0.1532,ambiguous,,,10.906,0.791,estimate only
+Shukhobrishti,T_1_-3,w359267598,88.5123731,22.5680554,0.1707,ambiguous,,,,0.303,unknown
+Shukhobrishti,T_1_-3,w359267599,88.5115995,22.5680697,0.1697,ambiguous,,,,0.49,unknown
+Shukhobrishti,T_2_-3,w359267609,88.5130705,22.5680876,0.1485,ambiguous,,,,0.674,unknown
+Shukhobrishti,T_2_-3,w359267610,88.5144405,22.5674278,0.1696,ambiguous,,,,0.681,unknown
+Shukhobrishti,T_2_-3,w359267611,88.5144972,22.5671384,0.15,ambiguous,,,14.867,0.884,estimate only
+Shukhobrishti,T_2_-2,w359267612,88.5140444,22.5681526,0.1571,ambiguous,,,12.336,0.94,estimate only
+Shukhobrishti,T_2_-3,w359267613,88.5127149,22.5668226,0.159,ambiguous,,,,0.652,unknown
+Shukhobrishti,T_2_-3,w359267614,88.5134777,22.5668455,0.1873,ambiguous,,,11.398,0.836,estimate only
+Shukhobrishti,T_0_-2,w359267615,88.509712,22.5684912,0.204,ambiguous,,,12.891,0.805,estimate only
+Shukhobrishti,T_2_-3,w359267627,88.5141247,22.5668148,0.1854,ambiguous,,,,0.658,unknown
+Shukhobrishti,T_2_-4,w359271416,88.5130605,22.5658539,0.2203,ambiguous,,,12.203,0.863,estimate only
+Shukhobrishti,T_2_-3,w359271417,88.5147041,22.5677489,0.2429,ambiguous,,,17.359,0.915,estimate only
+Shukhobrishti,T_2_-3,w359271418,88.5128851,22.5669788,0.2371,ambiguous,,,13.047,0.918,estimate only
+Shukhobrishti,T_2_-3,w359271419,88.5129683,22.5671489,0.2349,ambiguous,,,11.391,0.928,estimate only
+Shukhobrishti,T_2_-3,w359271420,88.5125666,22.567836,0.2199,ambiguous,,,12.781,0.891,estimate only
+Shukhobrishti,T_2_-3,w359271421,88.5143542,22.5669715,0.2355,ambiguous,,,11.867,0.894,estimate only
+Shukhobrishti,T_2_-3,w359271422,88.5132228,22.5678934,0.236,ambiguous,,,11.453,0.922,estimate only
+Shukhobrishti,T_2_-3,w359271424,88.514661,22.567589,0.2422,ambiguous,,,14.07,0.916,estimate only
+Shukhobrishti,T_2_-4,w359271425,88.5136847,22.5655501,0.1857,ambiguous,,,12.547,0.929,estimate only
+Shukhobrishti,T_2_-4,r5345983,88.5127091,22.5651376,0.8618,strong match,,,12.5,0.769,estimate only
+Shukhobrishti,T_2_-3,w359271475,88.5125638,22.5676518,0.2304,ambiguous,,,10.227,0.832,estimate only
+Shukhobrishti,T_2_-3,w359271476,88.5137405,22.5672058,0.212,ambiguous,,,13.578,0.835,estimate only
+Shukhobrishti,T_1_-3,w359271477,88.511979,22.5668956,0.166,ambiguous,,,14.164,0.94,estimate only
+Shukhobrishti,T_2_-3,w359271478,88.5138438,22.5679954,0.2218,ambiguous,,,12.586,0.924,estimate only
+Shukhobrishti,T_2_-3,w359271479,88.5139198,22.567606,0.2361,ambiguous,,,12.031,0.883,estimate only
+Shukhobrishti,T_2_-3,w359271480,88.5138814,22.5678074,0.2376,ambiguous,,,11.781,0.869,estimate only
+Shukhobrishti,T_2_-4,r5345982,88.5132742,22.5650297,0.92,strong match,,,12.055,0.841,estimate only
+Shukhobrishti,T_2_-3,w359271485,88.5125752,22.5674607,0.2412,ambiguous,,,12.594,0.902,estimate only
+Shukhobrishti,T_1_-3,w359276258,88.5108496,22.5677708,0.2211,ambiguous,,,11.742,0.915,estimate only
+Shukhobrishti,T_2_-4,w359276259,88.5135763,22.5653741,0.2202,ambiguous,,,,0.691,unknown
+Shukhobrishti,T_2_-4,w359276260,88.512994,22.5656806,0.2143,ambiguous,,,13.844,0.823,estimate only
+Shukhobrishti,T_2_-3,w359276297,88.5132705,22.5675062,0.2359,ambiguous,,,12.531,0.924,estimate only
+Shukhobrishti,T_1_-3,w359276298,88.5108772,22.5679704,0.2302,ambiguous,,,12.43,0.902,estimate only
+Shukhobrishti,T_2_-4,w359276299,88.5128206,22.5653338,0.2237,ambiguous,,,13.922,0.853,estimate only
+Shukhobrishti,T_1_-3,w359276300,88.5115032,22.5674947,0.241,ambiguous,,,13.242,0.839,estimate only
+Shukhobrishti,T_1_-3,w359276301,88.5114839,22.5672802,0.2389,ambiguous,,,11.953,0.924,estimate only
+Shukhobrishti,T_1_-3,w359276302,88.5115215,22.5676816,0.2363,ambiguous,,,12.938,0.831,estimate only
+Shukhobrishti,T_1_-3,w359276303,88.5107994,22.5675953,0.2198,ambiguous,,,11.305,0.879,estimate only
+Shukhobrishti,T_2_-4,w359276304,88.512903,22.5655133,0.2201,ambiguous,,,,0.712,unknown
+Shukhobrishti,T_2_-4,w359276305,88.5134681,22.5652062,0.2323,ambiguous,,,13.414,0.905,estimate only
+Shukhobrishti,T_0_-2,w359276306,88.5094406,22.5681511,0.2052,ambiguous,,,12.68,0.901,estimate only
+Shukhobrishti,T_0_-2,w359276307,88.5095716,22.5683204,0.2376,ambiguous,,,10.938,0.819,estimate only
+Shukhobrishti,T_1_-3,w359276308,88.5107075,22.5673845,0.2275,ambiguous,,,12.672,0.867,estimate only
+Shukhobrishti,T_1_-3,w359276309,88.5101773,22.5681263,0.2126,ambiguous,,,13.172,0.896,estimate only
+Shukhobrishti,T_1_-3,w359276310,88.5100589,22.5677509,0.2165,ambiguous,,,13.141,0.865,estimate only
+Shukhobrishti,T_1_-3,w359276311,88.5101091,22.5679414,0.2166,ambiguous,,,11.383,0.876,estimate only
+Action Area I,T_-18_3,w359340137,88.4650028,22.5816086,0.9954,strong match,,,8.211,0.957,estimate only
+Action Area I,T_-18_3,w359340142,88.4647465,22.5816138,0.9941,strong match,,,8.875,0.881,estimate only
+Action Area II,T_-18_17,w362691795,88.4666424,22.611583,0.9836,strong match,,,,0.02,unknown
+Action Area II,T_-17_18,w362691824,88.4685881,22.6142554,0.7946,strong match,,,,0.334,unknown
+Action Area II,T_-17_16,w362691833,88.4675607,22.6113564,0.9919,strong match,,,,0.392,unknown
+Action Area II,T_-17_17,w362691909,88.4673115,22.6119532,0.732,strong match,,,,0.129,unknown
+Action Area II,T_-17_17,w362692156,88.4674274,22.6114627,0.7582,strong match,,,,0.186,unknown
+Shukhobrishti,T_2_-3,w362882310,88.5137088,22.5670357,0.232,ambiguous,,4.0,13.359,0.915,estimate only
+Biswa Bangla Gate,T_-15_3,w362891045,88.4719879,22.5804693,0.994,strong match,,,4.477,0.851,estimate only
+Biswa Bangla Gate,T_-15_3,w362891057,88.4719243,22.580793,0.9908,strong match,,,,0.104,unknown
+Biswa Bangla Gate,T_-16_3,w362891133,88.4709631,22.5806826,0.9543,strong match,,,15.43,0.909,estimate only
+Action Area I,T_-19_2,w363083576,88.4639062,22.5795087,0.9971,strong match,,,7.281,0.831,estimate only
+Action Area I,T_-19_4,w363083583,88.4619918,22.582954,0.997,strong match,,,,0.422,unknown
+Action Area I,T_-19_4,w363083660,88.4637349,22.5822818,0.9967,strong match,,,,0.649,unknown
+Action Area I,T_-19_4,w363083730,88.4620313,22.5827664,0.9915,strong match,,,,0.38,unknown
+Action Area I,T_-19_3,w363083747,88.4628973,22.5820763,0.966,strong match,,,50.406,0.765,estimate only
+Action Area I,T_-19_4,w363083750,88.4618232,22.5829061,0.9139,strong match,,,4.984,0.791,estimate only
+Action Area I,T_-20_2,w363284514,88.4608538,22.5795842,0.9902,strong match,,,,0.637,unknown
+Action Area I,T_-20_2,w363284579,88.4608875,22.5798462,0.9921,strong match,,,,0.486,unknown
+Action Area I,T_-19_2,w363284596,88.462617,22.5780408,0.9925,strong match,,,,0.058,unknown
+Biswa Bangla Gate,T_-14_2,w514006644,88.4741585,22.5777662,0.972,strong match,,,,0.464,unknown
+Action Area I,T_-19_2,w514284958,88.4615855,22.5783749,0.7506,strong match,,,,0.072,unknown
+Action Area I,T_-19_3,w516770048,88.4617892,22.5812061,0.9934,strong match,,,93.234,0.9,estimate only
+Action Area I,T_-19_3,w535333506,88.4629064,22.5800547,0.8703,strong match,,,,0.365,unknown
+Action Area I,T_-18_3,w630619783,88.4643785,22.5805839,0.9323,strong match,,,,0.424,unknown
+Action Area I,T_-19_3,w630619784,88.4638689,22.5808723,0.9451,strong match,,,,0.438,unknown
+Action Area I,T_-18_3,w630619785,88.464545,22.5811124,0.9526,strong match,,,,0.257,unknown
+Action Area I,T_-18_3,w630619786,88.4641782,22.5811657,0.9978,strong match,,,,0.196,unknown
+Amity University,T_-9_10,w636817189,88.4877776,22.59593,0.9954,strong match,,,,0.256,unknown
+Amity University,T_-8_10,w636817190,88.4884547,22.5957391,0.9926,strong match,,,,0.494,unknown
+Amity University,T_-8_9,w636817191,88.488882,22.5949036,0.9837,strong match,,,,0.748,unknown
+Action Area I;Axis Mall,T_-20_2,w636823925,88.459921,22.5795016,0.9901,strong match,,,,0.738,unknown
+Action Area I,T_-20_3,w636825515,88.4605076,22.5817394,0.9989,strong match,,,,0.683,unknown
+Eco Park,T_-16_9,w673964124,88.4698459,22.5948895,0.9934,strong match,,,,0.547,unknown
+Eco Park,T_-16_9,w673964129,88.4698978,22.595362,0.9926,strong match,,,,0.13,unknown
+Eco Park,T_-16_9,w673964130,88.4702331,22.5952745,0.9975,strong match,,,6.844,0.926,estimate only
+Eco Park,T_-16_10,w673964131,88.4708822,22.5957376,0.9952,strong match,,,8.508,0.96,estimate only
+Eco Park,T_-16_10,w673964132,88.4707761,22.5958484,0.9969,strong match,,,7.102,0.97,estimate only
+Eco Park,T_-16_10,w673964133,88.4709429,22.596405,0.9966,strong match,,,3.883,0.89,estimate only
+Eco Park,T_-16_10,w673964134,88.4714057,22.5977801,0.9934,strong match,,,,0.259,unknown
+Eco Park,T_-18_13,w673964135,88.4658844,22.6045774,0.9905,strong match,,,,0.152,unknown
+Eco Park,T_-17_14,w673964138,88.467928,22.6053996,0.9884,strong match,,,,0.674,unknown
+Eco Park,T_-17_13,w673964142,88.467184,22.6041518,0.9889,strong match,,,,0.097,unknown
+Eco Park,T_-17_13,w673964144,88.4668379,22.6028951,0.9906,strong match,,,,0.022,unknown
+Eco Park,T_-17_13,w673964145,88.4670864,22.6031735,0.7247,strong match,,,,0.702,unknown
+Eco Park,T_-18_12,w673964146,88.4647346,22.6016638,0.9938,strong match,,,4.625,0.898,estimate only
+New Town CBD 2,T_-22_22,w738239311,88.4559186,22.6240433,0.9895,strong match,,,,0.244,unknown
+New Town CBD 2,T_-23_21,w738239312,88.4540508,22.6215448,0.9983,strong match,,,67.82,0.98,estimate only
+New Town CBD 2,T_-23_21,w738239313,88.4534344,22.6221477,0.9957,strong match,,,25.992,0.863,estimate only
+Aliah University,T_-10_7,w892866483,88.4848635,22.5900936,0.9875,strong match,,,,0.748,unknown
+Aliah University,T_-10_7,w892866484,88.4851173,22.5904422,0.9542,strong match,,,20.047,0.98,estimate only
+Aliah University,T_-10_7,w892866485,88.4855181,22.5907145,0.9972,strong match,,,21.242,0.942,estimate only
+Aliah University,T_-10_7,w892866486,88.4857493,22.5903469,0.9438,strong match,,,,0.541,unknown
+Aliah University,T_-9_8,w892866487,88.4859937,22.5912396,0.9736,strong match,,,,0.723,unknown
+Aliah University,T_-9_8,w892866488,88.4861948,22.5918306,0.9536,strong match,,,,0.722,unknown
+Aliah University,T_-9_7,w892866489,88.486748,22.5896043,0.9927,strong match,,,,0.542,unknown
+Aliah University,T_-9_7,w892866490,88.4872603,22.590733,0.9973,strong match,,,,0.741,unknown
+Aliah University,T_-9_7,w892866491,88.4876386,22.5904165,0.9968,strong match,,,6.562,0.883,estimate only
+Aliah University,T_-9_7,w892866492,88.4873617,22.5887704,0.9963,strong match,,,,0.697,unknown
+Aliah University,T_-10_8,w892866493,88.4856783,22.5910182,0.9879,strong match,,,,0.137,unknown
+Aliah University,T_-10_7,w892866494,88.4844004,22.5905616,0.9973,strong match,,,,0.018,unknown
+Aliah University,T_-10_8,w892866495,88.4846767,22.5909848,0.9956,strong match,,,,0.02,unknown
+Aliah University,T_-10_7,w892866496,88.484751,22.5909006,0.9955,strong match,,,,0.02,unknown
+Aliah University,T_-10_7,w892866497,88.4848232,22.5908207,0.9957,strong match,,,,0.02,unknown
+Aliah University,T_-10_7,w892866498,88.4848954,22.5907388,0.998,strong match,,,,0.04,unknown
+Aliah University,T_-9_7,w892866499,88.4878474,22.5891244,0.9796,strong match,,,17.078,0.901,estimate only
+Aliah University,T_-9_7,w892866500,88.4877779,22.5893581,0.9159,strong match,,,,0.396,unknown
+Aliah University,T_-9_7,w892866501,88.4878879,22.589444,0.9924,strong match,,,,0.557,unknown
+Aliah University,T_-9_7,w892866503,88.4862311,22.590856,0.9648,strong match,,,,0.412,unknown
+Aliah University,T_-10_8,w892866504,88.4855457,22.5917364,0.9933,strong match,,,,0.697,unknown
+Aliah University,T_-10_8,w892866505,88.4845579,22.5910586,0.9936,strong match,,,,0.015,unknown
+Eco Park,T_-15_9,w906869324,88.4717421,22.5953923,0.9358,strong match,,,,0.103,unknown
+Eco Park,T_-18_9,w906869326,88.4665243,22.5942388,0.9584,strong match,,,,0.492,unknown
+Eco Park,T_-16_12,w906869327,88.4705318,22.6004254,0.7821,strong match,,,7.336,0.857,estimate only
+Shukhobrishti,T_0_-3,w952878818,88.5092755,22.5677824,0.2376,ambiguous,,,12.086,0.832,estimate only
+Shukhobrishti,T_0_-3,w952878819,88.5094216,22.5679683,0.2995,ambiguous,,,,0.733,unknown
+Biswa Bangla Gate,T_-15_1,w999288374,88.4728687,22.5768776,0.995,strong match,,,15.188,0.919,estimate only
+Biswa Bangla Gate,T_-15_1,w999288416,88.4723431,22.5769966,0.9965,strong match,,,,0.722,unknown
+Biswa Bangla Gate,T_-16_2,w999288435,88.4699076,22.5782187,0.9958,strong match,,,17.883,0.929,estimate only
+Biswa Bangla Gate,T_-16_2,w999288459,88.4704371,22.577612,0.9916,strong match,,,13.719,0.847,estimate only
+Biswa Bangla Gate,T_-16_2,w999288471,88.4698016,22.5779574,0.9946,strong match,,,18.656,0.944,estimate only
+Action Area I,T_-19_2,w999288486,88.4628134,22.5781474,0.9947,strong match,,,,0.683,unknown
+Biswa Bangla Gate,T_-15_1,w999288593,88.4720191,22.5759854,0.9933,strong match,,,15.586,0.924,estimate only
+Action Area II,T_-17_18,w999288599,88.4670323,22.6154495,0.994,strong match,,,,0.579,unknown
+Biswa Bangla Gate,T_-16_1,w999288620,88.4695546,22.5770088,0.9947,strong match,,,,0.741,unknown
+Biswa Bangla Gate,T_-16_1,w999288776,88.4695938,22.5774464,0.9926,strong match,,,,0.714,unknown
+Biswa Bangla Gate,T_-15_1,w999288793,88.4722491,22.5767029,0.9945,strong match,,,,0.641,unknown
+Biswa Bangla Gate,T_-16_2,w999288833,88.470349,22.5778344,0.9962,strong match,,,,0.551,unknown
+Biswa Bangla Gate,T_-16_1,w999288850,88.4702558,22.5773324,0.9932,strong match,,,,0.588,unknown
+Action Area II,T_-18_17,w999288861,88.465596,22.6126532,0.9963,strong match,,,6.242,0.828,estimate only
+Biswa Bangla Gate,T_-16_2,w999288893,88.4701912,22.578156,0.9917,strong match,,,17.133,0.947,estimate only
+Biswa Bangla Gate,T_-16_2,w999288894,88.4700368,22.577684,0.995,strong match,,,17.523,0.922,estimate only
+Action Area II,T_-17_18,w999288906,88.4682785,22.6147747,0.9922,strong match,,,,0.57,unknown
+Biswa Bangla Gate,T_-16_1,w999288909,88.4698866,22.5767951,0.9931,strong match,,,,0.577,unknown
+Biswa Bangla Gate,T_-16_2,w999288953,88.4701803,22.5776569,0.9914,strong match,,,18.219,0.918,estimate only
+Biswa Bangla Gate,T_-16_2,w999288989,88.469942,22.5779327,0.9969,strong match,,,13.797,0.941,estimate only
+Action Area II,T_-17_18,w999289038,88.4671505,22.6141268,0.9897,strong match,,,,0.248,unknown
+Biswa Bangla Gate,T_-16_2,w999289070,88.4694538,22.5782873,0.996,strong match,,,13.898,0.854,estimate only
+Biswa Bangla Gate,T_-16_1,w999289092,88.4700312,22.5769305,0.9931,strong match,,,17.406,0.916,estimate only
+Biswa Bangla Gate,T_-16_2,w999289098,88.4700485,22.5781738,0.9931,strong match,,,20.773,0.897,estimate only
+Biswa Bangla Gate,T_-16_1,w999289134,88.4702077,22.5771516,0.994,strong match,,,,0.477,unknown
+Biswa Bangla Gate,T_-16_2,w999289156,88.4698908,22.5777072,0.9929,strong match,,,17.891,0.967,estimate only
+Biswa Bangla Gate,T_-16_1,w999289162,88.4701644,22.5773521,0.9939,strong match,,,,0.673,unknown
+Biswa Bangla Gate,T_-15_1,w999289238,88.4719141,22.5767422,0.996,strong match,,,25.242,0.894,estimate only
+Action Area II,T_-17_18,w999289241,88.4674155,22.6137965,0.9956,strong match,,,11.805,0.893,estimate only
+Biswa Bangla Gate,T_-16_1,w999289267,88.4693745,22.5774864,0.9926,strong match,,,15.82,0.849,estimate only
+Eco Park,T_-17_16,w999289282,88.4670654,22.6095466,0.7535,strong match,,,,0.743,unknown
+Action Area II,T_-17_17,w999289291,88.4680407,22.6119712,0.9954,strong match,,,,0.652,unknown
+Biswa Bangla Gate,T_-15_1,w999289317,88.4722004,22.5765673,0.9947,strong match,,,,0.698,unknown
+Action Area II,T_-17_16,w999289342,88.4682991,22.6113047,0.9906,strong match,,,14.172,0.785,estimate only
+Action Area II,T_-17_16,w999289343,88.4687472,22.6112135,0.9946,strong match,,,,0.0,unknown
+Action Area I,T_-19_2,w999289378,88.4619388,22.5782536,0.8518,strong match,,,38.461,0.758,estimate only
+Biswa Bangla Gate,T_-16_1,w999289404,88.4697801,22.5774163,0.9953,strong match,,,,0.684,unknown
+Action Area II,T_-17_16,w999289410,88.4683479,22.6112082,0.993,strong match,,,9.383,0.869,estimate only
+Biswa Bangla Gate,T_-16_1,w999289424,88.4697015,22.5768324,0.9917,strong match,,,,0.567,unknown
+Action Area II,T_-17_17,w999289488,88.4685054,22.6123971,0.9933,strong match,,,14.922,0.893,estimate only
+Biswa Bangla Gate,T_-16_1,w999289502,88.4700653,22.5773675,0.9924,strong match,,,,0.555,unknown
+Action Area II,T_-17_16,w999289515,88.4680241,22.6110646,0.9947,strong match,,,14.523,0.88,estimate only
+Action Area II,T_-17_18,w999289520,88.4667903,22.614196,0.9922,strong match,,,,0.621,unknown
+Action Area II,T_-17_18,w999289530,88.468522,22.6147012,0.9613,strong match,,,15.758,0.851,estimate only
+Biswa Bangla Gate,T_-16_1,w999289557,88.4696647,22.5770036,0.9903,strong match,,,11.57,0.879,estimate only
+Biswa Bangla Gate,T_-16_1,w999289596,88.4699294,22.5772047,0.9913,strong match,,,13.773,0.848,estimate only
+Biswa Bangla Gate,T_-16_1,w999289607,88.4691914,22.5775219,0.994,strong match,,,,0.703,unknown
+Biswa Bangla Gate,T_-16_1,w999289618,88.4698843,22.5773957,0.9896,strong match,,,16.695,0.904,estimate only
+Biswa Bangla Gate,T_-16_2,w999289643,88.470224,22.5778707,0.9951,strong match,,,13.844,0.914,estimate only
+Action Area II,T_-17_17,w999289654,88.4679261,22.6119366,0.9939,strong match,,,14.445,0.838,estimate only
+Action Area II,T_-17_17,w999289671,88.4685105,22.613623,0.9957,strong match,,,,0.528,unknown
+Biswa Bangla Gate,T_-16_1,w999289685,88.4700846,22.576776,0.9932,strong match,,,11.672,0.798,estimate only
+Amity University,T_-9_10,w999307541,88.4878209,22.5966849,0.9844,strong match,,,,0.514,unknown
+Action Area I,T_-19_2,w999307582,88.4637423,22.5783963,0.9929,strong match,,,,0.749,unknown
+Action Area I,T_-19_2,w999307583,88.4636089,22.5784148,0.9956,strong match,,,15.5,0.847,estimate only
+Action Area I,T_-19_2,w999307584,88.4634946,22.5784464,0.9939,strong match,,,,0.705,unknown
+Action Area I,T_-19_2,w999307585,88.4632888,22.5781583,0.9889,strong match,,,,0.593,unknown
+Action Area II,T_-17_16,w999309343,88.4684682,22.610895,0.9959,strong match,,,15.617,0.822,estimate only
+Eco Park,T_-17_15,w1145162192,88.4680428,22.6074682,0.8374,strong match,,,,0.744,unknown
+Eco Park,T_-20_15,w1157886182,88.461254,22.6087471,0.7402,strong match,,,,0.469,unknown
+Eco Park,T_-20_15,w1157886183,88.4612952,22.6080764,0.9135,strong match,,,,0.133,unknown
+Eco Park,T_-17_9,w1158154517,88.4689653,22.59499,0.9945,strong match,,,6.016,0.809,estimate only
+Eco Park,T_-16_9,w1158154527,88.469795,22.5947366,0.9935,strong match,,,,0.097,unknown
+Eco Park,T_-16_9,w1158154543,88.4697979,22.5943829,0.8748,strong match,,,,0.033,unknown
+Eco Park,T_-17_9,w1158154544,88.4671239,22.5944429,0.0,clear >2m,,,,0.0,unknown
+Eco Park,T_-15_9,w1158154547,88.471848,22.5955238,0.9831,strong match,,,,0.059,unknown
+Eco Park,T_-15_9,w1158154548,88.4722625,22.5954772,0.9929,strong match,,,,0.306,unknown
+Eco Park,T_-15_10,w1158154549,88.4722065,22.595662,0.9891,strong match,,,,0.228,unknown
+Eco Park,T_-18_12,w1158201996,88.4653942,22.6022755,0.9773,strong match,,,,0.719,unknown
+Eco Park,T_-17_15,w1158240681,88.4671969,22.60811,0.9955,strong match,,,6.078,0.829,estimate only
+Eco Park,T_-19_15,w1158240713,88.4641944,22.6077984,0.9939,strong match,,,,0.423,unknown
+Eco Park,T_-19_15,w1158240714,88.4640338,22.6079,0.9952,strong match,,,,0.649,unknown
+Eco Park,T_-18_14,w1158240726,88.465524,22.6060142,0.9964,strong match,,,,0.046,unknown
+Eco Park,T_-17_14,w1158240730,88.4678573,22.6069035,0.9919,strong match,,,,0.012,unknown
+Eco Park,T_-18_13,w1158240737,88.4657353,22.6029816,0.9854,strong match,,,,0.044,unknown
+Eco Park,T_-17_13,w1158240741,88.4684868,22.6042458,0.8369,strong match,,,,0.188,unknown
+Eco Park,T_-16_13,w1158240754,88.4692633,22.6026437,0.9127,strong match,,,,0.154,unknown
+Eco Park,T_-16_13,w1158240757,88.4698418,22.6024706,0.9886,strong match,,,,0.066,unknown
+Eco Park,T_-16_12,w1158240758,88.4699192,22.6021417,0.8954,strong match,,,,0.492,unknown
+Eco Park,T_-18_15,w1158422520,88.4652346,22.6079842,0.9762,strong match,,,,0.14,unknown
+Eco Park,T_-17_15,w1158422523,88.4674396,22.6091079,0.9631,strong match,,,,0.1,unknown
+Eco Park,T_-17_15,w1158422525,88.4670473,22.6090966,0.9558,strong match,,,,0.596,unknown
+Eco Park,T_-18_16,w1158422526,88.4665939,22.6096496,0.8237,strong match,,,,0.121,unknown
+Eco Park,T_-17_16,w1158422527,88.4667163,22.6099882,0.7929,strong match,,,6.492,0.763,estimate only
+Action Area II;Eco Park,T_-17_16,w1158422528,88.466906,22.6106407,0.6441,strong match,,,,0.153,unknown
+Eco Park,T_-17_9,w1158461743,88.4677303,22.5938721,0.9924,strong match,,,8.617,0.902,estimate only
+Eco Park,T_-17_9,w1158461744,88.4669888,22.5940282,0.9612,strong match,,,,0.576,unknown
+Eco Park,T_-16_13,w1158461745,88.4690812,22.6025543,0.7856,strong match,,,,0.148,unknown
+Eco Park,T_-16_10,w1158461746,88.4706041,22.5964528,0.9186,strong match,,,,0.116,unknown
+Eco Park,T_-16_12,w1158461748,88.4700661,22.6001605,0.996,strong match,,,,0.078,unknown
+Eco Park,T_-19_15,w1158461750,88.463623,22.6090868,0.7099,strong match,,,,0.0,unknown
+Eco Park,T_-18_13,w1158461759,88.4665476,22.6045003,0.9372,strong match,,,,0.45,unknown
+Action Area III,T_-3_-7,w1163418159,88.5010716,22.5582651,0.3098,ambiguous,,5.0,13.539,0.963,estimate only
+Action Area III,T_-3_-7,w1163418160,88.5011266,22.5583964,0.3181,ambiguous,,5.0,16.289,0.836,estimate only
+Action Area III,T_-3_-7,w1163418161,88.5011789,22.5585289,0.3202,ambiguous,,5.0,19.055,0.916,estimate only
+Action Area III,T_-3_-7,w1163418162,88.5008919,22.558737,0.3227,ambiguous,,5.0,11.859,0.812,estimate only
+Action Area III,T_-3_-7,w1163418163,88.5008477,22.5586131,0.316,ambiguous,,5.0,12.586,0.833,estimate only
+Action Area III,T_-4_-7,w1163418172,88.4980889,22.5582753,0.4366,ambiguous,,5.0,,0.64,unknown
+Biswa Bangla Gate,T_-16_2,w1165002023,88.4711512,22.5794406,0.9757,strong match,,,,0.005,unknown
+Action Area I,T_-20_2,r16367045,88.4613406,22.5781991,0.9789,strong match,,,,0.238,unknown
+Biswa Bangla Gate,T_-15_2,w1257433858,88.4718221,22.5786259,0.0,clear >2m,,,,0.065,unknown
+Biswa Bangla Gate,T_-15_2,r17304258,88.472094,22.5786329,0.0,clear >2m,,,,0.071,unknown
+New Town CBD 2,T_-22_22,w1298380760,88.4562532,22.6235714,0.8961,strong match,,,16.164,0.812,estimate only
+New Town CBD 2,T_-22_22,w1298380761,88.456298,22.6237905,0.9719,strong match,,,,0.175,unknown
+New Town CBD 2,T_-22_22,w1298380762,88.4567622,22.6236974,0.9981,strong match,,,,0.324,unknown
+Shukhobrishti,T_2_-2,w1326481835,88.5138611,22.5696734,0.5283,ambiguous,,,49.984,0.879,estimate only
+Shukhobrishti,T_2_-2,w1326481836,88.513596,22.5697475,0.4536,ambiguous,,,,0.088,unknown
+Shukhobrishti,T_2_-2,w1326481837,88.5132585,22.5698461,0.5533,ambiguous,,,41.719,0.924,estimate only
+Shukhobrishti,T_2_-2,w1326481838,88.512983,22.5699324,0.4619,ambiguous,,,45.547,0.891,estimate only
+Shukhobrishti,T_2_-2,w1326481839,88.5127054,22.570019,0.3688,ambiguous,,,52.492,0.85,estimate only
+Shukhobrishti,T_1_-2,w1326481840,88.512421,22.5701038,0.2556,ambiguous,,,,0.73,unknown
+Shukhobrishti,T_1_-2,w1326481841,88.5121932,22.5701709,0.3463,ambiguous,,,,0.223,unknown
+Shukhobrishti,T_1_-2,w1326481842,88.5118825,22.5702482,0.6208,strong match,,,43.18,0.874,estimate only
+Shukhobrishti,T_1_-2,w1326481843,88.5116636,22.5703145,0.6092,strong match,,,,0.712,unknown
+Shukhobrishti,T_1_-2,w1326481844,88.5114495,22.5703817,0.6135,strong match,,,50.055,0.94,estimate only
+Shukhobrishti,T_1_-1,w1326481845,88.5112131,22.5704512,0.5876,ambiguous,,,,0.642,unknown
+Shukhobrishti,T_1_-2,w1326482872,88.5110814,22.5700521,0.6012,strong match,,,34.133,0.776,estimate only
+Shukhobrishti,T_1_-2,w1326482873,88.5113085,22.5699773,0.5746,ambiguous,,,45.844,0.954,estimate only
+Shukhobrishti,T_1_-2,w1326482874,88.5115286,22.5699123,0.596,ambiguous,,,45.945,0.934,estimate only
+Shukhobrishti,T_1_-2,w1326482875,88.5117534,22.5698485,0.6363,strong match,,,46.5,0.915,estimate only
+Shukhobrishti,T_1_-2,w1326482876,88.5120718,22.5697434,0.3441,ambiguous,,,,0.237,unknown
+Shukhobrishti,T_1_-2,w1326482877,88.5123142,22.5696704,0.3065,ambiguous,,,44.633,0.821,estimate only
+Shukhobrishti,T_2_-2,w1326482878,88.5125807,22.5695895,0.3477,ambiguous,,,48.133,0.87,estimate only
+Shukhobrishti,T_2_-2,w1326482879,88.5128603,22.5695077,0.4527,ambiguous,,,57.562,0.917,estimate only
+Shukhobrishti,T_2_-2,w1326482880,88.5131251,22.5694316,0.5153,ambiguous,,,41.531,0.939,estimate only
+Shukhobrishti,T_2_-2,w1326482881,88.5134614,22.5693392,0.4677,ambiguous,,,,0.041,unknown
+Shukhobrishti,T_2_-2,w1326482882,88.5137412,22.5692582,0.5889,ambiguous,,,42.719,0.752,estimate only
+Shukhobrishti,T_1_-2,w1326486339,88.5121431,22.5693289,0.3173,ambiguous,,,53.195,0.799,estimate only
+Shukhobrishti,T_1_-2,w1326486340,88.5118889,22.5694077,0.2522,ambiguous,,,,0.726,unknown
+Shukhobrishti,T_1_-2,w1326486341,88.5116447,22.5694806,0.2131,ambiguous,,,,0.045,unknown
+Shukhobrishti,T_1_-2,w1326486342,88.5112785,22.5695866,0.3881,ambiguous,,,53.688,0.9,estimate only
+Shukhobrishti,T_1_-2,w1326486343,88.5110086,22.5696662,0.4007,ambiguous,,,52.438,0.808,estimate only
+Shukhobrishti,T_1_-2,w1326486344,88.5103579,22.5702684,0.5855,ambiguous,,,46.383,0.868,estimate only
+Shukhobrishti,T_1_-2,w1326486345,88.5100732,22.5703548,0.5725,ambiguous,,,,0.028,unknown
+Shukhobrishti,T_0_-1,w1326486346,88.5087034,22.5707487,0.52,ambiguous,,,,0.592,unknown
+Shukhobrishti,T_0_-1,w1326486347,88.5089523,22.5706767,0.5305,ambiguous,,,45.523,0.801,estimate only
+Shukhobrishti,T_0_-1,w1326486348,88.5091996,22.5706104,0.3695,ambiguous,,,51.133,0.839,estimate only
+Shukhobrishti,T_0_-1,w1326486349,88.5094485,22.5705437,0.217,ambiguous,,,53.797,0.855,estimate only
+Shukhobrishti,T_0_-1,w1326486350,88.5087606,22.5711553,0.4424,ambiguous,,,54.273,0.76,estimate only
+Shukhobrishti,T_0_-1,w1326486351,88.5090008,22.5710825,0.5878,ambiguous,,,62.25,0.86,estimate only
+Shukhobrishti,T_0_-1,w1326486352,88.5092471,22.5710078,0.5999,ambiguous,,,63.477,0.835,estimate only
+Shukhobrishti,T_0_-1,w1326486353,88.5096851,22.5708916,0.6953,strong match,,,,0.06,unknown
+Shukhobrishti,T_0_-1,w1326486354,88.5099765,22.5708041,0.5765,ambiguous,,,47.586,0.807,estimate only
+Shukhobrishti,T_1_-1,w1326486355,88.5102652,22.5707254,0.6266,strong match,,,40.578,0.825,estimate only
+Shukhobrishti,T_1_-1,w1326486356,88.5105309,22.5706456,0.6257,strong match,,,53.914,0.851,estimate only
+Biswa Bangla Gate,T_-16_1,w1372630529,88.4701465,22.5769018,0.7919,strong match,,,13.516,0.876,estimate only
+Biswa Bangla Gate,T_-16_1,w1372630530,88.4698106,22.5767994,0.9872,strong match,,,11.914,0.915,estimate only
+Biswa Bangla Gate,T_-16_1,w1372630532,88.4697521,22.5772048,0.9857,strong match,,,15.727,0.913,estimate only
+Biswa Bangla Gate,T_-16_1,w1372630533,88.469977,22.5773769,0.9887,strong match,,,12.031,0.777,estimate only
+Biswa Bangla Gate,T_-16_1,w1372630534,88.469692,22.5774238,0.9923,strong match,,,,0.309,unknown
+Biswa Bangla Gate,T_-16_1,w1372630535,88.4694871,22.5774679,0.9911,strong match,,,,0.639,unknown
+Biswa Bangla Gate,T_-16_1,w1372630536,88.4695487,22.5772432,0.9879,strong match,,,13.039,0.805,estimate only
+Biswa Bangla Gate,T_-16_2,w1372632478,88.46908,22.5777714,0.9962,strong match,,,,0.563,unknown
+Biswa Bangla Gate,T_-16_2,w1372632479,88.4691776,22.5780604,0.9965,strong match,,,16.68,0.863,estimate only
+Biswa Bangla Gate,T_-16_2,w1372632480,88.4700741,22.5778783,0.9923,strong match,,,12.836,0.93,estimate only
+Biswa Bangla Gate,T_-16_2,w1372632481,88.470316,22.5776024,0.9973,strong match,,,15.523,0.918,estimate only
+Biswa Bangla Gate,T_-16_2,w1372632482,88.469755,22.5776962,0.9933,strong match,,,18.078,0.936,estimate only
+Biswa Bangla Gate,T_-16_3,w1372633527,88.4695088,22.580296,0.994,strong match,,,16.5,0.98,estimate only
+Biswa Bangla Gate,T_-16_3,w1372633528,88.4696674,22.5802584,0.9958,strong match,,,15.461,0.955,estimate only
+Biswa Bangla Gate,T_-16_3,w1372633606,88.4700963,22.580393,0.9925,strong match,,,,0.67,unknown
+Biswa Bangla Gate,T_-16_3,w1372633607,88.470327,22.5803397,0.9952,strong match,,,17.602,0.803,estimate only
+Biswa Bangla Gate,T_-16_3,w1372633608,88.4703806,22.5805651,0.9953,strong match,,,18.797,0.917,estimate only
+Biswa Bangla Gate,T_-16_3,w1372633609,88.4702499,22.5807731,0.9947,strong match,,,15.016,0.901,estimate only
+Biswa Bangla Gate,T_-16_3,w1372633610,88.4703646,22.580749,0.9961,strong match,,,13.719,0.923,estimate only
+Biswa Bangla Gate,T_-16_3,w1372633611,88.4707093,22.5807032,0.9941,strong match,,,19.07,0.937,estimate only
+Biswa Bangla Gate,T_-16_3,w1372633612,88.4708286,22.5806871,0.9952,strong match,,,19.711,0.917,estimate only
+Biswa Bangla Gate,T_-16_3,w1372635009,88.4710775,22.581131,0.9953,strong match,,,10.812,0.825,estimate only
+Biswa Bangla Gate,T_-16_3,w1372635010,88.4710453,22.5809577,0.9953,strong match,,,,0.68,unknown
+Biswa Bangla Gate,T_-16_3,w1372635011,88.4712062,22.5810072,0.9934,strong match,,,15.438,0.889,estimate only
+Biswa Bangla Gate,T_-16_3,w1372635012,88.4712384,22.5810939,0.9929,strong match,,,,0.722,unknown
+Biswa Bangla Gate,T_-16_3,w1372635013,88.4712464,22.5811806,0.9951,strong match,,,,0.588,unknown
+Biswa Bangla Gate,T_-15_3,w1372635014,88.4712733,22.5812685,0.9943,strong match,,,13.445,0.787,estimate only
+Biswa Bangla Gate,T_-15_3,w1372635019,88.4715348,22.5812462,0.9943,strong match,,,12.656,0.814,estimate only
+Biswa Bangla Gate,T_-15_3,w1372635020,88.4715147,22.581157,0.9935,strong match,,,,0.738,unknown
+Biswa Bangla Gate,T_-15_3,w1372635021,88.4714919,22.5810691,0.9928,strong match,,,,0.674,unknown
+Biswa Bangla Gate,T_-15_3,w1372635022,88.471461,22.5808945,0.9917,strong match,,,8.875,0.932,estimate only
+Action Area I,T_-18_3,w1372637341,88.4649026,22.5820337,0.9948,strong match,,,15.852,0.953,estimate only
+Action Area I,T_-18_3,w1372637342,88.4647542,22.5820563,0.9935,strong match,,,11.078,0.847,estimate only
+Action Area I,T_-18_3,w1372637343,88.4646201,22.5820807,0.9949,strong match,,,15.141,0.937,estimate only
+Action Area I,T_-18_4,w1372637344,88.4643294,22.5821351,0.9955,strong match,,,13.422,0.94,estimate only
+Shukhobrishti,T_0_-2,w1372952291,88.5089406,22.5685673,0.2375,ambiguous,,,14.555,0.857,estimate only
+Shukhobrishti,T_0_-2,w1372952292,88.50909,22.568724,0.2039,ambiguous,,,,0.231,unknown
+Shukhobrishti,T_0_-2,w1372952293,88.5084717,22.5690362,0.1807,ambiguous,,,,0.699,unknown
+Shukhobrishti,T_0_-2,w1372952294,88.5080982,22.5687666,0.3049,ambiguous,,,,0.694,unknown
+Shukhobrishti,T_0_-2,w1372952295,88.5082655,22.5688961,0.227,ambiguous,,,14.414,0.848,estimate only
+Shukhobrishti,T_-1_-2,w1372952296,88.5060631,22.5696065,0.231,ambiguous,,,13.953,0.794,estimate only
+Shukhobrishti,T_-1_-2,w1372952297,88.505613,22.5700743,0.2761,ambiguous,,,,0.703,unknown
+Shukhobrishti,T_-1_-2,w1372952298,88.5055998,22.5698728,0.4456,ambiguous,,,13.672,0.765,estimate only
+Shukhobrishti,T_-1_-2,w1372952299,88.5058202,22.5695676,0.505,ambiguous,,,13.094,0.844,estimate only
+Shukhobrishti,T_-1_-2,w1372952300,88.5062009,22.5697448,0.2311,ambiguous,,,12.703,0.878,estimate only
+Shukhobrishti,T_-1_-2,w1372952301,88.5063527,22.5698548,0.2311,ambiguous,,,13.82,0.774,estimate only
+Shukhobrishti,T_-1_-2,w1372952302,88.5065349,22.5699755,0.2312,ambiguous,,,,0.608,unknown
+Shukhobrishti,T_-1_-2,w1372952303,88.5066749,22.57012,0.2312,ambiguous,,,,0.746,unknown
+Shukhobrishti,T_-1_-2,w1372952304,88.5057026,22.570245,0.2162,ambiguous,,,,0.733,unknown
+Shukhobrishti,T_-1_-1,w1372952305,88.5056902,22.5704531,0.276,ambiguous,,,,0.562,unknown
+Shukhobrishti,T_-1_-1,w1372952306,88.5056889,22.570646,0.4421,ambiguous,,,13.383,0.874,estimate only
+Shukhobrishti,T_-1_-1,w1372952307,88.5061921,22.5716712,0.2317,ambiguous,,,10.062,0.788,estimate only
+Shukhobrishti,T_-1_-1,w1372952308,88.5059517,22.5711517,0.2761,ambiguous,,,11.781,0.87,estimate only
+Shukhobrishti,T_-1_-1,w1372952309,88.5058132,22.57099,0.4606,ambiguous,,,9.602,0.782,estimate only
+Shukhobrishti,T_-1_-1,w1372952310,88.5060637,22.571308,0.2279,ambiguous,,,,0.738,unknown
+Shukhobrishti,T_-1_-1,w1372952311,88.5061254,22.5714934,0.2336,ambiguous,,,9.859,0.846,estimate only
+Shukhobrishti,T_-1_-1,w1372952312,88.5060751,22.5705727,0.24,ambiguous,,,14.211,0.806,estimate only
+Shukhobrishti,T_-1_-1,w1372952313,88.5061421,22.5708103,0.8919,strong match,,4.0,,0.631,unknown
+Shukhobrishti,T_-1_-2,w1372952314,88.507106,22.5697222,0.2894,ambiguous,,,14.922,0.901,estimate only
+Shukhobrishti,T_-1_-1,w1372952315,88.5071969,22.5723405,0.1482,ambiguous,,,15.953,0.84,estimate only
+Shukhobrishti,T_-1_0,w1372952316,88.5075079,22.5728197,0.2368,ambiguous,,,12.922,0.753,estimate only
+Shukhobrishti,T_0_-1,w1372952317,88.5082026,22.5724247,0.1549,ambiguous,,,,0.736,unknown
+Shukhobrishti,T_0_0,w1372952318,88.5084842,22.572945,0.1646,ambiguous,,,,0.644,unknown
+Shukhobrishti,T_0_-1,w1372952319,88.507896,22.5721349,0.3135,ambiguous,,,,0.721,unknown
+Shukhobrishti,T_0_-1,w1372952320,88.507951,22.5723181,0.3134,ambiguous,,,,0.711,unknown
+Shukhobrishti,T_-1_-1,w1372952321,88.5074677,22.5726463,0.2368,ambiguous,,,,0.721,unknown
+Shukhobrishti,T_-1_0,w1372952322,88.5076393,22.573003,0.2356,ambiguous,,,,0.698,unknown
+Shukhobrishti,T_0_0,w1372952323,88.5076823,22.5731788,0.2368,ambiguous,,,12.391,0.779,estimate only
+Shukhobrishti,T_0_0,w1372952324,88.5077251,22.5733646,0.2358,ambiguous,,,13.898,0.808,estimate only
+Shukhobrishti,T_0_0,w1372952325,88.5084269,22.5727788,0.1695,ambiguous,,,15.219,0.761,estimate only
+Shukhobrishti,T_-1_-1,w1372952326,88.5073272,22.5724866,0.1695,ambiguous,,,,0.63,unknown
+Shukhobrishti,T_0_-1,w1372952327,88.5082777,22.572593,0.1515,ambiguous,,,14.805,0.772,estimate only
+Shukhobrishti,T_0_0,w1372952328,88.5084815,22.5731292,0.1455,ambiguous,,,14.961,0.786,estimate only
+Shukhobrishti,T_0_0,w1372952329,88.5085335,22.573297,0.1486,ambiguous,,,15.898,0.803,estimate only
+Shukhobrishti,T_0_0,w1372952330,88.5084733,22.5735195,0.2153,ambiguous,,,14.664,0.825,estimate only
+Shukhobrishti,T_0_0,w1372952331,88.5077248,22.5735411,0.1678,ambiguous,,,,0.617,unknown
+Shukhobrishti,T_0_0,w1372952332,88.5077865,22.5737132,0.1707,ambiguous,,,,0.637,unknown
+Shukhobrishti,T_0_0,w1372952333,88.5077869,22.5739085,0.1466,ambiguous,,,13.859,0.752,estimate only
+Shukhobrishti,T_0_0,w1372952334,88.5081666,22.5739977,0.2087,ambiguous,,,12.234,0.791,estimate only
+Shukhobrishti,T_-1_0,w1372952335,88.5073985,22.5742543,0.2822,ambiguous,,,12.297,0.762,estimate only
+Shukhobrishti,T_-1_0,w1372952336,88.5074555,22.5744326,0.2821,ambiguous,,,11.016,0.819,estimate only
+Shukhobrishti,T_0_0,w1372952337,88.5080388,22.5742518,0.282,ambiguous,,,,0.603,unknown
+Shukhobrishti,T_0_0,w1372952338,88.5078277,22.574469,0.1466,ambiguous,,,,0.684,unknown
+Shukhobrishti,T_0_0,w1372952339,88.5077949,22.5746731,0.1809,ambiguous,,,,0.681,unknown
+Shukhobrishti,T_-1_0,w1372952340,88.5069434,22.5747378,0.1466,ambiguous,,,8.641,0.757,estimate only
+Shukhobrishti,T_-1_0,w1372952341,88.5068695,22.5745572,0.1466,ambiguous,,,,0.677,unknown
+Shukhobrishti,T_-1_0,w1372952342,88.5069943,22.5749085,0.1466,ambiguous,,,10.328,0.848,estimate only
+Shukhobrishti,T_-1_1,w1372952343,88.5071695,22.575058,0.2411,ambiguous,,,11.891,0.849,estimate only
+Shukhobrishti,T_0_0,w1372952344,88.5076645,22.5749015,0.4315,ambiguous,,,12.062,0.823,estimate only
+Shukhobrishti,T_0_0,w1372952345,88.5084002,22.5737332,0.4181,ambiguous,,,13.406,0.804,estimate only
+Shukhobrishti,T_1_-2,w1409266688,88.5117373,22.5689034,0.0855,ambiguous,,,,0.72,unknown
+Shukhobrishti,T_1_-2,w1409266689,88.5105513,22.5690895,0.201,ambiguous,,,,0.684,unknown
+Shukhobrishti,T_0_-2,w1409266690,88.5088251,22.5698346,0.0747,ambiguous,,,51.477,0.914,estimate only
+Shukhobrishti,T_0_-2,w1409266691,88.5096296,22.5694192,0.1223,ambiguous,,15.0,,0.729,unknown
+Biswa Bangla Gate,T_-15_3,w1410015352,88.4716538,22.5809838,0.9866,strong match,,,,0.0,unknown
+Shukhobrishti,T_0_-1,w1501055007,88.5083055,22.5712813,0.4934,ambiguous,,,,0.706,unknown
+Shukhobrishti,T_0_-1,w1501067542,88.5079004,22.5714153,0.6684,strong match,,,58.156,0.882,estimate only
+Shukhobrishti,T_-1_-1,w1501067543,88.5076063,22.5715012,0.74,strong match,,,,0.685,unknown
+Shukhobrishti,T_-1_-1,w1501067544,88.5072616,22.5715891,0.6299,strong match,,14.0,57.438,0.812,estimate only
+Shukhobrishti,T_0_0,w1513154939,88.5099099,22.5727268,0.1429,ambiguous,,,11.086,0.78,estimate only
+Shukhobrishti,T_0_-1,w1513154940,88.5098772,22.5725528,0.143,ambiguous,,,9.203,0.794,estimate only
+Shukhobrishti,T_0_-1,w1513154941,88.5098078,22.5723936,0.1429,ambiguous,,,,0.645,unknown
+Shukhobrishti,T_1_0,w1513154942,88.5108937,22.572833,0.1428,ambiguous,,,11.336,0.817,estimate only
+Shukhobrishti,T_1_-1,w1513154943,88.510699,22.5723098,0.1429,ambiguous,,,,0.609,unknown
+Shukhobrishti,T_1_-1,w1513154944,88.5106531,22.5721323,0.1429,ambiguous,,,8.523,0.773,estimate only
+Shukhobrishti,T_1_-1,w1513154945,88.5108306,22.5724652,0.2309,ambiguous,,,,0.744,unknown
+Shukhobrishti,T_1_-1,w1513154946,88.51089,22.5726338,0.2308,ambiguous,,,,0.717,unknown
+Shukhobrishti,T_1_0,w1513154947,88.511002,22.5729634,0.2308,ambiguous,,,10.578,0.842,estimate only
+Shukhobrishti,T_1_0,w1513154949,88.5102362,22.5728322,0.4684,ambiguous,,,10.008,0.791,estimate only
+Shukhobrishti,T_1_0,w1513154950,88.5114684,22.572692,0.0,clear >2m,,,4.016,0.946,estimate only
+Shukhobrishti,T_0_-1,w1513154951,88.5098916,22.5720883,0.3236,ambiguous,,,,0.497,unknown
+Shukhobrishti,T_1_-1,w1513154952,88.5106896,22.5718555,0.3238,ambiguous,,,49.516,0.765,estimate only
+Shukhobrishti,T_1_-1,w1513154953,88.5105941,22.5714964,0.278,ambiguous,,,,0.0,unknown
+Shukhobrishti,T_0_-1,w1513154954,88.5092138,22.5723032,0.3333,ambiguous,,,,0.06,unknown
+Shukhobrishti,T_0_-1,w1513154955,88.509783,22.5717165,0.3332,ambiguous,,,,0.0,unknown
+Action Area I,T_-19_2,w1525033998,88.4622663,22.5787809,0.845,strong match,,,31.828,0.867,estimate only

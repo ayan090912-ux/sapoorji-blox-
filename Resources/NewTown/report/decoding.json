@@ -1,0 +1,108 @@
+{
+  "kolkata": {
+    "core_bounds": [
+      88.32499759236944,
+      22.53799954853273,
+      88.37300428210263,
+      22.603001805869074
+    ],
+    "outer_bounds": [
+      88.29846988357463,
+      22.448663205417606,
+      88.47940695126202,
+      22.659227539503384
+    ],
+    "tile_slots": 146,
+    "nonempty_tiles": 137,
+    "core_buildings": 27717,
+    "core_roads": 5322,
+    "outer_buildings": 49536,
+    "outer_roads": 9793
+  },
+  "metro": [
+    {
+      "name": "Blue Line",
+      "source_open_flag": true,
+      "source_station_count_full_route": 25,
+      "window_km": 0,
+      "priority_km": 0
+    },
+    {
+      "name": "Green Line",
+      "source_open_flag": true,
+      "source_station_count_full_route": 12,
+      "window_km": 2.387,
+      "priority_km": 0
+    },
+    {
+      "name": "Purple Line",
+      "source_open_flag": true,
+      "source_station_count_full_route": 7,
+      "window_km": 0,
+      "priority_km": 0
+    },
+    {
+      "name": "Orange Line",
+      "source_open_flag": true,
+      "source_station_count_full_route": 9,
+      "window_km": 0,
+      "priority_km": 0
+    },
+    {
+      "name": "Yellow Line",
+      "source_open_flag": true,
+      "source_station_count_full_route": 4,
+      "window_km": 3.465,
+      "priority_km": 0
+    },
+    {
+      "name": "Orange Line, not open yet",
+      "source_open_flag": false,
+      "source_station_count_full_route": 14,
+      "window_km": 17.977,
+      "priority_km": 2.265
+    },
+    {
+      "name": "Purple Line, not open yet",
+      "source_open_flag": false,
+      "source_station_count_full_route": 0,
+      "window_km": 0,
+      "priority_km": 0
+    }
+  ],
+  "mohanagar": {
+    "total": 340711,
+    "snapshot": {
+      "osm": "2026-12-26T23:58:51Z",
+      "built": "2026-12-27T00:10:09Z"
+    },
+    "chunks": 14,
+    "height_sources_none_mapped_satellite": [
+      29589,
+      1020,
+      310102
+    ],
+    "index_bounds": [
+      88.24048,
+      22.43256,
+      88.46074,
+      22.63402
+    ]
+  },
+  "game_stored": {
+    "shapes": 47279,
+    "ways_paths": 7912,
+    "trees": 7616,
+    "place_ids": 440
+  },
+  "reference_bbox": [
+    88.413,
+    22.53,
+    88.543,
+    22.652
+  ],
+  "temporal_check": {
+    "n": 6,
+    "median_abs_difference_m": 3.51
+  }
+}

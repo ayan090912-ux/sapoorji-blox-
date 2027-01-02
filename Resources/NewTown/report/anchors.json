@@ -1,0 +1,106 @@
+{
+  "Action Area I": {
+    "id": "n10792425144",
+    "extent": "300m radius around mapped centroid",
+    "centroid_lon_lat": [
+      88.4623797,
+      22.5807042
+    ]
+  },
+  "Action Area II": {
+    "id": "n10792425143",
+    "extent": "300m radius around mapped centroid",
+    "centroid_lon_lat": [
+      88.4665536,
+      22.6129078
+    ]
+  },
+  "Action Area III": {
+    "id": "n10792425142",
+    "extent": "300m radius around mapped centroid",
+    "centroid_lon_lat": [
+      88.4991673,
+      22.5569919
+    ]
+  },
+  "New Town CBD 2": {
+    "id": "n3320436569",
+    "extent": "300m radius around mapped centroid",
+    "centroid_lon_lat": [
+      88.4559765,
+      22.6213721
+    ]
+  },
+  "Biswa Bangla Gate": {
+    "id": "r17304258",
+    "extent": "300m radius around mapped centroid",
+    "centroid_lon_lat": [
+      88.4718105,
+      22.5786346
+    ]
+  },
+  "Amity University": {
+    "id": "w513994267",
+    "extent": "OSM polygon",
+    "centroid_lon_lat": [
+      88.4879652,
+      22.5960173
+    ]
+  },
+  "St Xavier's University": {
+    "id": "w511546889",
+    "extent": "OSM polygon",
+    "centroid_lon_lat": [
+      88.4880365,
+      22.560649
+    ]
+  },
+  "Aliah University": {
+    "id": "w511546893",
+    "extent": "OSM polygon",
+    "centroid_lon_lat": [
+      88.486005,
+      22.5902036
+    ]
+  },
+  "DPS Megacity": {
+    "id": "w514438512",
+    "extent": "OSM polygon",
+    "centroid_lon_lat": [
+      88.4992191,
+      22.5889049
+    ]
+  },
+  "Shukhobrishti": {
+    "id": "w317129003",
+    "extent": "OSM polygon",
+    "centroid_lon_lat": [
+      88.5108654,
+      22.5701238
+    ]
+  },
+  "Eco Park": {
+    "id": "r9365696",
+    "extent": "park plus water r7072029",
+    "centroid_lon_lat": [
+      88.4664319,
+      22.6034475
+    ]
+  },
+  "Axis Mall": {
+    "id": "w636823925",
+    "extent": "OSM polygon",
+    "centroid_lon_lat": [
+      88.459928,
+      22.5795368
+    ]
+  },
+  "Tata Medical Centre": {
+    "id": "w514421523",
+    "extent": "OSM polygon",
+    "centroid_lon_lat": [
+      88.4803248,
+      22.5771798
+    ]
+  }
+}
