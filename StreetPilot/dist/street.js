@@ -27,7 +27,7 @@
    }
   }
   let pref;try{pref=localStorage.getItem('nt-quality')}catch{}
-  quality(q.get('quality')||(photo?'high':pref)||(E.mobile?'low':'high'));
+  quality(q.get('quality')||(photo?'high':pref)||(E.mobile?'low':cpu?'medium':'high'));
   const blocks=E.blocks.filter(pick);
   function select(){
    const [x,z,tx,ty,tz]=views[view-1]||views[0],yaw=Math.atan2(x-tx,z-tz);
