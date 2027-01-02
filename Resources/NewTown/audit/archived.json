@@ -1,0 +1,846 @@
+{
+ "Blender/NewTown_Landmarks.blend": [
+  "e09b8145e79c959e8b54132939e93fbb7d076e6e",
+  616322
+ ],
+ "Source/blender/models/facade.glb": [
+  "8125a59df7e64a9a186c44948334e7300cbd03e7",
+  46864
+ ],
+ "Source/blender/models/verge.glb": [
+  "206af88509a2ac0d0fcedf1435717feb72a0611d",
+  758324
+ ],
+ "Source/blender/scenes/facade.blend": [
+  "2bb6b57fd1dc55085228f8442026d5bdcf12d347",
+  104058
+ ],
+ "Source/blender/scenes/verge.blend": [
+  "31954ab271cd5c20b1eee184b987b7238d566e7c",
+  339210
+ ],
+ "Source/boulevard/Street-06.zip": [
+  "15b04069401ffacdc65dee568d35b072e58f2177",
+  5384375
+ ],
+ "Source/buildings/T_-12_3.blend": [
+  "9d1d67bfa6cb1e2b6157cdc398f554afe85860b9",
+  546116
+ ],
+ "Source/buildings/T_-12_3.glb": [
+  "06fec9a4f26c0e31a083536909d28163312cb5c5",
+  1854072
+ ],
+ "Source/buildings/T_-14_2.blend": [
+  "09528003c2f8c1e15fb2d1e3f1151fc5c7a4a94f",
+  555080
+ ],
+ "Source/buildings/T_-14_2.glb": [
+  "64a03e7e12c41c649b91d6d951bbbba38e9a8a8e",
+  1874696
+ ],
+ "Source/buildings/T_-6_-5.blend": [
+  "a54aa4b58d8e9f42aa23eb1e0150de32e7cb99db",
+  574949
+ ],
+ "Source/buildings/T_-6_-5.glb": [
+  "fa7d89b01143419f5b41b268e171eee238aac116",
+  2057932
+ ],
+ "Source/buildings/T_-7_-5.blend": [
+  "f1bcee298c61a6017de87e32c9b3cc49ba708257",
+  253065
+ ],
+ "Source/buildings/T_-7_-5.glb": [
+  "bdc3d6b5eb148452c7bbb946f196fb3f7497c329",
+  759600
+ ],
+ "Source/buildings/T_-8_-6.blend": [
+  "0f41997d2422bfe3be96d86f7dd73c09b80ded7c",
+  630818
+ ],
+ "Source/buildings/T_-8_-6.glb": [
+  "285754e6f2ddf4099df3321a322298915c70afbf",
+  2192116
+ ],
+ "Source/buildings/packs/Streets-01.zip": [
+  "bfe18b031d73b5522307b778d915f02f2b42c6ae",
+  6943152
+ ],
+ "Source/buildings/packs/Streets-02.zip": [
+  "950db10949b57eabfa3f398aaf8efecd9b138e97",
+  7278166
+ ],
+ "Source/buildings/packs/Streets-03.zip": [
+  "0695bfa8490aa1537d21ec0e532712b37d980d6c",
+  7241417
+ ],
+ "Source/buildings/packs/Streets-04.zip": [
+  "c804fbcb53d8e51ed6895f7a331d4f7b7857c590",
+  4599555
+ ],
+ "Source/campuses/T_-12_3.blend": [
+  "08cdea368af801404dbae0f39e31cb822a9f9ba7",
+  544966
+ ],
+ "Source/campuses/T_-12_3.glb": [
+  "02bc66a96768e717e9858f8f28cda8ca03751e30",
+  2024848
+ ],
+ "Source/campuses/T_-16_-1.blend": [
+  "0ec2ac5746ac5d9dcfd7aee81735277761a98bb7",
+  248782
+ ],
+ "Source/campuses/T_-16_-1.glb": [
+  "9fb79216c5a456dcd0e5bb18286009af27a42429",
+  608872
+ ],
+ "Source/campuses/T_-9_7.blend": [
+  "5ae32bc3cfd0b8ba05d1b94e265ceabbccc5e61d",
+  481179
+ ],
+ "Source/campuses/T_-9_7.glb": [
+  "da54c68fe9e661824da11c66f66a252899878f52",
+  1617232
+ ],
+ "Source/campuses/gaps.zip": [
+  "3c0da8a6289edc7a333205a19df14e3fd43ab4f1",
+  565923
+ ],
+ "Source/city/T_-12_3.blend": [
+  "ac54d7a79ce4294e87124ed8f7b48be40ea62f4a",
+  95803
+ ],
+ "Source/city/T_-12_3.glb": [
+  "821dcaa8b9d62712c79b7196e0827ff7208b2fdf",
+  20720
+ ],
+ "Source/city/T_-13_3.blend": [
+  "cb3345377b0ab285a32f22903c19eb09876f10cf",
+  97055
+ ],
+ "Source/city/T_-13_3.glb": [
+  "0f27b5aff4a7953eb32ea1fad083aff7f05584b6",
+  25768
+ ],
+ "Source/city/T_-13_4.blend": [
+  "b13f9e2dc10698d53a0b04a389220fb35b75834a",
+  92752
+ ],
+ "Source/city/T_-13_4.glb": [
+  "aa5bf5764797c2a8c2fedcb796bf35d44bb03199",
+  10196
+ ],
+ "Source/city/T_-16_-1.blend": [
+  "b9be4136f52d4279a0b2e61c65c62fbc9910ec1c",
+  103603
+ ],
+ "Source/city/T_-16_-1.glb": [
+  "b346f1fa6ebe9077c73ca45fdc799885061304cd",
+  56908
+ ],
+ "Source/city/T_-4_6.blend": [
+  "21e180321d31d03ca08da4aa48b6210a88497fef",
+  97522
+ ],
+ "Source/city/T_-4_6.glb": [
+  "ef789865dd39df61e410ac7ee1447ae5f6dbc8f8",
+  29296
+ ],
+ "Source/city/T_-4_7.blend": [
+  "3fec20b8f3d2451c2f8395b67dad5b00fb90d0e4",
+  101319
+ ],
+ "Source/city/T_-4_7.glb": [
+  "22772403a6ce52ac48883376bfa8e650a099d6d6",
+  47068
+ ],
+ "Source/district/T_-12_3.blend": [
+  "81d6b9b38f8efcdb65f1d69b5d716259e23bd0b7",
+  104579
+ ],
+ "Source/district/T_-12_3.glb": [
+  "b71a1b1fd18fe05b656c501058535c4fc03d9e78",
+  53508
+ ],
+ "Source/district/T_-15_11.blend": [
+  "2f8c514de80858e3293013eee2b96eb9f8283582",
+  91225
+ ],
+ "Source/district/T_-15_11.glb": [
+  "d9121723873044397214c7e29809288d7bd396d8",
+  8932
+ ],
+ "Source/district/T_-17_21.blend": [
+  "8a9b1a53e72f291ac9df0e5dfb955024c5c0baab",
+  111530
+ ],
+ "Source/district/T_-17_21.glb": [
+  "9d085d67b739f2f090d2e324e804a4c4719a2f73",
+  90580
+ ],
+ "Source/district/T_-31_0.blend": [
+  "15ff19e8a4fa8946f35f9747bc9cc64b6149dab7",
+  106650
+ ],
+ "Source/district/T_-31_0.glb": [
+  "1141c0cf0a81cc1679d957a223c2c74413fd3750",
+  65832
+ ],
+ "Source/district/T_-5_-5.blend": [
+  "36c7e176fb194d2d392b6aedce645d507c755bc7",
+  108475
+ ],
+ "Source/district/T_-5_-5.glb": [
+  "1b87629fc02adc77b5850c28b328f6b9d703e8fa",
+  83336
+ ],
+ "Source/district/T_-7_-5.blend": [
+  "7d42259b20519eaf84d2431dffe23c2f62ccc1f0",
+  91648
+ ],
+ "Source/district/T_-7_-5.glb": [
+  "508af0371bd37427bc4923c575a9a2e7222af7a3",
+  9076
+ ],
+ "Source/district/T_-8_-5.blend": [
+  "76a14832ca456aedbe57833eceb19573abf1f80a",
+  934137
+ ],
+ "Source/district/T_-8_-5.glb": [
+  "a501a332948967d60ebdfe97f22a90290256bf93",
+  3231676
+ ],
+ "Source/district/T_-8_-6.blend": [
+  "4ad2a22ba11f68a4965804638f1001a0995dc0a1",
+  112594
+ ],
+ "Source/district/T_-8_-6.glb": [
+  "76dfd756bca9b57fa3c79b55280830c1494d44ba",
+  92480
+ ],
+ "Source/district/T_-9_-5.blend": [
+  "16035b059fda4ef499d7556dc6973a9c9ff48e05",
+  116071
+ ],
+ "Source/district/T_-9_-5.glb": [
+  "c9da6b7e7bd2a38a947ba0d0db5a7abcc979ab58",
+  107548
+ ],
+ "Source/district/T_-9_-6.blend": [
+  "be65163b4058d00f10a39bac8f0207cb8bd405a1",
+  127309
+ ],
+ "Source/district/T_-9_-6.glb": [
+  "ebf4b94e4fd0463b4df328cacfa64c1d8b01ffcf",
+  178992
+ ],
+ "Source/realcity/Gate.blend": [
+  "fd1b7b380993df8bbb87343a0775b52162f91ad5",
+  754635
+ ],
+ "Source/realcity/Gate.glb": [
+  "90e6bcafe03be10b275c7b4daddeb36673f68f66",
+  2066776
+ ],
+ "Source/realcity/NewTown-07.zip": [
+  "8ca0bdf87a8c2662c3cd033f56f17e8761ab1176",
+  3887378
+ ],
+ "Source/realcity/T_-10_7.blend": [
+  "2a5ad01b25548c8dfa057d65e5d2dc569a893a83",
+  88114
+ ],
+ "Source/realcity/T_-19_6.blend": [
+  "110d0decfe1dd80410c496e659d4762ebeddf405",
+  155578
+ ],
+ "Source/realcity/T_-4_6.blend": [
+  "807359d7ab0eff3ff9b4425071e5886ab0c5a93b",
+  91557
+ ],
+ "Unreal/Content/NewTown/Materials/M_Berry.uasset": [
+  "8ab37e0877106bb09b4e6d28c26eb2ba7793a1ad",
+  5702
+ ],
+ "Unreal/Content/NewTown/Materials/M_Blind.uasset": [
+  "40dd8e76e34644b77bc8ee4770393a9e872cd0cf",
+  5731
+ ],
+ "Unreal/Content/NewTown/Materials/M_Blue.uasset": [
+  "56967155c0b0272a63361f1dab06de16693cdc4a",
+  5697
+ ],
+ "Unreal/Content/NewTown/Materials/M_Brass.uasset": [
+  "c3e106a6e8b812b08a09e23ea03489030c5ec2a1",
+  5731
+ ],
+ "Unreal/Content/NewTown/Materials/M_Burgundy.uasset": [
+  "c94ba0a3b14dc1a04d9bc594e5405d4cc6c95fb0",
+  5746
+ ],
+ "Unreal/Content/NewTown/Materials/M_Chrome.uasset": [
+  "3c0f8006622163c576de885af7eb876330f7fd17",
+  5736
+ ],
+ "Unreal/Content/NewTown/Materials/M_Citrus.uasset": [
+  "e1cf698f0572f180a8b47f8293387495c452a4cb",
+  5707
+ ],
+ "Unreal/Content/NewTown/Materials/M_Clay.uasset": [
+  "fcb9313bf217b1d434a19a2cf80137be34265988",
+  9891
+ ],
+ "Unreal/Content/NewTown/Materials/M_Coachwork.uasset": [
+  "a957acdc4f443460c407e0a2f04bf9732b4d2774",
+  6013
+ ],
+ "Unreal/Content/NewTown/Materials/M_Concrete.uasset": [
+  "135a2ec00664c9d069e87f08269e9eec0a72e05c",
+  9911
+ ],
+ "Unreal/Content/NewTown/Materials/M_Deep.uasset": [
+  "bf9e2b14580000e184fec0429a30f85fc6817e1a",
+  5726
+ ],
+ "Unreal/Content/NewTown/Materials/M_Glass.uasset": [
+  "5bc0d741da6bd3073c4f795a8f9c065594c80e59",
+  5731
+ ],
+ "Unreal/Content/NewTown/Materials/M_Grass.uasset": [
+  "386092b195f0ccf7aba23c87d52a2616bdd56ef3",
+  9896
+ ],
+ "Unreal/Content/NewTown/Materials/M_Ice.uasset": [
+  "5306684c2713d78601fa01e563b055e6fa9dd63b",
+  7118
+ ],
+ "Unreal/Content/NewTown/Materials/M_Ink.uasset": [
+  "d151c848c6890cb629837d603776dbbf0974e389",
+  5692
+ ],
+ "Unreal/Content/NewTown/Materials/M_Ivory.uasset": [
+  "0a0492892234ce98ce8d09ef7a8cccaefa5e1592",
+  9896
+ ],
+ "Unreal/Content/NewTown/Materials/M_LampRed.uasset": [
+  "69db21f2d9e23c7ff5e02bef55ba66df23e65791",
+  7138
+ ],
+ "Unreal/Content/NewTown/Materials/M_Leaf.uasset": [
+  "20849b6955a057e8f1dd6ef0f811b588def669a9",
+  5697
+ ],
+ "Unreal/Content/NewTown/Materials/M_Light.uasset": [
+  "962ddc3fa4e8888ae9db1e6779d98478146c5366",
+  7128
+ ],
+ "Unreal/Content/NewTown/Materials/M_Linen.uasset": [
+  "ea551b397e0291be840e0a0b55bb9adc40d3ebf3",
+  5702
+ ],
+ "Unreal/Content/NewTown/Materials/M_Ochre.uasset": [
+  "b7cb886d220f9ec694e8d92b6637e7083c78a071",
+  5702
+ ],
+ "Unreal/Content/NewTown/Materials/M_Paving.uasset": [
+  "1598d29f4a4b2d7215965cd87d6f1bd76562ccd5",
+  9919
+ ],
+ "Unreal/Content/NewTown/Materials/M_Rail.uasset": [
+  "1901a393670f69e0424ad957963c5d2a49373494",
+  5726
+ ],
+ "Unreal/Content/NewTown/Materials/M_Red.uasset": [
+  "78e73fc60e7e5ecd7fb49eef9a788d56fe1f5b0e",
+  5692
+ ],
+ "Unreal/Content/NewTown/Materials/M_Road.uasset": [
+  "ab2ca02380d960c7e7a7f03eaee9bf2a8aa36e15",
+  9879
+ ],
+ "Unreal/Content/NewTown/Materials/M_Roof.uasset": [
+  "1ed72b10136726a28c99e59ce6df065ecd54c5d7",
+  5697
+ ],
+ "Unreal/Content/NewTown/Materials/M_Rubber.uasset": [
+  "2251f464ec3377141c4192c91e6d9a2c8bbf2ab7",
+  5707
+ ],
+ "Unreal/Content/NewTown/Materials/M_Saffron.uasset": [
+  "6e1408b1a2b9ec879e24806c25e91eb8e7bed4b4",
+  9906
+ ],
+ "Unreal/Content/NewTown/Materials/M_Stone.uasset": [
+  "8fa0df10c452d66abf359b74efc7fb3dd8da862b",
+  8349
+ ],
+ "Unreal/Content/NewTown/Materials/M_Teal.uasset": [
+  "5fc25946b239e25095836c54ddd6f7e46a10a329",
+  5697
+ ],
+ "Unreal/Content/NewTown/Materials/M_Timber.uasset": [
+  "36d08fd32d570e4270ed1313e0eafbcad2f1a311",
+  8364
+ ],
+ "Unreal/Content/NewTown/Materials/M_Water.uasset": [
+  "eb930f4f3c06e43d19e944bf67a1f4f9119a10fc",
+  5731
+ ],
+ "Unreal/Content/NewTown/Materials/M_White.uasset": [
+  "1a787b8ea29367c26d8c8d414a7e790b76b30b56",
+  5702
+ ],
+ "Unreal/Content/NewTown/Materials/M_Window.uasset": [
+  "47ca871cdd8d153874ce7532819f06213502cc6b",
+  7133
+ ],
+ "Unreal/Content/NewTown/Materials/M_shrub_01.uasset": [
+  "fcab6e50bb960746a3db3636c74db3afa5e8c8fb",
+  8593
+ ],
+ "Unreal/Content/NewTown/Materials/M_street_lamp_01.uasset": [
+  "5794b5df38eab74e3f47ead7c68992b14558e5c8",
+  8617
+ ],
+ "Unreal/Content/NewTown/Materials/M_street_lamp_01_bulb.uasset": [
+  "b7eec8d5a0a515629b6497f2a3f6b20b104b85b4",
+  7198
+ ],
+ "Unreal/Content/NewTown/Materials/M_street_lamp_01_glass.uasset": [
+  "0acc954d83ec7d564cf631340434b7e1a9a47916",
+  5806
+ ],
+ "Unreal/Content/NewTown/Materials/M_tree_small_02_branches.uasset": [
+  "bae9a793d2e4c9b3e0728dbd3e214ab564fd1e85",
+  8735
+ ],
+ "Unreal/Content/NewTown/Materials/M_tree_small_02_leaves.uasset": [
+  "bfacb553be10b8a51d19e9ccccc27ae0617f4d0e",
+  8725
+ ],
+ "Unreal/Content/NewTown/Materials/M_tree_small_02_trunk.uasset": [
+  "06d2f73bef97bb68855e9c1f54f864707696950a",
+  8636
+ ],
+ "Unreal/Content/NewTown/Meshes/SM_Amrit.uasset": [
+  "2fb8f65f2cd9cd503b25ac178e8276834c5c027e",
+  771669
+ ],
+ "Unreal/Content/NewTown/Meshes/SM_Bridge.uasset": [
+  "a9558dd91bd43f3102a0bd187f0ae129db80c4b5",
+  691855
+ ],
+ "Unreal/Content/NewTown/Meshes/SM_CGate.uasset": [
+  "e3576eb807ced40fbb9fe5f8bd1f650a781f3ec5",
+  193900
+ ],
+ "Unreal/Content/NewTown/Meshes/SM_Cart.uasset": [
+  "0f6f6adf099f0834643efbf0aedc34985f9b1f50",
+  136701
+ ],
+ "Unreal/Content/NewTown/Meshes/SM_Club.uasset": [
+  "e87f8d9089a12c40e84676f0e27d42e9cf7497bd",
+  188648
+ ],
+ "Unreal/Content/NewTown/Meshes/SM_Coupe.uasset": [
+  "9916711684cd35ddbaed336d37ec778edeab7516",
+  2523899
+ ],
+ "Unreal/Content/NewTown/Meshes/SM_Forecourt.uasset": [
+  "c0c159ced16152432700344c49a298c8e1d0d69b",
+  18542
+ ],
+ "Unreal/Content/NewTown/Meshes/SM_GT.uasset": [
+  "674bfe4049fdd586c34de54416099cca533378b5",
+  4255243
+ ],
+ "Unreal/Content/NewTown/Meshes/SM_Ground.uasset": [
+  "e7a6bed66ec0e2951f6945429fd26947e996e9f6",
+  11909
+ ],
+ "Unreal/Content/NewTown/Meshes/SM_Grove.uasset": [
+  "9d846fcf196b2092e811825a99f746fce4a8382b",
+  3001237
+ ],
+ "Unreal/Content/NewTown/Meshes/SM_Hedge.uasset": [
+  "9829a1b807c36653de0595260e95547160219482",
+  789555
+ ],
+ "Unreal/Content/NewTown/Meshes/SM_HighStreet.uasset": [
+  "98b9ea448286aa517d58d7d1f637ed1ca79303df",
+  94438
+ ],
+ "Unreal/Content/NewTown/Meshes/SM_Home1.uasset": [
+  "428ae96b38fa11b3e710d899a302c2e4a348a7f8",
+  73060
+ ],
+ "Unreal/Content/NewTown/Meshes/SM_Home2.uasset": [
+  "7694cac3aee0722b2f7c5a2f57bca30c41d29743",
+  83377
+ ],
+ "Unreal/Content/NewTown/Meshes/SM_Home3.uasset": [
+  "cdc48c1392ba8d2067fb1d72ff8fda5ec61d9f17",
+  97263
+ ],
+ "Unreal/Content/NewTown/Meshes/SM_JGate.uasset": [
+  "9b0dee41640304503911e09f4cc2584f697803c2",
+  214907
+ ],
+ "Unreal/Content/NewTown/Meshes/SM_Jahangir.uasset": [
+  "1e672d018a5d2037834cfcfc760bd88899d3bacd",
+  276262
+ ],
+ "Unreal/Content/NewTown/Meshes/SM_Lamp.uasset": [
+  "df9a3cf35b60ecfac7f65ff161c176dc3fb606df",
+  408037
+ ],
+ "Unreal/Content/NewTown/Meshes/SM_Nitu.uasset": [
+  "3721ece309dcb4b1b7418acf3c5815a45f3f9847",
+  960684
+ ],
+ "Unreal/Content/NewTown/Meshes/SM_Plaza.uasset": [
+  "f98d329ccf3143f34ebdf427257bdad35fdaa178",
+  989069
+ ],
+ "Unreal/Content/NewTown/Meshes/SM_RimLeft.uasset": [
+  "73cdbc561e39ca58bc5cc8fbae760d8d62306862",
+  595695
+ ],
+ "Unreal/Content/NewTown/Meshes/SM_RimRight.uasset": [
+  "6c4e3df3cd13b6bd589819e2cd353492fd1bf81b",
+  595197
+ ],
+ "Unreal/Content/NewTown/Meshes/SM_Seat.uasset": [
+  "3754b3122d281429459fda4a94c7e1fd90be2fcf",
+  68698
+ ],
+ "Unreal/Content/NewTown/Meshes/SM_Spandan.uasset": [
+  "9b33a339464f22bbf9464e848b3ce2fe01d62d32",
+  135067
+ ],
+ "Unreal/Content/NewTown/Meshes/SM_Sparsh.uasset": [
+  "7d51480e04ec009a2d1102094ad6f7205a933837",
+  441977
+ ],
+ "Unreal/Content/NewTown/Meshes/SM_Spriha.uasset": [
+  "bf6d92772bbec4eb1da63dd43410a969d3c40ff5",
+  522291
+ ],
+ "Unreal/Content/NewTown/Meshes/SM_Streets.uasset": [
+  "c4b177e57de26102b13f4b5c5a0cce6bc621d885",
+  845756
+ ],
+ "Unreal/Content/NewTown/Meshes/SM_Water.uasset": [
+  "8d1512487ccb979ccd4c6f8d9725ac7d26044e1a",
+  15049
+ ],
+ "Unreal/Content/NewTown/Neighbours/M_Town_brow.uasset": [
+  "f5bda65ce22902384e02c890281d5c3c2fb86b44",
+  6940
+ ],
+ "Unreal/Content/NewTown/Neighbours/M_Town_eyes.uasset": [
+  "e7e855aaae40a89460d304f7c46876c24d4de9cb",
+  6604
+ ],
+ "Unreal/Content/NewTown/Neighbours/M_Town_pants.uasset": [
+  "d7ff235daeceac400d0918a2e9ec142d71642eea",
+  6613
+ ],
+ "Unreal/Content/NewTown/Neighbours/M_Town_ponytail01.uasset": [
+  "cb6a79d9f189fbd6823f9536a553d7420a76035e",
+  6982
+ ],
+ "Unreal/Content/NewTown/Neighbours/M_Town_shirt3.uasset": [
+  "f9e9a9b8f4f037e26c5f30e053f5c30302d4b6d1",
+  6910
+ ],
+ "Unreal/Content/NewTown/Neighbours/M_Town_shoes.uasset": [
+  "7d3c0c53a927d6ddf983cf29d924b4093cdcc4a8",
+  6611
+ ],
+ "Unreal/Content/NewTown/Neighbours/M_Town_skin.uasset": [
+  "0609242933047390c9b57d494d9fb69f506e114a",
+  6616
+ ],
+ "Unreal/Content/NewTown/Neighbours/SK_Neighbour.uasset": [
+  "f0dab104fe1cc4ac26a49606e7e6ba43e1602040",
+  4014487
+ ],
+ "Unreal/Content/NewTown/Neighbours/T_brow.uasset": [
+  "5d365f031a73b2b2fa5553a803aa6bd4fea64607",
+  88106
+ ],
+ "Unreal/Content/NewTown/Neighbours/T_eyes.uasset": [
+  "0ab8901d70cc23c31188f59474f5a8b693075de3",
+  53847
+ ],
+ "Unreal/Content/NewTown/Neighbours/T_ponytail01.uasset": [
+  "83d037c865bdc77f9a6e66dea9a238d61395b4c1",
+  398706
+ ],
+ "Unreal/Content/NewTown/Neighbours/T_shirt2.uasset": [
+  "15b29649b5d20c66d2e1a270740ba6e66d77b67c",
+  383578
+ ],
+ "Unreal/Content/NewTown/Neighbours/T_shirt3.uasset": [
+  "a267f4a62a4184d558886bcb8e267eebdcc5f3ae",
+  670797
+ ],
+ "Unreal/Content/NewTown/Neighbours/T_shoes.uasset": [
+  "56283815d2b84e53b48ce3caf9eedc4bbd8fccb6",
+  156908
+ ],
+ "Unreal/Content/NewTown/Neighbours/T_skinfemale.uasset": [
+  "123f087abbcc5395698e1e1300ddd49604c510f1",
+  1898549
+ ],
+ "Unreal/Content/NewTown/People/M_Town_brow.uasset": [
+  "40561694d7b2f57b60d9b0a344bb9e611faa7aa0",
+  6928
+ ],
+ "Unreal/Content/NewTown/People/M_Town_eyes.uasset": [
+  "16f691ce83da180585e275682c85811ba7f284e3",
+  6592
+ ],
+ "Unreal/Content/NewTown/People/M_Town_pants.uasset": [
+  "bc2367890a0471fb9b49ab292534abd348ec7253",
+  6601
+ ],
+ "Unreal/Content/NewTown/People/M_Town_shirt5.uasset": [
+  "6fc0d4ee439c5aa9759223ca41096e34435ca1bf",
+  6898
+ ],
+ "Unreal/Content/NewTown/People/M_Town_shoes.uasset": [
+  "2f8a4e078c3dfd0b35c5e0504a7af703d7021679",
+  6599
+ ],
+ "Unreal/Content/NewTown/People/M_Town_short01.uasset": [
+  "d9250d02b62653056032de0d99821918bb8a9a9b",
+  6949
+ ],
+ "Unreal/Content/NewTown/People/M_Town_skin.uasset": [
+  "cdf41500bb98aa5a504e843db8350cb2b7e54374",
+  6600
+ ],
+ "Unreal/Content/NewTown/People/SK_Resident.uasset": [
+  "227e901452219961548f22f54201023c2969c558",
+  4101676
+ ],
+ "Unreal/Content/NewTown/People/T_brow.uasset": [
+  "78f055465b962aa2ff9def64e948f3dc50de9106",
+  88077
+ ],
+ "Unreal/Content/NewTown/People/T_eyes.uasset": [
+  "0718f92457ff04b75f4a8d72ce0213558383c10c",
+  53818
+ ],
+ "Unreal/Content/NewTown/People/T_shirt2.uasset": [
+  "67c1528f50670c55c9f48df5021b1cd7025b19d2",
+  383548
+ ],
+ "Unreal/Content/NewTown/People/T_shirt5.uasset": [
+  "798cac3554c1c2b78948720e1437befb6437e62a",
+  352527
+ ],
+ "Unreal/Content/NewTown/People/T_shoes.uasset": [
+  "2270b7ea6774eb08e169a7f354eda897b45e4d96",
+  156879
+ ],
+ "Unreal/Content/NewTown/People/T_short01.uasset": [
+  "0064078201fa997b5ee0c665368ac5455dfb08db",
+  270582
+ ],
+ "Unreal/Content/NewTown/People/T_skinmale.uasset": [
+  "787671956a662d52dfebb9a030ae10da8c5dd5a1",
+  1833141
+ ],
+ "Unreal/Content/NewTown/Runner/M_Town_arms.uasset": [
+  "98edcae96bcfd18c2fae84ac415a9436436ba977",
+  6600
+ ],
+ "Unreal/Content/NewTown/Runner/M_Town_brow.uasset": [
+  "f0744fbb1163457150720879032e2104c8114e48",
+  6928
+ ],
+ "Unreal/Content/NewTown/Runner/M_Town_eyes.uasset": [
+  "d988df400b16dd0ad70f41f3cd299e0bb8d9d55f",
+  6592
+ ],
+ "Unreal/Content/NewTown/Runner/M_Town_pants.uasset": [
+  "aac1548c0c137cc3168c8ec994cfb37326076e03",
+  6601
+ ],
+ "Unreal/Content/NewTown/Runner/M_Town_shirt6.uasset": [
+  "81abbbeff13f092456d4a4b573249edece46fa50",
+  6898
+ ],
+ "Unreal/Content/NewTown/Runner/M_Town_shoes.uasset": [
+  "da60c540fa776a86fd335af19253ff5029e4310f",
+  6599
+ ],
+ "Unreal/Content/NewTown/Runner/M_Town_short02.uasset": [
+  "3e8db5f706415503cba429207a81cef89a9b8af1",
+  6949
+ ],
+ "Unreal/Content/NewTown/Runner/M_Town_skin.uasset": [
+  "e742cd187f03f3ad982bcbd490fd1a73a582eb83",
+  6600
+ ],
+ "Unreal/Content/NewTown/Runner/SK_Runner.uasset": [
+  "e06c9fef32374b479a2a8ebe4dc9ca04ba20f7ab",
+  4093223
+ ],
+ "Unreal/Content/NewTown/Runner/T_brow.uasset": [
+  "a8cf27d21bc40b1b51016f0868f7ae5c1d46eb6a",
+  88059
+ ],
+ "Unreal/Content/NewTown/Runner/T_eyes.uasset": [
+  "a9ccfab16a5ea23d27a6bf4ce87cce04198896ba",
+  53800
+ ],
+ "Unreal/Content/NewTown/Runner/T_shirt2.uasset": [
+  "0c13da68fc633a6a4532ffa75b9fcc9d5ce814da",
+  383530
+ ],
+ "Unreal/Content/NewTown/Runner/T_shirt6.uasset": [
+  "23aabaad968e913e5ab98b9e6bc92226636cb3ff",
+  274361
+ ],
+ "Unreal/Content/NewTown/Runner/T_shoes.uasset": [
+  "495790093e140cccccf51f2f08c4545aa3e2a5d6",
+  156861
+ ],
+ "Unreal/Content/NewTown/Runner/T_short02.uasset": [
+  "7a8c0e99a65bb576235b5112e4136f223c9fe61d",
+  216563
+ ],
+ "Unreal/Content/NewTown/Runner/T_skinmale.uasset": [
+  "1ce46a1eb11fc7df516e21b77bd9e61bba23f9b9",
+  1833123
+ ],
+ "Unreal/Content/NewTown/Shukhobrishti.umap": [
+  "0ec4fadc4ec8e06fe57c28b6525c249018019f2b",
+  2817956
+ ],
+ "Unreal/Content/NewTown/Textures/anti_skid_tiles_arm.uasset": [
+  "5bddec316d869811d10cb31c9a57c7c40fd05cef",
+  786591
+ ],
+ "Unreal/Content/NewTown/Textures/anti_skid_tiles_diff.uasset": [
+  "de5bd2cb9709d4451bf053bbcaedf37b805b1c71",
+  586562
+ ],
+ "Unreal/Content/NewTown/Textures/anti_skid_tiles_nor_dx.uasset": [
+  "b5d2046464150d09712c3c1f812a342b549fe751",
+  662806
+ ],
+ "Unreal/Content/NewTown/Textures/asphalt_02_arm.uasset": [
+  "a178eaf42cbea0567e564c46cba447011cfe8f72",
+  307634
+ ],
+ "Unreal/Content/NewTown/Textures/asphalt_02_diff.uasset": [
+  "96a9cb4c66c4edf9aa901e31609db8016f3866f6",
+  742327
+ ],
+ "Unreal/Content/NewTown/Textures/asphalt_02_nor_dx.uasset": [
+  "0ac014bd40eb9325a889ab5a8e60b0a43b65009b",
+  1270758
+ ],
+ "Unreal/Content/NewTown/Textures/grass_ground_arm.uasset": [
+  "a7901c743a940d47519db7d4da6079dffaa7daac",
+  907043
+ ],
+ "Unreal/Content/NewTown/Textures/grass_ground_diff.uasset": [
+  "e5cd309f4bc3ce17d25dc0e8fa39dd8d9712c156",
+  887248
+ ],
+ "Unreal/Content/NewTown/Textures/grass_ground_nor_dx.uasset": [
+  "812508d4f4af053812785b440e55d6ca16b64cd3",
+  1321287
+ ],
+ "Unreal/Content/NewTown/Textures/grey_plaster_arm.uasset": [
+  "d57e569d4472048e6b7334f4867602e1b7f756eb",
+  360762
+ ],
+ "Unreal/Content/NewTown/Textures/grey_plaster_diff.uasset": [
+  "d29178faf02a90518865d342fe7b913c5e22c1ef",
+  714744
+ ],
+ "Unreal/Content/NewTown/Textures/grey_plaster_nor_dx.uasset": [
+  "dc53d04c474fdc41f1015b4bdbab6a14d7757232",
+  338636
+ ],
+ "Unreal/Content/NewTown/Textures/marble_01_diff.uasset": [
+  "cfa1a49d394dc80ef36afce5bf3bf37b6d036b40",
+  315628
+ ],
+ "Unreal/Content/NewTown/Textures/shrub_01_arm_1k.uasset": [
+  "e986af9778ecec2a0e247a0859d1048bb8f6bc22",
+  397196
+ ],
+ "Unreal/Content/NewTown/Textures/shrub_01_diff_1k.uasset": [
+  "a096ca67f5878a5a21bc671b50ea8dcaf0defe66",
+  512805
+ ],
+ "Unreal/Content/NewTown/Textures/shrub_01_nor_gl_1k.uasset": [
+  "b3430c1444b00098dfe04cde8dc4a69f5326144a",
+  757648
+ ],
+ "Unreal/Content/NewTown/Textures/street_lamp_01_arm_1k.uasset": [
+  "2d29f1d65d2cf1110b655929a907904bd7b51598",
+  675343
+ ],
+ "Unreal/Content/NewTown/Textures/street_lamp_01_diff_1k.uasset": [
+  "a04344260f4b9518c83ff705bee3a7fd2d3c609d",
+  318664
+ ],
+ "Unreal/Content/NewTown/Textures/street_lamp_01_nor_gl_1k.uasset": [
+  "9ea6502dba0c96031d67514ee70a58c67c14cc1f",
+  449906
+ ],
+ "Unreal/Content/NewTown/Textures/tree_small_02_arm_1k.uasset": [
+  "e2bc619705f5149080dacd01ce0bf4d63649d3e3",
+  719239
+ ],
+ "Unreal/Content/NewTown/Textures/tree_small_02_branch_arm_1k.uasset": [
+  "2c9d08dcc45405ee2d599797a29ddd3761ad973d",
+  386883
+ ],
+ "Unreal/Content/NewTown/Textures/tree_small_02_branch_diff_1k.uasset": [
+  "ec6cb4dd19b74dcf467f60b1f9e33169d007c094",
+  460884
+ ],
+ "Unreal/Content/NewTown/Textures/tree_small_02_branch_nor_gl_1k.uasset": [
+  "f006664b02c69cb282f9f8e78c14c1f4b53633dc",
+  593011
+ ],
+ "Unreal/Content/NewTown/Textures/tree_small_02_diff_1k.uasset": [
+  "fc681f9a80a6f5f8ad12007ae604f063e6271c1f",
+  873999
+ ],
+ "Unreal/Content/NewTown/Textures/tree_small_02_leaves_arm_1k.uasset": [
+  "5bca29ad3aeca346eee9e4fd5c03018e59689987",
+  644849
+ ],
+ "Unreal/Content/NewTown/Textures/tree_small_02_leaves_diff_1k.uasset": [
+  "94997dec9b0e90f84fc0d7013ae8044c4c898823",
+  350910
+ ],
+ "Unreal/Content/NewTown/Textures/tree_small_02_leaves_nor_gl_1k.uasset": [
+  "3a2eb2d8700921c6275ebf5f8e5b396e6828985c",
+  693019
+ ],
+ "Unreal/Content/NewTown/Textures/tree_small_02_nor_gl_1k.uasset": [
+  "ceb57da8c36c0a1d159116f1c6a7fd56654d1716",
+  1239907
+ ],
+ "Unreal/Content/NewTown/Textures/wood_table_001_diff.uasset": [
+  "ede37aa53b7efb586912865d9cf6e100d10e4c45",
+  226282
+ ],
+ "Unreal/Shukhobrishti.uproject": [
+  "9b2c9275ae425efe361f1a6e642603de50f0a984",
+  807
+ ]
+}

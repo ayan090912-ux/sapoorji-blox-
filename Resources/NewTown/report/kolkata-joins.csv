@@ -1,0 +1,250 @@
+outer_tile_and_row,areas,cell,best_osm_iou,best_stored_iou,decision
+10_-7:98,New Town CBD 2,T_-23_21,0.9984,0.9974,reject-duplicate
+10_-7:99,New Town CBD 2,T_-23_21,0.9942,0.9957,reject-duplicate
+10_-7:108,New Town CBD 2,T_-21_21,0.9972,0.9963,reject-duplicate
+10_-7:109,New Town CBD 2,T_-22_21,0.991,0.9856,reject-duplicate
+10_-7:110,New Town CBD 2,T_-22_22,0.9886,0.9896,reject-duplicate
+10_-7:114,New Town CBD 2,T_-22_22,0.9954,0.8988,reject-duplicate
+10_-7:115,New Town CBD 2,T_-22_22,0.9957,0.9717,reject-duplicate
+10_-7:116,New Town CBD 2,T_-22_22,0.9937,0.9928,reject-duplicate
+11_-2:19,Action Area I;Axis Mall,T_-20_2,0.9993,0.99,reject-duplicate
+11_-2:55,Action Area I,T_-20_3,0.9992,0.9987,reject-duplicate
+11_-2:62,Action Area I,T_-18_2,0.9943,0.9776,reject-duplicate
+11_-2:94,Action Area I,T_-18_2,0.9933,0.9899,reject-duplicate
+11_-2:98,Action Area I,T_-18_2,0.9947,0.945,reject-duplicate
+11_-2:111,Action Area I,T_-19_2,0.9977,0.9942,reject-duplicate
+11_-2:115,Action Area I,T_-19_2,0.9967,0.9788,reject-duplicate
+11_-2:116,Action Area I,T_-19_2,0.9971,0.9963,reject-duplicate
+11_-2:118,Action Area I,T_-20_2,0.9986,0.9874,reject-duplicate
+11_-2:119,Action Area I,T_-20_2,0.9976,0.9685,reject-duplicate
+11_-2:120,Action Area I,T_-19_2,0.9899,0.9896,reject-duplicate
+11_-2:130,Action Area I,T_-19_2,0.9972,0.9964,reject-duplicate
+11_-2:141,Action Area I,T_-20_2,0.9897,0.9886,reject-duplicate
+11_-2:144,Action Area I,T_-20_2,0.9916,0.9886,reject-duplicate
+11_-2:145,Action Area I,T_-19_2,0.9879,0.9868,reject-duplicate
+11_-2:146,Action Area I,T_-19_2,0.9959,0.7483,reject-duplicate
+11_-2:155,Action Area I,T_-19_2,0.9958,0.9932,reject-duplicate
+11_-2:192,Action Area I,T_-19_2,0.9979,0.8523,reject-duplicate
+11_-2:218,Action Area I,T_-19_2,0.9953,0.9915,reject-duplicate
+11_-2:219,Action Area I,T_-19_2,0.9966,0.9945,reject-duplicate
+11_-2:220,Action Area I,T_-19_2,0.9949,0.9946,reject-duplicate
+11_-2:221,Action Area I,T_-19_2,0.9901,0.9852,reject-duplicate
+11_-2:318,Action Area I,T_-19_2,0.9984,0.8439,reject-duplicate
+11_-2:371,Action Area I,T_-19_3,0.9946,0.9822,reject-duplicate
+11_-2:372,Action Area I,T_-18_4,0.9954,0.9936,reject-duplicate
+11_-2:373,Action Area I,T_-18_4,0.9938,0.991,reject-duplicate
+11_-2:374,Action Area I,T_-18_3,0.9931,0.9905,reject-duplicate
+11_-2:375,Action Area I,T_-18_4,0.9942,0.991,reject-duplicate
+11_-2:376,Action Area I,T_-18_3,0.9979,0.9842,reject-duplicate
+11_-2:378,Action Area I,T_-18_3,0.9944,0.9912,reject-duplicate
+11_-2:380,Action Area I,T_-18_3,0.9906,0.9868,reject-duplicate
+11_-2:386,Action Area I,T_-19_4,0.996,0.9966,reject-duplicate
+11_-2:387,Action Area I,T_-19_3,0.9986,0.967,reject-duplicate
+11_-2:389,Action Area I,T_-19_3,0.999,0.9933,reject-duplicate
+11_-2:390,Action Area I,T_-18_3,0.9957,0.9336,reject-duplicate
+11_-2:391,Action Area I,T_-19_3,0.9959,0.947,reject-duplicate
+11_-2:392,Action Area I,T_-18_3,0.997,0.9525,reject-duplicate
+11_-2:393,Action Area I,T_-18_3,0.9972,0.9974,reject-duplicate
+11_-2:409,Action Area I,T_-18_3,0.9942,0.9941,reject-duplicate
+11_-2:410,Action Area I,T_-18_3,0.9949,0.996,reject-duplicate
+11_-2:411,Action Area I,T_-18_3,0.9938,0.9945,reject-duplicate
+11_-2:412,Action Area I,T_-18_4,0.9938,0.9928,reject-duplicate
+11_-2:459,Action Area I,T_-20_2,0.9944,0.9825,reject-duplicate
+11_-3:40,Action Area I,T_-18_4,0.9903,0.9896,reject-duplicate
+11_-3:52,Action Area I,T_-19_4,0.9986,0.9976,reject-duplicate
+11_-3:53,Action Area I,T_-19_4,0.9926,0.9934,reject-duplicate
+11_-3:54,Action Area I,T_-19_4,0.9946,0.9133,reject-duplicate
+11_-5:0,Eco Park,T_-18_13,0.9907,0.9866,reject-duplicate
+11_-5:1,Eco Park,T_-17_13,0.9912,0.9874,reject-duplicate
+11_-5:2,Eco Park,T_-17_13,0.9936,0.7235,reject-duplicate
+11_-5:3,Eco Park,T_-18_14,0.9929,0.9923,reject-duplicate
+11_-5:4,Eco Park,T_-18_13,0.99,0.987,reject-duplicate
+11_-5:5,Eco Park,T_-18_13,0.995,0.937,reject-duplicate
+11_-5:6,Eco Park,T_-17_13,0.9909,0.9901,reject-duplicate
+11_-5:7,Eco Park,T_-18_15,0.9852,0.9853,reject-duplicate
+11_-5:8,Eco Park,T_-18_15,0.9816,0.7989,reject-duplicate
+11_-5:9,Eco Park,T_-18_15,0.9844,0.9849,reject-duplicate
+11_-5:10,Eco Park,T_-18_15,0.9889,0.9892,reject-duplicate
+11_-5:11,Eco Park,T_-18_15,0.9869,0.9783,reject-duplicate
+11_-5:12,Eco Park,T_-18_15,0.9887,0.797,reject-duplicate
+11_-5:13,Eco Park,T_-18_15,0.9847,0.9825,reject-duplicate
+11_-5:14,Eco Park,T_-18_15,0.9757,0.2565,reject-duplicate
+11_-5:15,Eco Park,T_-18_15,0.9818,0.9813,reject-duplicate
+11_-5:16,Eco Park,T_-18_15,0.98,0.7658,reject-duplicate
+11_-5:17,Eco Park,T_-18_15,0.982,0.9751,reject-duplicate
+11_-5:18,Eco Park,T_-17_16,0.9977,0.7525,reject-duplicate
+11_-5:19,Eco Park,T_-19_15,0.9908,0.9914,reject-duplicate
+11_-5:20,Eco Park,T_-19_15,0.9952,0.9938,reject-duplicate
+11_-5:21,Eco Park,T_-18_15,0.9976,0.9771,reject-duplicate
+11_-5:22,Eco Park,T_-17_15,0.9938,0.954,reject-duplicate
+11_-5:23,Eco Park,T_-18_16,0.9965,0.826,reject-duplicate
+11_-5:24,Eco Park,T_-19_15,0.9865,0.7088,reject-duplicate
+11_-5:25,Eco Park,T_-17_15,0.9937,0.9909,reject-duplicate
+11_-5:26,Eco Park,T_-17_15,0.997,0.9616,reject-duplicate
+11_-6:2,Action Area II,T_-18_17,0.9966,0.9936,reject-duplicate
+11_-6:3,Eco Park,T_-17_16,0.9956,0.7934,reject-duplicate
+11_-6:4,Action Area II;Eco Park,T_-17_16,0.9922,0.6409,reject-duplicate
+11_-6:5,Action Area II,T_-17_16,0.9879,0.9845,reject-duplicate
+11_-6:6,Action Area II,T_-17_17,0.9819,0.7379,reject-duplicate
+11_-6:7,Action Area II,T_-17_17,0.9826,0.761,reject-duplicate
+11_-6:9,Action Area II,T_-17_18,0.9936,0.9919,reject-duplicate
+11_-6:21,Action Area II,T_-17_18,0.9941,0.9953,reject-duplicate
+11_-6:25,Action Area II,T_-17_18,0.9918,0.9823,reject-duplicate
+11_-6:26,Action Area II,T_-17_18,0.9962,0.9962,reject-duplicate
+11_-7:0,New Town CBD 2,T_-21_21,0.9978,0.9844,reject-duplicate
+12_-2:0,Biswa Bangla Gate,T_-15_1,0.9962,0.9819,reject-duplicate
+12_-2:1,Biswa Bangla Gate,T_-16_1,0.9966,0.9509,reject-duplicate
+12_-2:2,Biswa Bangla Gate,T_-15_1,0.9952,0.9448,reject-duplicate
+12_-2:3,Biswa Bangla Gate,T_-15_1,0.9976,0.995,reject-duplicate
+12_-2:5,Biswa Bangla Gate,T_-16_2,0.9933,0.9914,reject-duplicate
+12_-2:7,Biswa Bangla Gate,T_-15_1,0.9951,0.9945,reject-duplicate
+12_-2:8,Biswa Bangla Gate,T_-15_1,0.9953,0.9933,reject-duplicate
+12_-2:13,Biswa Bangla Gate,T_-15_1,0.9939,0.9895,reject-duplicate
+12_-2:14,Biswa Bangla Gate,T_-15_1,0.9953,0.9933,reject-duplicate
+12_-2:21,Biswa Bangla Gate,T_-15_1,0.995,0.9955,reject-duplicate
+12_-2:23,Biswa Bangla Gate,T_-16_2,0.9943,0.9955,reject-duplicate
+12_-2:25,Biswa Bangla Gate,T_-16_1,0.9954,0.9598,reject-duplicate
+12_-2:26,Biswa Bangla Gate,T_-16_2,0.9953,0.9913,reject-duplicate
+12_-2:27,Biswa Bangla Gate,T_-16_2,0.9915,0.9892,reject-duplicate
+12_-2:28,Biswa Bangla Gate,T_-15_1,0.9917,0.9911,reject-duplicate
+12_-2:30,Biswa Bangla Gate,T_-16_2,0.9959,0.9948,reject-duplicate
+12_-2:32,Biswa Bangla Gate,T_-16_2,0.9958,0.9918,reject-duplicate
+12_-2:33,Biswa Bangla Gate,T_-15_2,0.9965,0.9951,reject-duplicate
+12_-2:34,Biswa Bangla Gate,T_-15_1,0.9947,0.9934,reject-duplicate
+12_-2:35,Biswa Bangla Gate,T_-16_1,0.9953,0.9242,reject-duplicate
+12_-2:45,Biswa Bangla Gate,T_-16_3,0.991,0.9856,reject-duplicate
+12_-2:51,Biswa Bangla Gate,T_-15_1,0.9959,0.9932,reject-duplicate
+12_-2:52,Biswa Bangla Gate,T_-16_3,0.9966,0.9918,reject-duplicate
+12_-2:55,Biswa Bangla Gate,T_-15_1,0.9962,0.9536,reject-duplicate
+12_-2:58,Biswa Bangla Gate,T_-16_1,0.9968,0.9979,reject-duplicate
+12_-2:59,Biswa Bangla Gate,T_-15_2,0.9949,0.9402,reject-duplicate
+12_-2:61,Biswa Bangla Gate,T_-16_2,0.9936,0.993,reject-duplicate
+12_-2:63,Biswa Bangla Gate,T_-15_2,0.9933,0.971,reject-duplicate
+12_-2:64,Biswa Bangla Gate,T_-15_1,0.9955,0.9593,reject-duplicate
+12_-2:65,Biswa Bangla Gate,T_-15_3,0.9968,0.985,reject-duplicate
+12_-2:66,Biswa Bangla Gate,T_-15_2,0.9974,0.9643,reject-duplicate
+12_-2:67,Biswa Bangla Gate,T_-15_2,0.9937,0.9358,reject-duplicate
+12_-2:68,Biswa Bangla Gate,T_-15_2,0.9944,0.8849,reject-duplicate
+12_-2:69,Biswa Bangla Gate,T_-15_2,0.9974,0.9215,reject-duplicate
+12_-2:70,Biswa Bangla Gate,T_-15_2,0.9896,0.985,reject-duplicate
+12_-2:71,Biswa Bangla Gate,T_-15_2,0.9878,0.9856,reject-duplicate
+12_-2:76,Biswa Bangla Gate,T_-16_2,0.9911,0.9931,reject-duplicate
+12_-2:79,Biswa Bangla Gate,T_-15_3,0.9921,0.9893,reject-duplicate
+12_-2:91,Biswa Bangla Gate,T_-15_1,0.9964,0.993,reject-duplicate
+12_-2:95,Biswa Bangla Gate,T_-15_1,0.992,0.992,reject-duplicate
+12_-2:97,Biswa Bangla Gate,T_-16_2,0.9922,0.9918,reject-duplicate
+12_-2:99,Biswa Bangla Gate,T_-16_2,0.9917,0.9884,reject-duplicate
+12_-2:100,Biswa Bangla Gate,T_-16_2,0.9932,0.9935,reject-duplicate
+12_-2:110,Biswa Bangla Gate,T_-15_1,0.9929,0.9886,reject-duplicate
+12_-2:111,Biswa Bangla Gate,T_-16_1,0.9879,0.986,reject-duplicate
+12_-2:117,Biswa Bangla Gate,T_-16_1,0.9933,0.9943,reject-duplicate
+12_-2:119,Biswa Bangla Gate,T_-15_1,0.9974,0.9941,reject-duplicate
+12_-2:123,Biswa Bangla Gate,T_-16_2,0.9941,0.9926,reject-duplicate
+12_-2:125,Biswa Bangla Gate,T_-16_1,0.9915,0.9888,reject-duplicate
+12_-2:127,Biswa Bangla Gate,T_-16_2,0.996,0.9914,reject-duplicate
+12_-2:128,Biswa Bangla Gate,T_-16_2,0.9962,0.9966,reject-duplicate
+12_-2:130,Biswa Bangla Gate,T_-16_1,0.9927,0.9871,reject-duplicate
+12_-2:136,Biswa Bangla Gate,T_-16_2,0.9936,0.9911,reject-duplicate
+12_-2:139,Biswa Bangla Gate,T_-16_2,0.9893,0.9901,reject-duplicate
+12_-2:143,Biswa Bangla Gate,T_-16_2,0.9942,0.9917,reject-duplicate
+12_-2:147,Biswa Bangla Gate,T_-16_1,0.9936,0.9912,reject-duplicate
+12_-2:148,Biswa Bangla Gate,T_-16_2,0.9909,0.9861,reject-duplicate
+12_-2:151,Biswa Bangla Gate,T_-16_1,0.9943,0.991,reject-duplicate
+12_-2:154,Biswa Bangla Gate,T_-16_2,0.9964,0.9918,reject-duplicate
+12_-2:155,Biswa Bangla Gate,T_-16_1,0.9903,0.9903,reject-duplicate
+12_-2:159,Biswa Bangla Gate,T_-15_1,0.9952,0.9965,reject-duplicate
+12_-2:161,Biswa Bangla Gate,T_-16_1,0.9952,0.9949,reject-duplicate
+12_-2:162,Biswa Bangla Gate,T_-15_1,0.9948,0.9952,reject-duplicate
+12_-2:168,Biswa Bangla Gate,T_-16_1,0.9939,0.9928,reject-duplicate
+12_-2:170,Biswa Bangla Gate,T_-16_1,0.9972,0.9937,reject-duplicate
+12_-2:177,Biswa Bangla Gate,T_-16_1,0.9904,0.9873,reject-duplicate
+12_-2:180,Biswa Bangla Gate,T_-16_1,0.9881,0.9915,reject-duplicate
+12_-2:182,Biswa Bangla Gate,T_-16_1,0.9929,0.9927,reject-duplicate
+12_-2:184,Biswa Bangla Gate,T_-16_1,0.9913,0.9882,reject-duplicate
+12_-2:187,Biswa Bangla Gate,T_-16_1,0.9934,0.9919,reject-duplicate
+12_-2:189,Biswa Bangla Gate,T_-16_2,0.9927,0.9902,reject-duplicate
+12_-2:193,Biswa Bangla Gate,T_-16_1,0.9899,0.9854,reject-duplicate
+12_-2:233,Biswa Bangla Gate,T_-16_1,0.9918,0.794,reject-duplicate
+12_-2:234,Biswa Bangla Gate,T_-16_1,0.9934,0.9858,reject-duplicate
+12_-2:236,Biswa Bangla Gate,T_-16_1,0.9945,0.9875,reject-duplicate
+12_-2:237,Biswa Bangla Gate,T_-16_1,0.9916,0.9913,reject-duplicate
+12_-2:238,Biswa Bangla Gate,T_-16_1,0.9904,0.9856,reject-duplicate
+12_-2:239,Biswa Bangla Gate,T_-16_1,0.9918,0.987,reject-duplicate
+12_-2:240,Biswa Bangla Gate,T_-16_1,0.9929,0.9843,reject-duplicate
+12_-2:258,Biswa Bangla Gate,T_-16_2,0.991,0.988,reject-duplicate
+12_-2:259,Biswa Bangla Gate,T_-16_2,0.9934,0.9932,reject-duplicate
+12_-2:260,Biswa Bangla Gate,T_-16_2,0.9923,0.9896,reject-duplicate
+12_-2:261,Biswa Bangla Gate,T_-16_2,0.9938,0.9937,reject-duplicate
+12_-2:262,Biswa Bangla Gate,T_-16_2,0.9915,0.9894,reject-duplicate
+12_-2:269,Biswa Bangla Gate,T_-16_3,0.995,0.9908,reject-duplicate
+12_-2:270,Biswa Bangla Gate,T_-16_3,0.9945,0.9925,reject-duplicate
+12_-2:271,Biswa Bangla Gate,T_-16_3,0.9908,0.9835,reject-duplicate
+12_-2:272,Biswa Bangla Gate,T_-16_3,0.9909,0.9919,reject-duplicate
+12_-2:276,Biswa Bangla Gate,T_-16_3,0.9949,0.9953,reject-duplicate
+12_-2:290,Biswa Bangla Gate,T_-15_3,0.9951,0.9546,reject-duplicate
+12_-2:292,Biswa Bangla Gate,T_-15_3,0.9957,0.9769,reject-duplicate
+12_-2:315,Biswa Bangla Gate,T_-15_3,0.9926,0.9898,reject-duplicate
+12_-2:319,Biswa Bangla Gate,T_-16_3,0.9933,0.9532,reject-duplicate
+12_-2:363,Biswa Bangla Gate,T_-16_3,0.9917,0.9886,reject-duplicate
+12_-2:364,Biswa Bangla Gate,T_-16_3,0.9947,0.9959,reject-duplicate
+12_-2:365,Biswa Bangla Gate,T_-16_3,0.9946,0.9933,reject-duplicate
+12_-2:366,Biswa Bangla Gate,T_-16_3,0.9919,0.9948,reject-duplicate
+12_-2:367,Biswa Bangla Gate,T_-16_3,0.9953,0.9934,reject-duplicate
+12_-2:376,Biswa Bangla Gate,T_-16_3,0.9946,0.9929,reject-duplicate
+12_-2:377,Biswa Bangla Gate,T_-16_3,0.9923,0.9904,reject-duplicate
+12_-2:378,Biswa Bangla Gate,T_-16_3,0.9961,0.9963,reject-duplicate
+12_-2:379,Biswa Bangla Gate,T_-16_3,0.9939,0.9932,reject-duplicate
+12_-2:380,Biswa Bangla Gate,T_-16_3,0.9953,0.9928,reject-duplicate
+12_-2:381,Biswa Bangla Gate,T_-15_3,0.9917,0.9913,reject-duplicate
+12_-2:386,Biswa Bangla Gate,T_-15_3,0.9894,0.9912,reject-duplicate
+12_-2:387,Biswa Bangla Gate,T_-15_3,0.9941,0.9925,reject-duplicate
+12_-2:388,Biswa Bangla Gate,T_-15_3,0.9894,0.9862,reject-duplicate
+12_-2:389,Biswa Bangla Gate,T_-15_3,0.995,0.9888,reject-duplicate
+12_-2:431,Biswa Bangla Gate,T_-15_3,0.9919,0.9868,reject-duplicate
+12_-2:439,Biswa Bangla Gate,T_-14_2,0.9914,0.9171,reject-duplicate
+12_-2:440,Biswa Bangla Gate,T_-14_2,0.9933,0.9392,reject-duplicate
+12_-2:441,Biswa Bangla Gate,T_-14_2,0.9949,0.9498,reject-duplicate
+12_-2:442,Biswa Bangla Gate,T_-14_2,0.9953,0.9903,reject-duplicate
+12_-2:443,Biswa Bangla Gate,T_-14_2,0.9916,0.9876,reject-duplicate
+12_-2:444,Biswa Bangla Gate,T_-14_2,0.9915,0.9892,reject-duplicate
+12_-2:445,Biswa Bangla Gate,T_-14_2,0.9959,0.9726,reject-duplicate
+12_-4:5,Eco Park,T_-16_9,0.9948,0.9914,reject-duplicate
+12_-4:7,Eco Park,T_-16_9,0.9912,0.9918,reject-duplicate
+12_-4:8,Eco Park,T_-16_9,0.9978,0.9955,reject-duplicate
+12_-4:9,Eco Park,T_-16_10,0.996,0.9945,reject-duplicate
+12_-4:10,Eco Park,T_-16_10,0.9959,0.9963,reject-duplicate
+12_-4:11,Eco Park,T_-16_10,0.9932,0.9908,reject-duplicate
+12_-4:12,Eco Park,T_-16_10,0.9846,0.9844,reject-duplicate
+12_-4:13,Eco Park,T_-15_9,0.9919,0.9367,reject-duplicate
+12_-4:14,Eco Park,T_-17_9,0.9925,0.9908,reject-duplicate
+12_-4:15,Eco Park,T_-16_9,0.9909,0.994,reject-duplicate
+12_-4:16,Eco Park,T_-16_9,0.9723,0.8653,reject-duplicate
+12_-4:17,Eco Park,T_-15_9,0.9898,0.9797,reject-duplicate
+12_-4:18,Eco Park,T_-15_9,0.9864,0.9881,reject-duplicate
+12_-4:19,Eco Park,T_-15_10,0.9882,0.9833,reject-duplicate
+12_-4:20,Eco Park,T_-16_10,0.9161,0.8962,reject-duplicate
+12_-4:21,Eco Park,T_-16_12,0.9887,0.7803,reject-duplicate
+12_-4:22,Eco Park,T_-16_12,0.9893,0.9877,reject-duplicate
+12_-5:0,Eco Park,T_-17_14,0.9919,0.982,reject-duplicate
+12_-5:17,Eco Park,T_-17_13,0.9923,0.8378,reject-duplicate
+12_-5:18,Eco Park,T_-16_13,0.9913,0.908,reject-duplicate
+12_-5:19,Eco Park,T_-16_13,0.9904,0.9812,reject-duplicate
+12_-5:20,Eco Park,T_-16_12,0.9444,0.8551,reject-duplicate
+12_-5:21,Eco Park,T_-16_13,0.9923,0.7836,reject-duplicate
+12_-5:86,Eco Park,T_-17_15,0.9981,0.8377,reject-duplicate
+12_-5:87,Eco Park,T_-17_14,0.9912,0.9847,reject-duplicate
+12_-6:18,Action Area II,T_-17_17,0.993,0.9963,reject-duplicate
+12_-6:19,Action Area II,T_-17_16,0.997,0.9878,reject-duplicate
+12_-6:20,Action Area II,T_-17_16,0.9933,0.9919,reject-duplicate
+12_-6:21,Action Area II,T_-17_16,0.9957,0.9895,reject-duplicate
+12_-6:24,Action Area II,T_-17_17,0.9942,0.9908,reject-duplicate
+12_-6:27,Action Area II,T_-17_16,0.9928,0.9952,reject-duplicate
+12_-6:29,Action Area II,T_-17_17,0.9937,0.9924,reject-duplicate
+12_-6:32,Action Area II,T_-17_16,0.995,0.9917,reject-duplicate
+12_-6:45,Action Area II,T_-17_18,0.9905,0.987,reject-duplicate
+12_-6:46,Action Area II,T_-17_18,0.9902,0.9893,reject-duplicate
+12_-6:47,Action Area II,T_-17_17,0.9837,0.7017,reject-duplicate
+12_-6:61,Action Area II,T_-17_18,0.9899,0.7901,reject-duplicate
+12_-6:65,Action Area II,T_-17_18,0.9925,0.9869,reject-duplicate
+12_-6:75,Action Area II,T_-17_18,0.9955,0.9613,reject-duplicate
+12_-6:78,Action Area II,T_-17_17,0.9937,0.994,reject-duplicate

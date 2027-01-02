@@ -1,0 +1,10 @@
+{
+  "candidates": 474,
+  "review_flags": 35,
+  "road_conflict": 2,
+  "overlap_conflict": 35,
+  "gaps": 1506,
+  "osm_source_date": "2027-01-01T21:22:00Z",
+  "crs": "EPSG:32645",
+  "approved_for_game": 0
+}

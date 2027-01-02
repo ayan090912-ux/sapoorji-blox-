@@ -1,0 +1,16 @@
+scope,area_km2,osm_buildings,osm_building_parts,osm_metric_height,osm_levels,neither,game_iou60,game_disjoint_2m,temporal_valid,temporal_presence75_no_mapped_height,outer_buildings,outer_iou60_game,outer_iou60_osm,outer_isolated,outer_road_km,mohanagar,overture_buildings,overture_height,overture_levels,overture_isolated20m2,road_segments,road_not_near_game,road_not_near_outer,construction_or_proposed_ways,osm_tree_nodes,no_game_tree_3m,named_pois,not_in_place_index,education,education_not_in_index
+Research window,180.5578,73698,37,15,390,73304,28174,45144,73698,19206,9466,3608,9461,0,346.346,1708,166971,13,384,54311,91073,44177,78102,32,947,64,889,624,61,35
+Priority union,3.7369,525,0,0,10,515,314,27,525,253,249,248,249,0,33.573,0,1637,0,10,447,2627,261,1345,0,2,0,82,47,4,0
+Action Area I,0.2827,48,0,0,0,48,48,0,48,17,47,47,47,0,9.772,0,150,0,0,36,404,0,0,0,0,0,20,4,0,0
+Action Area II,0.2827,25,0,0,0,25,25,0,25,9,24,24,24,0,6.198,0,189,0,0,69,194,0,0,0,0,0,1,1,0,0
+Action Area III,0.2827,6,0,0,6,0,0,0,6,5,0,0,0,0,0,0,74,0,6,26,93,36,93,0,0,0,0,0,0,0
+New Town CBD 2,0.2827,9,0,0,0,9,9,0,9,4,9,9,9,0,6.875,0,116,0,0,38,170,2,0,0,0,0,0,0,0,0
+Biswa Bangla Gate,0.2827,120,0,0,0,120,118,2,120,65,116,116,116,0,9.407,0,222,0,0,29,450,0,4,0,0,0,10,5,0,0
+Amity University,0.0514,4,0,0,0,4,4,0,4,0,0,0,0,0,0,0,15,0,0,3,69,0,69,0,0,0,1,0,1,0
+St Xavier's University,0.071,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,50,0,0,7,62,12,62,0,0,0,1,0,1,0
+Aliah University,0.1047,23,0,0,0,23,23,0,23,5,0,0,0,0,0,0,48,0,0,5,132,0,132,0,0,0,1,0,1,0
+DPS Megacity,0.0649,7,0,0,0,7,7,0,7,6,0,0,0,0,0,0,34,0,0,3,16,0,16,0,0,0,1,0,1,0
+Shukhobrishti,0.6823,215,0,0,4,211,14,24,215,128,0,0,0,0,0,0,418,0,4,118,771,211,771,0,0,0,3,3,0,0
+Eco Park,1.3057,62,0,0,0,62,60,1,62,10,54,53,54,0,1.447,0,323,0,0,120,216,0,140,0,2,0,43,34,0,0
+Axis Mall,0.0084,1,0,0,0,1,1,0,1,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,13,0,0,0
+Tata Medical Centre,0.0533,7,0,0,0,7,7,0,7,4,0,0,0,0,0,0,20,0,0,3,58,0,58,0,0,0,2,1,0,0

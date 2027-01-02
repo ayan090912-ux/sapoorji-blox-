@@ -1,0 +1,22 @@
+{
+  "k": {
+    "url": "https://codeload.github.com/debojyoti10CC/kolkata-open-city/tar.gz/c45f61c3ef2210a9396319b608e0ff0e2a3b6b7e",
+    "sha256": "d150d69aeb3f4a13b8597392909bc70b13dfe8cd09a4be52406d16edd658da6a"
+  },
+  "m": {
+    "url": "https://codeload.github.com/Shakhtar-Sankur/Mohanagar/tar.gz/111b0dc9373d906161a8c8f8a2d5261260e4bcd0",
+    "sha256": "d8b01efef4d614a1cb642dd7e09f7f426f88f30cc967d65f639703324fcecf31"
+  },
+  "data": {
+    "url": "https://github.com/Shakhtar-Sankur/Mohanagar/releases/download/data-latest/mohanagar-data.tar.gz",
+    "sha256": "5aacc7080d049a2b6a36946221ea91056022c2771fb6d992e57556b63f98fa4c"
+  },
+  "east.pbf": {
+    "url": "https://download.geofabrik.de/asia/india/eastern-zone/eastern-zone-270101.osm.pbf",
+    "sha256": "6e5911821e443044e5a085030afe041ee7fd856016f5a5f0161054fc2c9f194a"
+  },
+  "dem": {
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N22_00_E088_00_DEM/Copernicus_DSM_COG_10_N22_00_E088_00_DEM.tif",
+    "sha256": "018d3e47ae82f12f08e22681ebbf553f3dd0ebd0a33aff248d5dd717bf9a61ed"
+  }
+}
